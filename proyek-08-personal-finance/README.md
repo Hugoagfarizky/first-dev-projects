@@ -1,132 +1,132 @@
-# Proyek 08 — Neraca Personal Finance Dashboard
+# Project 08 — Neraca Personal Finance Dashboard
 
-Neraca adalah dashboard keuangan pribadi yang berjalan sepenuhnya di browser. Aplikasi mencatat pemasukan dan pengeluaran, menampilkan ringkasan bulanan, membandingkan bulan berjalan dengan bulan sebelumnya, memvisualisasikan arus kas, serta membantu menyusun anggaran belanja per kategori.
+Neraca is a personal finance dashboard that runs entirely in the browser. The app records income and expenses, shows monthly summaries, compares the current month with the previous one, visualizes cash flow, and helps plan spending budgets per category.
 
-Semua data disimpan di `localStorage` pada browser yang dipakai. Tidak ada akun, backend, koneksi rekening bank, API berbayar, atau API key. Aplikasi dimulai tanpa data contoh sehingga pengguna dapat langsung mencatat transaksi pertama.
+All data is stored in `localStorage` in the browser used. No account, backend, bank connection, paid API, or API key. The app starts with no sample data so users can log their first transaction right away.
 
-## Fitur
+## Features
 
-- **Dashboard bulan terpilih** dengan total pemasukan, total pengeluaran, arus kas bersih, jumlah transaksi, dan perbandingan terhadap bulan sebelumnya.
-- **Saldo kumulatif** dari seluruh riwayat transaksi, ditampilkan terpisah dari arus kas bulan terpilih.
-- **Navigasi bulan dan tahun** melalui input bulan, tombol bulan sebelumnya/berikutnya, dan tombol **Bulan ini**. Dashboard dan halaman anggaran memakai periode yang sama; filter transaksi tetap independen.
-- **Dua grafik CSS/SVG** tanpa library: arus kas enam bulan dan pengeluaran per kategori pada bulan terpilih. Setiap batang memiliki label, nominal, dan teks alternatif.
-- **Transaksi terbaru** pada bulan terpilih serta ringkasan anggaran bulan tersebut di dashboard.
-- **CRUD transaksi** dengan ID unik, jenis pemasukan/pengeluaran, nominal bilangan bulat rupiah, kategori tetap sesuai jenis, deskripsi opsional, tanggal lokal, serta timestamp dibuat dan diperbarui.
-- **Validasi rupiah** yang menolak input kosong, nol, negatif, pecahan, format tidak valid, dan nominal melebihi batas. Perhitungan uang tidak memakai bilangan pecahan.
-- **Pencarian dan filter transaksi** berdasarkan deskripsi, jenis, kategori, bulan, rentang tanggal, serta empat pilihan pengurutan.
-- **Total hasil filter** berupa pemasukan, pengeluaran, arus kas bersih, dan jumlah transaksi. Empty state membedakan data kosong dari filter tanpa hasil.
-- **Ekspor CSV** atas hasil filter aktif, lengkap dengan pengamanan formula spreadsheet dan penolakan ekspor kosong.
-- **Anggaran bulanan per kategori pengeluaran** dengan batas, pemakaian, sisa, persentase, status aman/mendekati batas/melewati batas, dan pembaruan berdampingan.
-- **Penyimpanan berversi** dengan validasi data, penanganan data rusak, data parsial, skema tidak dikenal, penyimpanan tidak tersedia, dan kuota penuh.
-- **Antarmuka responsif dan aksesibel**: HTML semantik, native `<dialog>`, pengembalian fokus, navigasi keyboard, label ARIA, focus-visible, teks status langsung, dan dukungan `prefers-reduced-motion`.
-- **Umpan balik yang jujur** melalui indikator status penyimpanan, banner, toast, dan pesan inline. Penulisan yang gagal tidak pernah dilaporkan sebagai berhasil.
+- **Selected-month dashboard** with total income, total expenses, net cash flow, transaction count, and comparison against the previous month.
+- **Cumulative balance** across all transaction history, shown separately from the selected month's cash flow.
+- **Month and year navigation** via a month input, previous/next month buttons, and a **This month** button. The dashboard and budgets page share the same period; transaction filters stay independent.
+- **Two CSS/SVG charts** with no library: six-month cash flow and expenses by category for the selected month. Each bar has a label, amount, and alternative text.
+- **Latest transactions** for the selected month plus that month's budget snapshot on the dashboard.
+- **Transaction CRUD** with unique IDs, income/expense type, whole-rupiah amounts, fixed categories by type, optional description, local date, and created/updated timestamps.
+- **Rupiah validation** that rejects empty, zero, negative, fractional, invalid, or over-limit amounts. Calculation never uses fractions.
+- **Transaction search and filters** by description, type, category, month, date range, and four sort options.
+- **Filtered totals** for income, expenses, net cash flow, and transaction count. Empty states distinguish no data from no filter matches.
+- **CSV export** of the active filtered results, with spreadsheet formula protection and rejection of empty exports.
+- **Monthly budgets per expense category** with limit, usage, remaining, percentage, safe/near-limit/over-limit status, and side-by-side updates.
+- **Versioned storage** with data validation, handling of corrupted data, partial data, unknown schema, unavailable storage, and full quota.
+- **Responsive and accessible interface**: semantic HTML, native `<dialog>`, focus return, keyboard navigation, ARIA labels, visible focus, live status text, and `prefers-reduced-motion` support.
+- **Honest feedback** through save status indicators, banners, toasts, and inline messages. Failed writes are never reported as successful.
 
-## Teknologi
+## Tech stack
 
-- HTML5 semantik
-- CSS3 dengan custom properties, Grid, Flexbox, animasi ringan, dan grafik berbasis CSS
-- Vanilla JavaScript dengan ES Modules
-- `localStorage` untuk persistensi
-- SVG inline untuk ikon dan favicon
+- Semantic HTML5
+- CSS3 with custom properties, Grid, Flexbox, light animations, and CSS-based charts
+- Vanilla JavaScript with ES Modules
+- `localStorage` for persistence
+- Inline SVG for icons and favicon
 
-Tidak ada framework, build tool, backend, database eksternal, dependensi runtime, layanan berbayar, atau API key.
+No framework, build tool, external backend, external database, runtime dependencies, paid service, or API key.
 
-## Struktur Direktori
+## Directory structure
 
 ```text
 proyek-08-personal-finance/
-├── index.html          # Markup dashboard, tabel, form, dialog, dan sprite ikon
-├── style.css           # Sistem visual, grafik, dialog, dan aturan responsif
-├── README.md           # Dokumentasi proyek
+├── index.html          # Dashboard, table, form, dialog, and icon sprite markup
+├── style.css           # Visual system, charts, dialogs, and responsive rules
+├── README.md           # Project documentation
 └── js/
-    ├── app.js          # Orkestrasi state, rute, event, CRUD, dan persistensi
-    ├── analytics.js    # Ringkasan bulanan, perbandingan, tren, dan kategori
-    ├── budgets.js      # Validasi, normalisasi, dan pemakaian anggaran
-    ├── categories.js   # Daftar kategori tetap dan label jenis transaksi
-    ├── csv.js          # Escape CSV, proteksi formula, dan nama berkas
-    ├── dates.js        # Tanggal lokal, bulan, dan format Indonesia
-    ├── money.js        # Parsing rupiah, format mata uang, dan penjumlahan
-    ├── storage.js      # Pemuatan/penyimpanan berversi dan pemulihan
-    ├── transactions.js # Model transaksi, validasi, filter, dan pengurutan
-    └── ui.js           # Perenderan DOM, grafik, form, toast, dan banner
+    ├── app.js          # State orchestration, routing, events, CRUD, and persistence
+    ├── analytics.js    # Monthly summary, comparison, trend, and category
+    ├── budgets.js      # Budget validation, normalization, and usage
+    ├── categories.js   # Fixed category list and transaction type labels
+    ├── csv.js          # CSV escaping, formula protection, and file naming
+    ├── dates.js        # Local dates, months, and Indonesian formatting
+    ├── money.js        # Rupiah parsing, currency formatting, and summation
+    ├── storage.js      # Versioned load/save and recovery
+    ├── transactions.js # Transaction model, validation, filtering, and sorting
+    └── ui.js           # DOM rendering, charts, forms, toasts, and banners
 ```
 
-Logika bisnis dipisahkan dari DOM. Modul transaksi, anggaran, analitik, penyimpanan, dan CSV dapat diuji tanpa browser; `ui.js` dan `app.js` menangani interaksi serta tampilan.
+Business logic is separated from the DOM. Transaction, budget, analytics, storage, and CSV modules can be tested without a browser; `ui.js` and `app.js` handle interaction and display.
 
-## Prasyarat
+## Prerequisites
 
-- Browser modern yang mendukung ES Modules, `<dialog>`, `Intl`, dan fitur CSS yang digunakan.
-- Server HTTP lokal atau ekstensi Live Server.
-- Tidak ada instalasi paket, build step, API key, atau konfigurasi tambahan.
+- A modern browser supporting ES Modules, `<dialog>`, `Intl`, and the CSS features used.
+- A local HTTP server or the Live Server extension.
+- No package installation, build step, API key, or extra configuration.
 
-## Menjalankan
+## Running
 
-Aplikasi memakai ES Modules sehingga perlu dijalankan melalui server HTTP lokal.
+The app uses ES Modules so it must be run through a local HTTP server.
 
-Dari folder proyek ini:
+From this project folder:
 
 ```bash
 python -m http.server 8000
 ```
 
-Lalu buka `http://localhost:8000/`.
+Then open `http://localhost:8000/`.
 
-Dari root repositori:
+From the repository root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Lalu buka `http://localhost:8000/proyek-08-personal-finance/`.
+Then open `http://localhost:8000/proyek-08-personal-finance/`.
 
-Alternatifnya, gunakan **Live Server** di VS Code pada `index.html`. Membuka berkas melalui `file://` dapat diblokir browser karena modul JavaScript.
+Alternatively, use **Live Server** in VS Code on `index.html`. Opening the file via `file://` may be blocked by the browser because of JavaScript modules.
 
-Tidak ada proses build, instalasi paket, API key, atau konfigurasi tambahan.
+No build process, package installation, API key, or extra configuration is required.
 
-## Cara Menggunakan
+## Usage
 
-1. Buka **Dashboard**, lalu pilih bulan dan tahun laporan. Gunakan **Bulan ini** untuk kembali ke periode berjalan.
-2. Klik **Tambah transaksi**, pilih jenis, masukkan nominal, kategori, tanggal, dan deskripsi bila perlu.
-3. Gunakan halaman **Transaksi** untuk mencari, memfilter, mengurutkan, mengubah, atau menghapus catatan. Penghapusan selalu meminta konfirmasi.
-4. Klik **Ekspor CSV** untuk mengunduh hasil filter yang sedang tampil. Tombol dinonaktifkan secara logis saat tidak ada hasil.
-5. Buka halaman **Anggaran**, pilih bulan, lalu tetapkan batas per kategori pengeluaran. Klik kartu anggaran untuk mengubah atau menghapusnya.
-6. Tekan `Escape` untuk menutup dialog. Fokus dikembalikan ke tombol pemicu setelah dialog ditutup.
+1. Open **Dashboard**, then pick the report month and year. Use **This month** to return to the current period.
+2. Click **Add transaction**, pick a type, enter the amount, category, date, and an optional description.
+3. Use the **Transactions** page to search, filter, sort, edit, or delete records. Deletion always requires confirmation.
+4. Click **Export CSV** to download the currently filtered results. The button is logically disabled when there are no results.
+5. Open the **Budgets** page, pick a month, then set a limit per expense category. Click a budget card to edit or delete it.
+6. Press `Escape` to close a dialog. Focus returns to the triggering button after the dialog closes.
 
-## Definisi dan Metode Perhitungan
+## Definitions and calculation methods
 
-- **Pemasukan bulan terpilih** adalah jumlah seluruh transaksi bertipe pemasukan pada bulan kalender tersebut.
-- **Pengeluaran bulan terpilih** adalah jumlah seluruh transaksi bertipe pengeluaran pada bulan yang sama.
-- **Arus kas bulan terpilih** dihitung sebagai pemasukan dikurangi pengeluaran. Nilainya boleh negatif.
-- **Jumlah transaksi** menghitung transaksi pemasukan dan pengeluaran pada bulan terpilih.
-- **Saldo kumulatif** adalah seluruh pemasukan dikurangi seluruh pengeluaran sepanjang riwayat, tanpa memandang filter atau bulan yang sedang dipilih.
-- **Perbandingan bulan sebelumnya** memakai total bulan kalender penuh, bukan rata-rata harian atau proyeksi. Persentase hanya ditampilkan bila bulan sebelumnya memiliki data dan nilai pembanding lebih besar dari nol. Bila data pembanding tidak ada, aplikasi menampilkan keterangan, bukan persentase palsu. Untuk arus kas bersih, perbandingan ditampilkan sebagai selisih nominal.
-- **Grafik enam bulan** menampilkan bulan terpilih dan lima bulan sebelumnya. Bulan tanpa transaksi tetap ditampilkan dengan nilai nol.
-- **Grafik kategori** hanya menghitung pengeluaran pada bulan terpilih. Persentase setiap kategori dihitung terhadap total pengeluaran bulan tersebut; pemasukan tidak termasuk.
-- **Filter** bersifat gabungan (AND). Pencarian hanya mencocokkan deskripsi, bulan dan rentang tanggal dapat dipakai bersama, dan pengurutan berlaku pada hasil filter. Total hasil filter serta CSV dihitung dari kumpulan yang sudah difilter dan diurutkan.
-- Semua nominal ditampilkan sebagai rupiah tanpa desimal menggunakan `Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })`.
+- **Selected-month income** is the sum of all income transactions in that calendar month.
+- **Selected-month expenses** is the sum of all expense transactions in the same month.
+- **Selected-month cash flow** is income minus expenses. It can be negative.
+- **Transaction count** counts income and expense transactions in the selected month.
+- **Cumulative balance** is all income minus all expenses across all history, regardless of the active filter or selected month.
+- **Previous-month comparison** uses full calendar month totals, not daily averages or projections. Percentages are only shown when the previous month has data and the comparison value is greater than zero. When comparison data is missing, the app shows a note instead of a fake percentage. For net cash flow, the comparison is shown as a nominal difference.
+- **Six-month chart** shows the selected month and the five months before it. Months without transactions are still shown with a zero value.
+- **Category chart** only counts expenses in the selected month. Each category's percentage is calculated against that month's total expenses; income is not included.
+- **Filters** are combined with AND. Search only matches descriptions, month and date range can be used together, and sorting applies to filtered results. Filtered totals and CSV are calculated from the filtered and sorted set.
+- All amounts are displayed as rupiah without decimals using `Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })`.
 
-## Perilaku Anggaran
+## Budget behavior
 
-- Anggaran dibuat untuk kombinasi **bulan + satu kategori pengeluaran**. Kombinasi yang sama tidak dapat dibuat dua kali; pengguna diarahkan untuk mengubah anggaran yang sudah ada.
-- Batas anggaran wajib berupa bilangan bulat rupiah positif dengan batas maksimum yang sama seperti transaksi. Nilai nol atau negatif ditolak.
-- **Pemakaian** adalah jumlah transaksi pengeluaran pada kategori dan bulan yang sama. Transaksi pemasukan tidak mengurangi pemakaian.
-- **Sisa** dihitung sebagai batas dikurangi pemakaian dan dapat bernilai negatif bila batas terlampaui.
-- **Status** ditentukan dari rasio pemakaian:
-  - **Dalam batas** bila pemakaian di bawah 80% dari batas.
-  - **Mendekati batas** bila pemakaian mencapai 80% hingga 100% dari batas.
-  - **Melewati batas** bila pemakaian lebih besar dari batas.
-- Anggaran adalah **batas perencanaan**, bukan saldo yang dipisahkan atau dipindahkan otomatis. Membuat anggaran tidak mengurangi saldo kumulatif, tidak mengunci uang, dan tidak mengubah transaksi. Pemakaian baru muncul setelah pengeluaran benar-benar dicatat.
-- Menghapus anggaran tidak menghapus transaksi terkait. Anggaran tidak berpindah otomatis ke bulan berikutnya.
+- A budget is created for a **month + one expense category** combination. The same combination cannot be created twice; the user is directed to edit the existing budget.
+- The budget limit must be a positive whole-rupiah number with the same maximum as transactions. Zero or negative values are rejected.
+- **Usage** is the sum of expense transactions in the same category and month. Income transactions do not reduce usage.
+- **Remaining** is the limit minus usage and can be negative when the limit is exceeded.
+- **Status** is determined from the usage ratio:
+  - **Within limit** when usage is below 80% of the limit.
+  - **Near limit** when usage reaches 80% to 100% of the limit.
+  - **Over limit** when usage exceeds the limit.
+- A budget is a **planning limit**, not automatically separated or moved funds. Creating a budget does not reduce the cumulative balance, lock money, or change transactions. Usage only appears after expenses are actually recorded.
+- Deleting a budget does not delete related transactions. Budgets do not automatically roll over to the next month.
 
-## Format Data `localStorage`
+## `localStorage` data format
 
-Data utama disimpan dengan kunci:
+Main data is stored under the key:
 
 ```text
 neraca.finance.v1
 ```
 
-Bentuknya:
+Its shape:
 
 ```json
 {
@@ -138,7 +138,7 @@ Bentuknya:
       "amount": 45000,
       "categoryId": "food",
       "date": "2026-10-21",
-      "description": "Makan siang",
+      "description": "Team lunch",
       "createdAt": "2026-10-21T04:00:00.000Z",
       "updatedAt": "2026-10-21T04:00:00.000Z"
     }
@@ -156,117 +156,110 @@ Bentuknya:
 }
 ```
 
-- `version` saat ini adalah `1`.
-- `type` bernilai `income` atau `expense`.
-- `amount` dan `limit` adalah bilangan bulat positif dalam rupiah, maksimum `Rp999.999.999.999`.
-- `date` adalah tanggal lokal `YYYY-MM-DD`; `month` adalah `YYYY-MM`.
-- `createdAt` dan `updatedAt` adalah timestamp ISO 8601.
-- ID transaksi dan anggaran harus unik. Deskripsi maksimum 160 karakter dan opsional.
-- Kategori bersifat tetap. Kategori pemasukan: Gaji, Freelance, Investasi, Lainnya. Kategori pengeluaran: Makanan, Transportasi, Tagihan, Belanja, Pendidikan, Kesehatan, Hiburan, Lainnya.
+- Current `version` is `1`.
+- `type` is `income` or `expense`.
+- `amount` and `limit` are positive whole numbers in rupiah, maximum `Rp999,999,999,999`.
+- `date` is a local `YYYY-MM-DD` date; `month` is `YYYY-MM`.
+- `createdAt` and `updatedAt` are ISO 8601 timestamps.
+- Transaction and budget IDs must be unique. Description is optional with a 160-character maximum.
+- Categories are fixed. Income categories: Salary, Freelance, Investment, Other. Expense categories: Food, Transport, Bills, Shopping, Education, Health, Entertainment, Other.
 
-Saat data rusak atau strukturnya tidak dikenali, salinan mentah disimpan di:
+When data is corrupted or its structure is unrecognized, the raw copy is stored under:
 
 ```text
 neraca.finance.backup.v1
 ```
 
-Nilai cadangan berisi `savedAt` dan string `raw` asli. Data mentah juga dapat diunduh dari banner pemulihan sebelum reset.
+The backup value contains `savedAt` and the original `raw` string. Raw data can also be downloaded from the recovery banner before reset.
 
-### Perilaku Penyimpanan
+### Storage behavior
 
-- **Belum ada data**: aplikasi mulai kosong dan menampilkan status siap menyimpan.
-- **Data valid**: transaksi dan anggaran dimuat, lalu catatan yang tidak lolos validasi dilewati bila ada.
-- **Data parsial**: catatan valid tetap tampil dengan peringatan dan jumlah catatan yang dilewati. Data mentah dapat diunduh. Penyimpanan berikutnya menulis ulang data valid yang tersisa.
-- **Data rusak, skema tidak dikenal, atau struktur utama tidak valid**: aplikasi tidak menimpa data lama secara diam-diam. Penulisan dikunci sampai pengguna mengunduh data mentah (bila perlu) dan mengonfirmasi reset.
-- **Reset** menghapus data utama dan memulai aplikasi kosong. Reset tidak menghidupkan kembali data contoh karena aplikasi memang tidak memakai data contoh.
-- **Penyimpanan diblokir atau tidak tersedia**: aplikasi tetap dapat digunakan di memori selama tab terbuka, tetapi memberi tahu bahwa perubahan tidak persisten.
-- **Kuota penuh**: perubahan di memori tetap terlihat, kegagalan penyimpanan dilaporkan, dan aplikasi tidak mengklaim penyimpanan berhasil.
-- Setelah penyimpanan berhasil, salinan mentah pemulihan yang sudah tidak diperlukan dibersihkan.
+- **No data yet**: the app starts empty and shows a ready-to-save status.
+- **Valid data**: transactions and budgets are loaded; records that fail validation are skipped if any.
+- **Partial data**: valid records still display with a warning and a count of skipped records. Raw data can be downloaded. The next save writes the remaining valid data.
+- **Corrupted, unknown-schema, or invalid main structure**: the app does not silently overwrite old data. Writes are locked until the user downloads the raw data (if needed) and confirms reset.
+- **Reset** removes the main data and starts the app empty. Reset does not restore sample data because the app does not use sample data.
+- **Storage blocked or unavailable**: the app can still be used in memory while the tab is open, but it notifies that changes are not persistent.
+- **Quota full**: in-memory changes remain visible, the storage failure is reported, and the app does not claim the save succeeded.
+- After a successful save, the raw recovery copy that is no longer needed is cleaned up.
 
-## Perilaku CSV
+## CSV behavior
 
-- CSV selalu berisi **hasil filter aktif**, dalam urutan yang sedang tampil, bukan selalu seluruh data.
-- Header yang diekspor: `Tanggal (YYYY-MM-DD)`, `Jenis`, `Kategori`, `Deskripsi`, `Nominal (Rp)`.
-- Berkas memakai UTF-8 dengan BOM agar karakter Indonesia terbaca baik di Excel, serta akhir baris CRLF.
-- Field yang mengandung koma, tanda kutip, atau baris baru diberi kutip dan tanda kutip ganda di-escape dengan benar.
-- Teks yang diawali `=`, `+`, `-`, atau `@` (termasuk setelah spasi) diberi prefiks apostrof untuk mencegah formula injection saat dibuka di spreadsheet.
-- Nama berkas memuat cakupan filter (bulan, rentang tanggal, atau `semua`) dan tanggal ekspor, misalnya `neraca-transaksi-2026-10-2026-10-21.csv`.
-- Bila tidak ada transaksi pada hasil filter, aplikasi menampilkan pesan dan **tidak membuat berkas kosong**.
-- CSV hanya untuk ekspor. Aplikasi belum menyediakan impor CSV.
+- CSV always contains the **active filtered results**, in the currently displayed order, not necessarily all data.
+- Exported headers: `Date (YYYY-MM-DD)`, `Type`, `Category`, `Description`, `Amount (Rp)`.
+- The file uses UTF-8 with BOM so Indonesian characters read correctly in Excel, with CRLF line endings.
+- Fields containing commas, quotes, or line breaks are quoted and double quotes are escaped correctly.
+- Text starting with `=`, `+`, `-`, or `@` (including after a space) is prefixed with an apostrophe to prevent formula injection when opened in a spreadsheet.
+- The file name includes the filter scope (month, date range, or `all`) and the export date, for example `neraca-transaksi-2026-10-2026-10-21.csv`.
+- When there are no transactions in the filtered results, the app shows a message and **does not create an empty file**.
+- CSV is export only. The app does not support CSV import.
 
-## Batasan
+## Limitations
 
-- Data hanya tersimpan di browser dan profil pengguna saat ini. Data tidak tersinkron antar-tab, perangkat, browser, atau mode penyamaran.
-- Menghapus data situs, membersihkan penyimpanan browser, atau memakai mode privat dapat menghilangkan data. Tidak ada cadangan cloud otomatis.
-- Kapasitas `localStorage` umumnya sekitar 5 MB per origin dan berbeda antar-browser. Kuota penuh ditangani dengan pesan kegagalan, bukan dengan penyimpanan diam-diam.
-- Data tidak dienkripsi. Siapa pun yang memiliki akses ke profil browser atau DevTools dapat membacanya.
-- Dua tab yang terbuka bersamaan tidak saling menyinkronkan perubahan. Tab yang menyimpan terakhir dapat menimpa state tab lain.
-- Raw backup JSON adalah sarana pemulihan saat data bermasalah, bukan fitur impor atau cadangan lengkap.
-- Aplikasi tidak terhubung ke rekening bank, tidak mengimpor mutasi, tidak mendukung multi-mata uang, transaksi berulang, atau anggaran carry-over.
-- Rentang tanggal yang didukung adalah 1900-01-01 sampai 2200-12-31. Nominal dibatasi `Rp999.999.999.999`.
-- Belum ada pengelolaan kategori khusus; daftar kategori bersifat tetap.
-- Tampilan memerlukan browser modern yang mendukung ES Modules, `<dialog>`, `Intl`, dan fitur CSS modern.
+- Data is stored only in the current browser and user profile. Data is not synced across tabs, devices, browsers, or incognito mode.
+- Deleting site data, clearing browser storage, or using private mode can remove data. There is no automatic cloud backup.
+- `localStorage` capacity is usually around 5 MB per origin and varies by browser. Full quota is handled with a failure message, never silent storage.
+- Data is not encrypted. Anyone with access to the browser profile or DevTools can read it.
+- Two tabs open at the same time do not sync changes. The tab that saves last can overwrite the state of the other tab.
+- The raw backup JSON is a recovery aid when data is problematic, not a full import or backup feature.
+- The app does not connect to bank accounts, import statements, support multiple currencies, recurring transactions, or budget carry-over.
+- Supported date range is 1900-01-01 through 2200-12-31. Amounts are capped at `Rp999,999,999,999`.
+- There is no custom category management; the category list is fixed.
+- The display requires a modern browser supporting ES Modules, `<dialog>`, `Intl`, and modern CSS features.
 
-## Pengujian
+## Testing
 
-Repository ini tidak menyertakan test runner, skrip unit test, harness pengujian browser, log, atau laporan hasil. Klaim unit test dan pengujian browser pada versi sebelumnya tidak dapat diverifikasi dari repository; karena itu angka hasil tidak dicantumkan. Checklist berikut dapat digunakan untuk verifikasi manual.
+This repository includes no test runner, unit test scripts, browser test harness, logs, or reported results. Claims of unit tests and browser tests from earlier versions cannot be verified from the repository, so no result numbers are stated. The following checklist can be used for manual verification.
 
-### Checklist Pengujian Manual
+### Manual test checklist
 
-| No | Skenario | Hasil yang diharapkan |
+| No | Scenario | Expected result |
 | --- | --- | --- |
-| 1 | Buka aplikasi pertama kali | Dashboard kosong tampil, saldo Rp0, tidak ada data contoh |
-| 2 | Tambah pemasukan valid | Transaksi muncul, ringkasan bulan berubah, status tersimpan |
-| 3 | Tambah pengeluaran valid | Pengeluaran dan arus kas dihitung benar |
-| 4 | Simpan nominal kosong | Pesan validasi inline tampil dan dialog tetap terbuka |
-| 5 | Simpan nominal `0` atau negatif | Input ditolak dengan pesan yang jelas |
-| 6 | Simpan nominal pecahan seperti `10,5` | Input ditolak, tidak ada pembulatan diam-diam |
-| 7 | Simpan nominal melebihi batas | Input ditolak dengan pesan batas maksimum |
-| 8 | Simpan tanpa kategori atau tanggal | Field terkait ditandai dan fokus menuju kesalahan pertama |
-| 9 | Ubah transaksi | ID dan `createdAt` tetap, `updatedAt` berubah, nilai baru tersimpan |
-| 10 | Hapus transaksi lalu batalkan | Transaksi tetap ada dan fokus kembali ke pemicu |
-| 11 | Hapus transaksi lalu konfirmasi | Transaksi hilang dari daftar dan ringkasan |
-| 12 | Cari deskripsi | Hanya transaksi yang cocok yang tampil |
-| 13 | Gabungkan jenis, kategori, bulan, dan rentang tanggal | Hasil mengikuti semua kondisi sekaligus |
-| 14 | Urutkan nominal terbesar/terkecil | Urutan berubah dan tetap konsisten |
-| 15 | Filter tanpa hasil | Empty state filter tampil, total 0, tombol ekspor tidak mengekspor |
-| 16 | Hapus filter | Seluruh transaksi kembali tampil |
-| 17 | Ganti bulan dashboard | Ringkasan, grafik kategori, transaksi terbaru, dan snapshot anggaran ikut berubah |
-| 18 | Ganti bulan anggaran | Halaman anggaran memakai periode baru; filter transaksi tidak berubah |
-| 19 | Bulan tanpa transaksi | Empty state dan grafik kosong tampil tanpa persentase palsu |
-| 20 | Bulan sebelumnya tanpa data | Perbandingan menampilkan keterangan, bukan persentase |
-| 21 | Bandingkan pengeluaran turun | Perubahan ditandai sebagai perbaikan secara wajar |
-| 22 | Buka grafik dengan pembaca teks | Label, nominal, dan keterangan alternatif tersedia |
-| 23 | Buat anggaran valid | Kartu anggaran, total, dan snapshot dashboard muncul |
-| 24 | Buat anggaran duplikat | Ditolak dengan arahan untuk mengubah anggaran yang ada |
-| 25 | Capai 80% pemakaian | Status berubah menjadi mendekati batas |
-| 26 | Lewati batas anggaran | Sisa negatif dan status melewati batas tampil |
-| 27 | Hapus anggaran | Hanya anggaran yang hilang; transaksi tetap utuh |
-| 28 | Ekspor CSV dengan filter | Berkas berisi hanya hasil filter dan header yang benar |
-| 29 | Buka CSV di spreadsheet | Karakter Indonesia benar; deskripsi berisi koma/kutip tetap utuh |
-| 30 | Ekspor dengan deskripsi berawalan `=` | Sel diperlakukan sebagai teks, bukan formula |
-| 31 | Ekspor saat filter kosong | Tidak ada berkas dibuat dan pesan ditampilkan |
-| 32 | Reload setelah perubahan | Transaksi dan anggaran tetap sama |
-| 33 | Rusak JSON di DevTools lalu reload | Data lama tidak ditimpa; banner pemulihan, unduh mentah, dan reset tersedia |
-| 34 | Buat data parsial tidak valid | Data valid tetap tampil; jumlah catatan yang dilewati diumumkan |
-| 35 | Simulasikan kuota penuh | Perubahan di memori tetap ada dan kegagalan disampaikan dengan jelas |
-| 36 | Blokir `localStorage` | Aplikasi tetap tampil dan menjelaskan bahwa data tidak persisten |
-| 37 | Navigasi keyboard pada dialog | Fokus masuk ke dialog, Tab tetap di dalam, Escape menutup, fokus kembali |
-| 38 | Aktifkan `prefers-reduced-motion` | Animasi dan transisi non-esensial berkurang |
-| 39 | Uji lebar 1440, 1024, 820, 390, dan 320 px | Tidak ada overflow horizontal; tabel dapat digulir di dalam panelnya |
-| 40 | Periksa konsol browser | Tidak ada error JavaScript selama alur utama |
+| 1 | Open the app for the first time | Empty dashboard shows, balance Rp0, no sample data |
+| 2 | Add a valid income | Transaction appears, month summary updates, save status updates |
+| 3 | Add a valid expense | Expense and cash flow are calculated correctly |
+| 4 | Save an empty amount | Inline validation message shows and dialog stays open |
+| 5 | Save amount `0` or negative | Input is rejected with a clear message |
+| 6 | Save a fractional amount like `10,5` | Input is rejected, no silent rounding |
+| 7 | Save an amount over the limit | Input is rejected with a maximum limit message |
+| 8 | Save without category or date | The related field is marked and focus moves to the first error |
+| 9 | Edit a transaction | ID and `createdAt` stay the same, `updatedAt` changes, new value is saved |
+| 10 | Delete a transaction then cancel | Transaction remains and focus returns to the trigger |
+| 11 | Delete a transaction then confirm | Transaction disappears from the list and summary |
+| 12 | Search by description | Only matching transactions are shown |
+| 13 | Combine type, category, month, and date range | Results follow all conditions at once |
+| 14 | Sort by largest/smallest amount | Order changes and stays consistent |
+| 15 | Filter with no results | Filter empty state shows, total 0, export button does not export |
+| 16 | Clear filters | All transactions are shown again |
+| 17 | Change dashboard month | Category chart, latest transactions, and budget snapshot update together |
+| 18 | Change budget month | Budgets page uses the new period; transaction filters do not change |
+| 19 | Month with no transactions | Empty state and empty chart show without fake percentages |
+| 20 | Previous month with no data | Comparison shows a note instead of a percentage |
+| 21 | Expenses decreased | Change is marked as an improvement where appropriate |
+| 22 | Open chart with a screen reader | Labels, amounts, and alternative text are available |
+| 23 | Create a valid budget | Budget card, total, and dashboard snapshot appear |
+| 24 | Create a duplicate budget | Rejected with guidance to edit the existing budget |
+| 25 | Reach 80% usage | Status changes to near limit |
+| 26 | Exceed the budget limit | Negative remaining and over-limit status show |
+| 27 | Delete a budget | Only the budget is removed; transactions stay intact |
+| 28 | Export CSV with filters | File contains only filtered results with correct headers |
+| 29 | Open CSV in a spreadsheet | Indonesian characters are correct; descriptions with commas/quotes stay intact |
+| 30 | Export with a description starting with `=` | Cell is treated as text, not a formula |
+| 31 | Export with empty filter results | No file is created and a message is shown |
+| 32 | Reload after changes | Transactions and budgets remain the same |
+| 33 | Corrupt JSON in DevTools then reload | Old data is not overwritten; recovery banner, raw download, and reset are available |
+| 34 | Create partially invalid data | Valid data still shows; count of skipped records is announced |
+| 35 | Simulate full quota | In-memory changes remain and failure is reported clearly |
+| 36 | Block `localStorage` | App still displays and explains that data is not persistent |
+| 37 | Keyboard navigation in dialogs | Focus enters the dialog, Tab stays inside, Escape closes, focus returns |
+| 38 | Enable `prefers-reduced-motion` | Non-essential animations and transitions are reduced |
+| 39 | Test widths 1440, 1024, 820, 390, and 320 px | No horizontal overflow; table scrolls inside its panel |
+| 40 | Check browser console | No JavaScript errors during the main flow |
 
-### Catatan pengujian
+## Testing and verification
 
-Pengujian tidak dijalankan ulang pada pembaruan dokumentasi ini; tidak ada hasil pengujian yang diklaim. Gunakan checklist di atas untuk memverifikasi perilaku aplikasi secara langsung di browser.
+This documentation update does not run browser tests. The checklist above can be used to verify app behavior directly in the browser.
 
-## Aksesibilitas
+## Attribution
 
-- Struktur halaman memakai landmark, heading berurutan, skip link, dan label form eksplisit.
-- Dialog memakai elemen native `<dialog>` dengan `showModal()`, tombol tutup berlabel, penanganan `Escape`, dan pengembalian fokus ke pemicu.
-- Semua tombol ikon memiliki nama aksesibel. Status penting diumumkan melalui `role="status"` atau `role="alert"`.
-- Grafik menyediakan teks dan label ARIA, sehingga informasi tidak bergantung pada warna saja.
-- Gaya `:focus-visible` dibuat jelas dan kontras.
-- Animasi dinonaktifkan atau dikurangi saat `prefers-reduced-motion: reduce` aktif.
-
-Aksesibilitas mencakup keyboard, fokus, label, dan kontras visual dasar, tetapi belum merupakan audit formal dengan pembaca layar sungguhan.
+None — this project uses no external data sources or third-party services requiring attribution.
