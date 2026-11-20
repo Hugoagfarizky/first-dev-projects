@@ -1,66 +1,66 @@
-# Proyek 01 — Halo, Vibecoding!
+# Project 01 — Hello, Vibecoding!
 
-Halaman web statis pertama dalam repository ini. Halaman menggunakan branding **Hugo.dev** dengan tagline “Exploring the web” dan dibuat sebagai latihan dasar HTML, CSS, serta JavaScript tanpa framework, build tool, atau dependensi eksternal.
+The first static web page in this repository. The page uses **Hugo.dev** branding with the tagline "Exploring the web" and was built as a basic exercise in HTML, CSS, and JavaScript without frameworks, build tools, or external dependencies.
 
-## Tujuan
+## Goal
 
-Proyek ini menjadi titik awal perjalanan belajar vibecoding: membuat halaman yang rapi, responsif, dan interaktif dengan HTML semantik, CSS, dan JavaScript vanilla.
+This project is the starting point of the vibecoding learning journey: building a clean, responsive, and interactive page with semantic HTML, CSS, and vanilla JavaScript.
 
-## Fitur
+## Features
 
-- Landing page dengan bagian Home, Hello, dan Experiments.
-- Navigasi anchor yang dapat digunakan dengan keyboard.
-- Tombol **Say hello** yang menampilkan tiga pesan sapaan secara bergantian.
-- Area sapaan memakai `role="status"` dan `aria-live="polite"` agar perubahan teks dapat diumumkan pembaca layar.
-- Tahun pada footer diperbarui otomatis berdasarkan tahun perangkat.
-- Skip link, gaya `:focus-visible`, serta dukungan `prefers-reduced-motion`.
-- Layout responsif untuk layar desktop dan perangkat kecil.
+- Landing page with Home, Hello, and Experiments sections.
+- Keyboard-navigable anchor navigation.
+- **Say hello** button that cycles through three greeting messages.
+- The greeting area uses `role="status"` and `aria-live="polite"` so text changes can be announced by screen readers.
+- Footer year is updated automatically based on the device's year.
+- Skip link, `:focus-visible` styling, and `prefers-reduced-motion` support.
+- Responsive layout for desktop screens and small devices.
 
-## Teknologi
+## Tech stack
 
 - HTML5
 - CSS3
-- JavaScript vanilla
+- Vanilla JavaScript
 
-Tidak ada framework, dependency, CDN, proses build, penyimpanan data, atau backend.
+No framework, dependency, CDN, build process, data storage, or backend.
 
-## Struktur Direktori
+## Directory structure
 
 ```text
 proyek-01-halo/
-├── index.html   # Struktur halaman dan konten
-├── style.css    # Tema, layout, responsivitas, dan reduced motion
-├── script.js    # Sapaan interaktif dan tahun footer
+├── index.html   # Page structure and content
+├── style.css    # Theme, layout, responsiveness, and reduced motion
+├── script.js    # Interactive greeting and footer year
 └── README.md
 ```
 
-## Prasyarat
+## Prerequisites
 
-Browser modern. Tidak ada instalasi atau dependency yang perlu dipasang.
+A modern browser. No installation or dependencies required.
 
-## Cara Menjalankan
+## Running
 
-1. Buka `proyek-01-halo/index.html` langsung di browser, atau
-2. Gunakan Live Server dari editor.
+1. Open `proyek-01-halo/index.html` directly in the browser, or
+2. Use Live Server from your editor.
 
-Aplikasi tidak memerlukan HTTP server, build step, atau koneksi internet.
+The app requires no HTTP server, build step, or internet connection.
 
-## Pengujian
+## Testing
 
-Tidak ada suite pengujian otomatis di repository ini. Pemeriksaan manual yang disarankan:
+This repository includes no automated test suite. Suggested manual checks:
 
-1. Pastikan tautan Home, Hello, dan Experiments menuju bagian yang benar.
-2. Klik tombol **Say hello** beberapa kali dan pastikan tiga pesan bergantian.
-3. Periksa tahun pada footer sesuai tahun berjalan.
-4. Navigasikan halaman dengan Tab dan pastikan skip link serta fokus terlihat.
-5. Uji lebar desktop dan ponsel.
-6. Aktifkan `prefers-reduced-motion` dan pastikan animasi non-esensial berkurang.
+1. Make sure the Home, Hello, and Experiments links point to the correct sections.
+2. Click the **Say hello** button several times and confirm the three messages cycle.
+3. Check the footer year matches the current year.
+4. Navigate the page with Tab and confirm the skip link and focus are visible.
+5. Test desktop and phone widths.
+6. Enable `prefers-reduced-motion` and confirm non-essential animations are reduced.
 
-Pembaruan dokumentasi ini tidak menjalankan pengujian browser.
+This documentation update did not run browser tests.
 
-## Batasan
+## Limitations
 
-- Antarmuka menggunakan Bahasa Inggris.
-- Halaman bersifat statis dan tidak menyimpan data pengguna.
-- Tidak ada backend, autentikasi, formulir, atau integrasi API.
-- Tidak ada pengujian otomatis atau proses deployment yang disertakan.
+- The interface is in English.
+- The page is static and stores no user data.
+- No backend, authentication, forms, or API integration.
+- No automated tests or deployment process included.
