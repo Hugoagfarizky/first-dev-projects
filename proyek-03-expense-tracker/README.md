@@ -1,86 +1,86 @@
-# Proyek 03 — Expense Tracker
+# Project 03 — Expense Tracker
 
-Expense Tracker adalah aplikasi pencatatan pemasukan dan pengeluaran pribadi yang berjalan sepenuhnya di browser. Tujuannya adalah memberi gambaran arus kas yang sederhana dan mudah dipahami: berapa uang masuk, ke mana uang keluar, dan bagaimana saldo bersih saat ini.
+Expense Tracker is a personal income and expense logging app that runs entirely in the browser. Its goal is to give a simple, easy-to-understand picture of cash flow: how much money comes in, where money goes, and what the net balance is right now.
 
-Aplikasi ini dibuat sebagai proyek latihan vibecoding dengan HTML, CSS, dan JavaScript tanpa framework, tanpa proses build, dan tanpa backend. Seluruh data transaksi disimpan di `localStorage` pada browser yang digunakan.
+This app was built as a vibecoding practice project with HTML, CSS, and JavaScript — no framework, no build process, and no backend. All transaction data is stored in `localStorage` in the browser used.
 
-## Fitur
+## Features
 
-- **Dashboard keuangan** — total pemasukan, total pengeluaran, saldo bersih, dan status surplus/defisit yang dihitung dari data transaksi.
-- **Tambah transaksi** — jenis pemasukan atau pengeluaran, nominal Rupiah, kategori sesuai jenis, tanggal, dan deskripsi opsional.
-- **Ubah transaksi** — memperbarui transaksi yang sudah ada tanpa membuat duplikat.
-- **Hapus transaksi** — penghapusan satu transaksi atau seluruh transaksi melalui dialog konfirmasi.
-- **Validasi input** — nominal kosong, nol, negatif, bukan angka, atau terlalu besar ditolak dengan pesan Bahasa Indonesia. Jenis, kategori, dan tanggal juga divalidasi.
-- **Riwayat transaksi** — daftar responsif berisi tanggal, deskripsi, kategori, jenis, nominal, serta aksi ubah dan hapus.
-- **Pencarian dan filter** — pencarian deskripsi, filter jenis, filter kategori, rentang tanggal, dan pengurutan tanggal terbaru/terlama. Semua filter dapat dikombinasikan dan dihapus.
-- **Visualisasi kategori** — grafik donat SVG pengeluaran per kategori, lengkap dengan nama kategori, nominal, persentase, dan ringkasan tekstual.
-- **Transaksi terbaru** — lima transaksi terbaru ditampilkan di dashboard.
-- **Penyimpanan lokal** — data disimpan setelah setiap perubahan dan dimuat kembali saat halaman dibuka.
-- **Data contoh** — delapan transaksi contoh hanya dibuat ketika penyimpanan belum pernah diinisialisasi. Data contoh dapat dihapus tanpa menghapus transaksi buatan pengguna.
-- **Penanganan kegagalan penyimpanan** — kegagalan baca/tulis dan data rusak ditangani tanpa menghentikan aplikasi. Data mentah yang bermasalah dicadangkan bila penyimpanan mengizinkan.
-- **Aksesibilitas dan responsivitas** — struktur semantik, label form, fokus keyboard yang terlihat, dialog native, dukungan `prefers-reduced-motion`, serta layout untuk ponsel hingga desktop.
+- **Finance dashboard** — total income, total expenses, net balance, and surplus/deficit status computed from transaction data.
+- **Add transaction** — income or expense type, amount in Rupiah, category by type, date, and optional description.
+- **Edit transaction** — update an existing transaction without creating a duplicate.
+- **Delete transaction** — delete a single transaction or all transactions via a confirmation dialog.
+- **Input validation** — empty, zero, negative, non-numeric, or too-large amounts are rejected with messages. Type, category, and date are also validated.
+- **Transaction history** — responsive list with date, description, category, type, amount, and edit/delete actions.
+- **Search and filters** — description search, type filter, category filter, date range, and newest/oldest sorting. All filters can be combined and cleared.
+- **Category visualization** — SVG donut chart of expenses by category, with category name, amount, percentage, and a text summary.
+- **Latest transactions** — the five most recent transactions are shown on the dashboard.
+- **Local storage** — data is saved after every change and loaded again when the page is reopened.
+- **Sample data** — eight sample transactions are created only when storage has never been initialized. Sample data can be deleted without removing user-created transactions.
+- **Storage failure handling** — read/write failures and corrupted data are handled without stopping the app. Problematic raw data is backed up when storage allows.
+- **Accessibility and responsiveness** — semantic structure, form labels, visible keyboard focus, native dialogs, `prefers-reduced-motion` support, and layouts from phone to desktop.
 
-## Teknologi
+## Tech stack
 
 - HTML5
 - CSS3 (custom properties, grid, flexbox, media queries, reduced motion)
-- Vanilla JavaScript (ES2020+, tanpa library)
+- Vanilla JavaScript (ES2020+, no libraries)
 - Browser `localStorage`
-- Format mata uang `id-ID` / `IDR`
-- SVG untuk grafik kategori
+- `id-ID` / `IDR` currency formatting
+- SVG for the category chart
 
-## Struktur Direktori
+## Directory structure
 
 ```text
 proyek-03-expense-tracker/
-├── index.html   # Struktur halaman, dashboard, filter, dan dialog
-├── style.css    # Tema, layout responsif, komponen, reduced motion
-├── script.js    # Data, validasi, perhitungan, filter, grafik, penyimpanan
+├── index.html   # Page structure, dashboard, filters, and dialogs
+├── style.css    # Theme, responsive layout, components, reduced motion
+├── script.js    # Data, validation, calculations, filters, chart, storage
 └── README.md
 ```
 
-## Prasyarat
+## Prerequisites
 
-Browser modern yang mendukung JavaScript dan `localStorage`. Tidak ada instalasi, dependency, atau proses build.
+A modern browser supporting JavaScript and `localStorage`. No installation, dependencies, or build process.
 
-## Cara Menjalankan
+## Running
 
-Tidak ada instalasi, dependency, atau proses build.
+No installation, dependencies, or build process required.
 
-1. Buka `proyek-03-expense-tracker/index.html` langsung di browser modern (klik dua kali), atau
-2. Dari VS Code, klik kanan `index.html` lalu pilih **Open with Live Server** / **Show Preview** jika tersedia.
+1. Open `proyek-03-expense-tracker/index.html` directly in a modern browser (double-click), or
+2. From VS Code, right-click `index.html` and choose **Open with Live Server** / **Show Preview** if available.
 
-JavaScript harus diizinkan agar aplikasi dapat mencatat dan menyimpan transaksi. Setelah file tersedia secara lokal, aplikasi tidak memerlukan koneksi jaringan dan tidak memerlukan server backend.
+JavaScript must be enabled for the app to record and save transactions. Once the files are available locally, the app requires no network connection and no backend server.
 
-## Data dan Penyimpanan
+## Data and storage
 
-- Transaksi disimpan sebagai array JSON pada key **`expenseTracker.transactions.v1`**.
-- Jika key belum pernah ada, aplikasi membuat delapan transaksi contoh dan menyimpannya.
-- Jika key sudah ada tetapi berisi array kosong, aplikasi tetap menampilkan daftar kosong dan tidak membuat ulang data contoh.
-- Setiap tambah, ubah, hapus, atau hapus semua transaksi langsung disimpan ke `localStorage`.
-- Jika data tidak dapat dibaca atau formatnya tidak sesuai, aplikasi tidak langsung menimpa data lama. Data mentah dicadangkan ke **`expenseTracker.transactions.backup.v1`** bila penyimpanan mengizinkan, lalu aplikasi mulai dengan daftar kosong. Perubahan berikutnya dari pengguna akan menulis data baru.
-- Jika `localStorage` tidak dapat dibaca sama sekali, aplikasi tetap berjalan di memori tetapi sengaja tidak menulis data baru pada sesi tersebut agar data lama tidak tertimpa. Muat ulang halaman untuk mencoba membaca kembali.
-- Jika `localStorage` tidak tersedia atau penuh, aplikasi tetap dapat digunakan di tab saat ini, tetapi perubahan bisa hilang saat halaman dimuat ulang.
-- Tombol **Hapus Data Contoh** hanya menghapus transaksi yang masih ditandai sebagai contoh. Transaksi contoh yang sudah Anda ubah dianggap transaksi pengguna.
+- Transactions are stored as a JSON array under the key **`expenseTracker.transactions.v1`**.
+- If the key has never existed, the app creates eight sample transactions and saves them.
+- If the key already exists but holds an empty array, the app still shows an empty list and does not recreate sample data.
+- Every add, edit, delete, or clear-all action is saved to `localStorage` immediately.
+- If data cannot be read or its format is invalid, the app does not overwrite the old data right away. Raw data is backed up to **`expenseTracker.transactions.backup.v1`** when storage allows, then the app starts with an empty list. Subsequent user changes write new data.
+- If `localStorage` cannot be read at all, the app keeps running in memory but deliberately does not write new data in that session, so old data is not overwritten. Reload the page to try reading again.
+- If `localStorage` is unavailable or full, the app can still be used in the current tab, but changes may be lost when the page is reloaded.
+- The **Remove Sample Data** button only removes transactions still marked as samples. Sample transactions you have edited are treated as user transactions.
 
-## Pengujian
+## Testing
 
-Repository ini tidak menyertakan suite pengujian otomatis. Pemeriksaan manual yang disarankan:
+This repository includes no automated test suite. Suggested manual checks:
 
-1. Tambah pemasukan dan pengeluaran dengan kategori, tanggal, dan deskripsi.
-2. Coba nominal kosong, nol, negatif, bukan angka, dan melebihi batas.
-3. Ubah lalu hapus satu transaksi melalui dialog konfirmasi.
-4. Kombinasikan pencarian, filter jenis, kategori, dan rentang tanggal.
-5. Periksa grafik donat, transaksi terbaru, dan ringkasan saldo.
-6. Muat ulang halaman dan pastikan data tetap tersimpan.
-7. Uji layout pada lebar desktop dan ponsel.
+1. Add income and expenses with category, date, and description.
+2. Try empty, zero, negative, non-numeric, and over-limit amounts.
+3. Edit then delete a single transaction via the confirmation dialog.
+4. Combine search, type filter, category filter, and date range.
+5. Check the donut chart, latest transactions, and balance summary.
+6. Reload the page and confirm data persists.
+7. Test the layout at desktop and phone widths.
 
-Pembaruan dokumentasi ini tidak menjalankan pengujian browser.
+This documentation update did not run browser tests.
 
-## Batasan
+## Limitations
 
-- Data hanya tersimpan pada browser dan perangkat yang sama. Data tidak otomatis tersinkronisasi antar-browser, antar-perangkat, atau dengan mode incognito.
-- Tidak ada autentikasi, backend, cloud sync, integrasi bank, atau layanan finansial sungguhan.
-- Menghapus data situs di browser dapat menghapus seluruh transaksi.
-- Aplikasi menggunakan `localStorage`, sehingga kapasitas penyimpanan mengikuti batas browser.
-- Tampilan date-picker native dapat mengikuti locale browser; tanggal yang ditampilkan aplikasi menggunakan format Indonesia.
+- Data is stored only in the current browser and device. Data is not automatically synced across browsers, devices, or incognito mode.
+- No authentication, backend, cloud sync, bank integration, or real financial service.
+- Deleting site data in the browser can remove all transactions.
+- The app uses `localStorage`, so storage capacity follows browser limits.
+- The native date picker may follow the browser locale; dates displayed by the app use the Indonesian format.
