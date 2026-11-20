@@ -1,131 +1,183 @@
-# Proyek 04 — Weather Dashboard (Cuaca Kita)
+# Project 05 — Movie Explorer
 
-Cuaca Kita adalah dashboard cuaca berbasis browser yang menampilkan kondisi aktual dan prakiraan dari Open-Meteo. Pengguna dapat mencari kota, memilih salah satu hasil geocoding, melihat prakiraan 24 jam dan 7 hari, atau memakai lokasi perangkat jika izin diberikan.
+Movie Explorer is a web app for searching, exploring, and saving favorite movies. The interface uses a dark cinematic theme with movie posters as the main visual element. All movie data comes from the TMDB API; the app does not ship fake movie data as default.
 
-## Fitur
+> This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-- Pencarian kota melalui Open-Meteo Geocoding API.
-- Daftar pilihan lokasi ketika hasil pencarian lebih dari satu; hasil teratas dimuat otomatis.
-- Nama kota, wilayah administratif, dan negara untuk lokasi hasil pencarian.
-- Suhu aktual, kondisi cuaca, kelembapan, kecepatan angin, suhu terasa, curah hujan, waktu pengamatan, serta waktu matahari terbit dan terbenam.
-- Prakiraan per jam untuk 24 jam mulai dari jam pengamatan saat ini.
-- Prakiraan harian hingga 7 hari, lengkap dengan suhu minimum, suhu maksimum, dan peluang hujan.
-- Ikon cuaca SVG lokal yang dipetakan dari kode cuaca WMO.
-- Tombol **Gunakan lokasi saya** dengan penanganan izin, timeout, dan kegagalan geolokasi.
-- Tombol **Kembali ke awal** untuk memuat kembali lokasi awal, Jakarta.
-- Loading state, skeleton, pesan error yang spesifik, dan tombol coba lagi untuk kegagalan yang dapat diulang.
-- Validasi respons agar data kosong, rusak, atau tidak lengkap tidak pernah diganti dengan data karangan.
-- Tampilan responsif untuk desktop, tablet, dan layar kecil.
-- Mendukung navigasi keyboard, `aria-live` untuk keadaan pemuatan, `role="alert"` untuk error, dan `prefers-reduced-motion`.
+## Features
 
-## Teknologi dan API
+- **Home** with a featured movie (hero), Trending, Popular, Top Rated, and Upcoming.
+- **Movie search** by title through TMDB, with a 450 ms debounce and a search button.
+- **Load More** for search results and catalogs, with deduplication by movie ID.
+- **Genre filter** and **sorting** by popularity or rating.
+- **Active filter indicators** as removable chips, plus a reset filters button.
+- **Movie details** in an accessible dialog: poster/backdrop, title, synopsis, rating, release date, genres, runtime, original language, and status.
+- **Favorites** using `localStorage`, with favorite-button sync across cards, hero, and the detail dialog.
+- **My Favorites** with an empty state and a favorites count in the navigation.
+- Separate **loading, error, and empty states** for home, search, and favorites.
+- **Poster placeholder** when `poster_path` is missing or the image fails to load.
+- **Responsive** for desktop, tablet, and smartphone, including a mobile menu and keyboard navigation.
+- **TMDB attribution** in the footer and README.
+
+## Tech stack
 
 - HTML5
-- CSS3
-- Vanilla JavaScript (tanpa framework atau build tool)
-- [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
-- [Open-Meteo Forecast API](https://open-meteo.com/en/docs)
+- CSS3 (no CSS framework)
+- Vanilla JavaScript with ES Modules
+- TMDB API v3
+- `localStorage` for favorites
+- No runtime dependencies or build step
 
-### Endpoint geocoding
-
-```text
-GET https://geocoding-api.open-meteo.com/v1/search
-  ?name=Bandung
-  &count=5
-  &language=id
-  &format=json
-```
-
-Parameter `name` diisi dari kata kunci pengguna. Aplikasi memakai maksimal lima hasil, lalu menampilkan daftar jika hasilnya lebih dari satu.
-
-### Endpoint prakiraan
+## Directory structure
 
 ```text
-GET https://api.open-meteo.com/v1/forecast
-  ?latitude=-6.2088
-  &longitude=106.8456
-  &current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day
-  &hourly=temperature_2m,weather_code,precipitation_probability,is_day
-  &daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max
-  &timezone=auto
-  &forecast_days=7
-  &temperature_unit=celsius
-  &wind_speed_unit=kmh
+proyek-05-movie-explorer/
+├── index.html
+├── style.css
+├── README.md
+├── .gitignore
+├── config.example.js
+├── config.js              # local, ignored by Git, not included in commits
+├── assets/
+│   └── tmdb-logo.svg      # official TMDB logo for attribution
+└── js/
+    ├── app.js             # routing, state, events, UI orchestration
+    ├── api.js             # configuration, requests, endpoints, and TMDB normalization
+    ├── ui.js              # card, hero, state, dialog, and toast rendering
+    ├── favorites.js       # favorites storage and sync
+    └── utils.js           # formatting, image, filter, sorting, and debounce helpers
 ```
 
-Unit yang diminta dan ditampilkan:
+## Prerequisites
 
-- Suhu: derajat Celsius (`°C`).
-- Kecepatan angin: kilometer per jam (`km/jam`).
-- Kelembapan: persen (`%`).
-- Curah hujan: milimeter (`mm`).
-- Zona waktu: otomatis mengikuti lokasi (`timezone=auto`), ditampilkan bersama singkatan zona waktu dari API.
+- A modern browser supporting ES Modules.
+- An internet connection to access TMDB.
+- A TMDB v3 API key for live data.
+- A local static HTTP server; no runtime dependencies, build step, or package installation.
+- Python, the Live Server extension, or another static server to run the app.
 
-Tidak ada API key. Aplikasi hanya mengirim permintaan ke kedua host Open-Meteo di atas dan tidak memakai CDN, font eksternal, layanan analitik, atau dependensi frontend tambahan.
+## Getting TMDB API access
 
-## Prasyarat
+1. Create a TMDB account at <https://www.themoviedb.org/signup>.
+2. Open account settings, then choose the **API** menu.
+3. Register an application to get an **API Key (v3 auth)**.
+4. Read the official documentation at <https://developer.themoviedb.org/docs>.
 
-- Browser modern yang mendukung JavaScript dan `fetch`.
-- Koneksi internet untuk mengakses Open-Meteo.
-- Tidak ada API key, dependency, atau proses build.
+This app uses the v3 API key through the `api_key` parameter on requests to `https://api.themoviedb.org/3`.
 
-## Cara Menjalankan
+## Local configuration
 
-Aplikasi tidak memerlukan instalasi, build, atau API key.
+1. Copy the example file:
 
-1. Buka folder `proyek-04-weather-dashboard/`.
-2. Buka `index.html` langsung di browser, atau jalankan static server lokal:
-
-   ```bash
-   cd proyek-04-weather-dashboard
-   python -m http.server 8000
+   ```powershell
+   Copy-Item config.example.js config.js
    ```
 
-3. Buka `http://localhost:8000` di browser.
+   Or on macOS/Linux:
 
-Static server lokal direkomendasikan, terutama untuk menguji geolokasi. Beberapa browser membatasi geolokasi pada halaman `file://`, meskipun halaman tersebut dapat dibuka langsung. Aplikasi tetap dapat digunakan lewat pencarian kota tanpa geolokasi.
+   ```bash
+   cp config.example.js config.js
+   ```
 
-## Struktur Direktori
+2. Open `config.js` and fill in the value with your API key:
 
-```text
-proyek-04-weather-dashboard/
-├── index.html   # Struktur halaman, form pencarian, panel status, dan sprite ikon SVG
-├── style.css    # Tema visual, kartu cuaca, layout responsif, animasi, dan reduced motion
-├── script.js    # Permintaan API, validasi respons, pencarian, geolokasi, dan rendering
-└── README.md    # Dokumentasi proyek ini
+   ```js
+   window.MOVIE_EXPLORER_CONFIG = {
+     tmdbApiKey: "PUT_YOUR_TMDB_API_KEY_HERE",
+   };
+   ```
+
+3. `config.js` is already in the project's `.gitignore` and **must not be committed**.
+4. If `config.js` is still empty, the app can still be opened, but it shows configuration instructions and does not send requests to TMDB.
+
+Never put a real API key in `config.example.js`, `index.html`, or any other source file.
+
+## Running the app
+
+Because the app uses ES Modules, run it through a simple HTTP server, not by opening `index.html` directly via `file://`.
+
+From the repository root:
+
+```bash
+python -m http.server 8000
 ```
 
-Tidak ada gambar atau aset eksternal. Ikon cuaca disimpan sebagai sprite SVG di dalam `index.html`.
+Then open:
 
-## Alur Singkat
+```text
+http://localhost:8000/proyek-05-movie-explorer/
+```
 
-1. Saat dibuka, aplikasi memuat cuaca Jakarta sebagai lokasi awal.
-2. Pencarian mengirim kata kunci ke Geocoding API. Hasil pertama dimuat otomatis dan hasil lain dapat dipilih.
-3. Koordinat hasil pencarian dikirim ke Forecast API dengan `timezone=auto`.
-4. Respons divalidasi sebelum dirender. Jika respons tidak lengkap, kosong, atau gagal, aplikasi menampilkan error dan tidak menampilkan data pengganti.
-5. Prakiraan per jam dimulai dari jam pengamatan saat ini. Prakiraan harian menampilkan maksimal tujuh hari.
+If Python is unavailable, use another local static server, such as the Live Server extension in your editor. No build step is required.
 
-## Pengujian
+## How the data works
 
-Repository ini tidak menyertakan suite pengujian otomatis. Pemeriksaan manual yang disarankan:
+TMDB endpoints used:
 
-1. Buka aplikasi dan pastikan cuaca Jakarta tampil sebagai lokasi awal.
-2. Cari kota, pilih hasil geocoding, lalu periksa prakiraan 24 jam dan 7 hari.
-3. Coba tombol **Gunakan lokasi saya** dengan izin diberikan, ditolak, dan timeout.
-4. Putuskan koneksi atau blokir request untuk memeriksa error state dan tombol coba lagi.
-5. Uji tombol **Kembali ke awal** serta layout desktop dan ponsel.
-6. Periksa navigasi keyboard dan `prefers-reduced-motion`.
+- `GET /trending/movie/week`
+- `GET /movie/popular`
+- `GET /movie/top_rated`
+- `GET /movie/upcoming`
+- `GET /search/movie`
+- `GET /discover/movie`
+- `GET /movie/{movie_id}`
+- `GET /genre/movie/list`
 
-Pembaruan dokumentasi ini tidak menjalankan pengujian browser atau integrasi API live.
+All requests go through `js/api.js`. That module handles:
 
-## Sumber Data
+- injecting the API key,
+- a 12-second timeout,
+- HTTP errors, network errors, and invalid JSON responses,
+- data normalization so missing properties do not break the UI,
+- separating page results, total pages, and total results.
 
-Data cuaca dan geocoding berasal dari [Open-Meteo](https://open-meteo.com/), melalui [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) dan [Forecast API](https://open-meteo.com/en/docs). Aplikasi tidak memerlukan API key dan tidak menyimpan riwayat cuaca atau lokasi pengguna.
+For search, genre filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by` parameters like the discover endpoint. On the catalog view without a keyword, filters and sorting are sent to `/discover/movie`. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
 
-## Batasan dan Catatan
+## Data and storage
 
-- Aplikasi memerlukan koneksi internet untuk mengakses Open-Meteo.
-- Geolokasi memerlukan izin browser dan biasanya hanya tersedia pada secure context (`https://` atau `localhost`). Jika akses ditolak, pengguna dapat mencari kota secara manual.
-- Open-Meteo Geocoding API yang digunakan adalah pencarian berdasarkan nama, bukan reverse geocoding. Karena itu, mode geolokasi menampilkan **“Lokasi saat ini”** beserta koordinat GPS, bukan nama kota dan negara. Untuk melihat nama kota dan negara, gunakan pencarian kota.
-- Prakiraan cuaca bersifat informatif dan bukan peringatan cuaca resmi.
-- Data cuaca dan geocoding berasal dari Open-Meteo. Aplikasi tidak menyimpan riwayat cuaca atau lokasi pengguna.
+Favorites are stored in the browser's `localStorage` under the key:
+
+```text
+movieExplorer.favorites.v1
+```
+
+The stored data is a movie summary (ID, title, poster, year, rating, genres, and other light metadata) so favorite cards can be displayed again after a reload. Full details are still fetched from TMDB when the detail dialog opens.
+
+Favorites are local to that browser and device. Deleting site data in the browser also deletes the favorites list. Favorite changes from other tabs are synced through the `storage` event.
+
+## API key security limitations
+
+This is a frontend app with no backend. The API key used in the browser **is always visible** to users through source code, DevTools, or network requests. Putting it in `config.js` and adding that file to `.gitignore` only prevents the key from being committed; this is **not** a production-grade security mechanism.
+
+For production use, a safer option is to add a backend/proxy server that stores credentials and forwards requests to TMDB. Such a backend is not included in this learning version.
+
+## Testing
+
+This repository includes no automated test suite or dedicated test scripts. There are no logs or reported results for syntax checks, mock data, or browser tests from earlier versions, so those cannot be verified from the repository. Checks that can be performed:
+
+- Check syntax of all JavaScript modules.
+- Check file structure, endpoints, configuration, attribution, and absence of credentials in committed files.
+- Test response parsing/normalization with mock data.
+- Test the home view, search, filters, details, favorites, empty poster, Load More, and error states.
+- Check desktop and phone layouts and the browser console.
+
+This documentation update did not run browser or live TMDB integration tests. Live integration testing can only be done after `config.js` is filled with a valid API key. Without a key, the app does not send search requests to TMDB and no successful live integration is claimed.
+
+For manual testing after a key is available:
+
+1. Open the home page and confirm all four movie sections appear.
+2. Search for a movie title, then change genre and sort order.
+3. Open a movie detail and close the dialog with the button, `Esc`, or backdrop click.
+4. Add several favorites, reload the page, then open **Favorites**.
+5. Remove favorites and confirm the navigation count updates.
+6. Check the layout at desktop, tablet, and phone widths.
+
+## TMDB attribution and notice
+
+This app uses the TMDB API and images from TMDB. The TMDB logo included comes from the official [TMDB Logos & Attribution](https://www.themoviedb.org/about/logos-attribution) page and is used only for attribution. Movie Explorer is not an official product and is not endorsed or certified by TMDB.
+
+Notice shown in the footer:
+
+> This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Movie data and images remain the property of TMDB and their respective rights holders.
