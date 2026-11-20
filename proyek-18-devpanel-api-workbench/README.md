@@ -1,52 +1,52 @@
-# Proyek 18 — DevPanel API Workbench
+# Project 18 — DevPanel API Workbench
 
-DevPanel API Workbench adalah alat developer berbasis browser untuk membangun dan memvalidasi request HTTP. Pada Phase 1, fondasi model request, request builder, dan JSON formatter sudah tersedia sebagai modul murni yang dapat diuji tanpa DOM atau jaringan.
+DevPanel API Workbench is a browser-based developer tool for building and validating HTTP requests. In Phase 1, the request model, request builder, and JSON formatter foundations are available as pure modules testable without DOM or network.
 
-Semua pemrosesan dilakukan di browser pada tahap implementasi. Tidak ada backend, database, analytics, telemetri, CDN, dependency eksternal, atau layanan eksternal.
+All processing happens in the browser at this implementation stage. There is no backend, database, analytics, telemetry, CDN, external dependencies, or external services.
 
-## Fitur Phase 1
+## Phase 1 features
 
-- Validasi method HTTP: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
-- Validasi URL absolut `http:`/`https:` dengan penolakan skema lain, URL relatif, malformed, dan kredensial.
-- Validasi timeout integer positif dengan batas maksimum.
-- Builder query parameters dengan encoding, parameter kosong, disabled, duplikat, dan karakter khusus.
-- Validasi header, deteksi duplikat case-insensitive, newline, dan metadata header sensitif.
-- Validasi dan pembangunan JSON body, termasuk penolakan body pada `GET`.
-- JSON formatter: parse, pretty print, compact, dan penanganan input invalid/kosong/non-string.
-- Fungsi murni yang tidak memutasi input.
+- HTTP method validation: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
+- Absolute `http:`/`https:` URL validation, rejecting other schemes, relative URLs, malformed URLs, and credentials.
+- Positive integer timeout validation with a maximum limit.
+- Query parameter builder with encoding, empty parameters, disabled parameters, duplicates, and special characters.
+- Header validation, case-insensitive duplicate detection, newline detection, and sensitive header metadata.
+- JSON body validation and construction, including rejection of a body on `GET`.
+- JSON formatter: parse, pretty print, compact, and handling of invalid/empty/non-string input.
+- Pure functions that do not mutate input.
 
-## Fitur Phase 2
+## Phase 2 features
 
-- HTTP client berbasis Fetch API dengan dependency yang dapat diinjeksi.
-- Integrasi dengan request hasil Phase 1.
-- Timeout, pembatalan pengguna, network/CORS error, dan kegagalan baca body.
-- Respons HTTP non-2xx tetap dibaca sebagai respons HTTP.
-- Ekstraksi status, status text, headers, body, waktu, dan ukuran respons.
-- Batas ukuran respons dengan deteksi `Content-Length` dan pembacaan stream terbatas.
-- Response inspector murni untuk status, headers, body mentah/JSON, metadata, dan error aman.
+- Fetch API-based HTTP client with injectable dependencies.
+- Integration with Phase 1 requests.
+- Timeout, user cancellation, network/CORS errors, and body read failures.
+- Non-2xx HTTP responses are still read as HTTP responses.
+- Extraction of status, status text, headers, body, time, and response size.
+- Response size limit with `Content-Length` detection and bounded stream reading.
+- Pure response inspector for status, headers, raw/JSON body, metadata, and safe errors.
 
-## Fitur Phase 3
+## Phase 3 features
 
-- Generic JSON storage dengan envelope berversi dan validasi.
-- Request history dengan sanitasi header sensitif dan query sensitif.
-- Collections dengan validasi, import/export, batas, dan sanitasi kredensial.
-- Penanganan storage unavailable, corrupt, unsupported, read/write/quota.
+- Generic versioned JSON storage with validation.
+- Request history with sanitization of sensitive headers and sensitive queries.
+- Collections with validation, import/export, limits, and credential sanitization.
+- Handling of unavailable, corrupt, unsupported, read/write/quota storage.
 
-## Fitur Phase 4
+## Phase 4 features
 
-- UI request builder dengan method, URL, query, headers, body, dan timeout.
-- Tombol Send dan Cancel.
-- Response inspector dengan status, waktu, ukuran, headers, body, dan JSON formatting.
-- History dan collections terintegrasi dengan storage aktual.
-- Import/export collections.
-- Sanitasi kredensial pada history dan collections.
-- Layout responsif dan aksesibilitas dasar.
+- Request builder UI with method, URL, query, headers, body, and timeout.
+- Send and Cancel buttons.
+- Response inspector with status, time, size, headers, body, and JSON formatting.
+- History and collections integrated with actual storage.
+- Collection import/export.
+- Credential sanitization in history and collections.
+- Responsive layout and basic accessibility.
 
-## Fitur yang Belum Tersedia
+## Features not yet available
 
-- Pengujian browser interaktif.
+- Interactive browser testing.
 
-## Struktur File
+## File structure
 
 ```text
 proyek-18-devpanel-api-workbench/
@@ -75,16 +75,16 @@ proyek-18-devpanel-api-workbench/
     └── app-integration.test.mjs
 ```
 
-## Pengujian
+## Testing
 
-Jalankan dari direktori proyek:
+Run from the project directory:
 
 ```powershell
 cd D:\Github\vibecoding-journey\proyek-18-devpanel-api-workbench
 node --test tests/*.test.mjs
 ```
 
-Pemeriksaan sintaks:
+Syntax checks:
 
 ```powershell
 node --check js/request-model.js
@@ -100,10 +100,10 @@ node --check js/ui.js
 node --check js/app.js
 ```
 
-## Keamanan
+## Security
 
-- Tidak ada `eval` atau `new Function`.
-- URL divalidasi dengan allowlist protokol.
-- Header sensitif ditandai tanpa menyalin nilainya ke pesan error.
-- Input tidak dimutasi.
-- Tidak ada request jaringan pada Phase 1.
+- No `eval` or `new Function`.
+- URLs are validated with a protocol allowlist.
+- Sensitive headers are flagged without copying their values into error messages.
+- Input is not mutated.
+- No network requests in Phase 1.
