@@ -1,95 +1,95 @@
-# Proyek 17 — TradeLab: Stock Trading Simulator
+# Project 17 — TradeLab: Stock Trading Simulator
 
-TradeLab adalah dashboard simulasi trading saham berbasis browser. Pada tahap ini, aplikasi menampilkan data harga sintetis, pencarian saham, filter sektor, detail saham, dan grafik harga 30 hari.
+TradeLab is a browser-based stock trading simulator dashboard. At this stage, the app displays synthetic price data, stock search, sector filtering, stock details, and a 30-day price chart.
 
-Semua pemrosesan dilakukan di browser. Tidak ada backend, database, analytics, telemetri, CDN, font eksternal, atau layanan eksternal.
+All processing happens in the browser. There is no backend, database, analytics, telemetry, CDN, external fonts, or external services.
 
-## Tujuan Pembelajaran
+## Learning goals
 
-- Memisahkan data pasar, rendering, dan orkestrasi UI ke modul ES yang dapat diuji.
-- Membuat data harga sintetis yang deterministik dan transparan.
-- Merancang dashboard keuangan yang responsif dan dapat diakses.
-- Mempersiapkan fondasi sebelum logika trading, portofolio, dan autosave ditambahkan.
+- Separate market data, rendering, and UI orchestration into testable ES modules.
+- Build deterministic and transparent synthetic price data.
+- Design a responsive and accessible finance dashboard.
+- Lay the foundation before trading logic, portfolio, and autosave are added.
 
-## Fitur Tahap 1
+## Phase 1 features
 
-- Navigasi tiga tab: Pasar, Portofolio, dan Riwayat.
-- Pencarian saham berdasarkan simbol atau nama.
-- Filter sektor.
-- Tabel saham dengan harga terakhir, perubahan, dan sektor.
-- Detail saham terpilih.
-- Grafik harga 30 hari.
-- Data pasar sintetis deterministik dengan 12 saham.
-- Status aplikasi dan live region.
-- Layout responsif untuk desktop dan mobile.
-- CSP dan rendering teks yang aman.
+- Three-tab navigation: Market, Portfolio, and History.
+- Stock search by symbol or name.
+- Sector filter.
+- Stock table with latest price, change, and sector.
+- Selected stock details.
+- 30-day price chart.
+- Deterministic synthetic data with 12 stocks.
+- App status and live region.
+- Responsive layout for desktop and mobile.
+- CSP and safe text rendering.
 
-## Fitur yang Sudah Terhubung ke UI
+## Features already wired to the UI
 
-- Beli dan jual saham dengan validasi saldo dan kepemilikan.
-- Dashboard portofolio: saldo kas, nilai saham, total ekuitas, realized P/L, dan unrealized P/L.
-- Daftar posisi dengan harga rata-rata, harga pasar, nilai pasar, dan laba/rugi.
-- Riwayat transaksi terbaru.
-- Watchlist tambah/hapus dengan persistensi terpisah (`tradelab.watchlist`).
-- Reset portofolio dengan konfirmasi.
-- Penyimpanan dan autosave dengan status `saving`, `saved`, `error`, dan sesi memori.
+- Buy and sell stocks with balance and ownership validation.
+- Portfolio dashboard: cash balance, stock value, total equity, realized P/L, and unrealized P/L.
+- Position list with average price, market price, market value, and profit/loss.
+- Latest transaction history.
+- Add/remove watchlist with separate persistence (`tradelab.watchlist`).
+- Portfolio reset with confirmation.
+- Storage and autosave with `saving`, `saved`, `error`, and in-memory session states.
 
-Fitur di atas akan ditambahkan pada tahap berikutnya. Tombol transaksi sengaja tidak disediakan agar tidak menyesatkan pengguna.
+The features above will be added in the next stage. Trade buttons are intentionally not provided so users are not misled.
 
-## Teknologi
+## Tech stack
 
 - HTML5.
 - CSS3.
-- Vanilla JavaScript dengan ES Modules.
-- SVG untuk grafik harga.
-- `node --check` untuk pemeriksaan sintaks JavaScript.
+- Vanilla JavaScript with ES Modules.
+- SVG for price charts.
+- `node --check` for JavaScript syntax checks.
 
-Tidak ada framework, dependency npm, library eksternal, CDN, font eksternal, backend, analytics, atau telemetri.
+No framework, npm dependency, external library, CDN, external fonts, backend, analytics, or telemetry.
 
-## Modul
+## Modules
 
-- `js/market-data.js`: katalog 12 saham sintetis dan generator histori harga deterministik.
-- `js/trade-model.js`: validasi beli/jual, perhitungan total transaksi, dan batas input.
-- `js/portfolio.js`: model portofolio, eksekusi beli/jual, ringkasan, dan reset.
-- `js/storage.js`: load/save portofolio dengan envelope, validasi, dan hasil terstruktur.
-- `js/autosave.js`: controller autosave debounce dengan snapshot dan status.
-- `js/trading-controller.js`: orkestrasi trading, storage, autosave, dan ringkasan portofolio.
-- `js/ui.js`: rendering tabel, detail saham, dan grafik harga.
-- `js/app.js`: orkestrasi state UI dan data pasar.
+- `js/market-data.js`: catalog of 12 synthetic stocks and deterministic price history generator.
+- `js/trade-model.js`: buy/sell validation, transaction total calculation, and input limits.
+- `js/portfolio.js`: portfolio model, buy/sell execution, summary, and reset.
+- `js/storage.js`: versioned portfolio load/save with structured results.
+- `js/autosave.js`: debounced autosave controller with snapshots and status.
+- `js/trading-controller.js`: orchestration of trading, storage, autosave, and portfolio summary.
+- `js/ui.js`: table, stock detail, and price chart rendering.
+- `js/app.js`: UI state and market data orchestration.
 
-## Prasyarat
+## Prerequisites
 
-- Browser modern yang mendukung ES Modules.
-- Python 3 atau static HTTP server lain untuk menjalankan aplikasi.
-- Tidak perlu `npm install`.
+- A modern browser supporting ES Modules.
+- Python 3 or another local static HTTP server to run the app.
+- No `npm install` needed.
 
-## Cara Menjalankan
+## Running
 
-Dari root repository:
+From the repository root:
 
 ```powershell
 cd D:\Github\vibecoding-journey
 python -m http.server 8000
 ```
 
-Buka:
+Open:
 
 ```text
 http://localhost:8000/proyek-17-tradelab-stock-trading-simulator/
 ```
 
-ES Modules tidak dijalankan melalui `file://`; gunakan static HTTP server lokal.
+ES Modules are not run via `file://`; use a local static HTTP server.
 
-## Pengujian
+## Testing
 
-Perintah unit test:
+Unit test command:
 
 ```powershell
 cd D:\Github\vibecoding-journey\proyek-17-tradelab-stock-trading-simulator
 node --test tests/*.test.mjs
 ```
 
-Hasil aktual:
+Latest results:
 
 - Tests: 100
 - Pass: 100
@@ -97,9 +97,9 @@ Hasil aktual:
 - Skipped: 0
 - Cancelled: 0
 
-Pengujian mencakup katalog 12 saham, harga dan histori integer positif, 30 titik histori, determinisme, simbol tidak dikenal, perlindungan katalog internal, alias API, sektor, validasi beli/jual, total transaksi, saldo tidak cukup, oversell, overflow, portofolio awal, weighted average cost, realized P/L, ringkasan portofolio, harga pasar yang hilang, reset, batas 500 transaksi, immutability, round-trip storage, envelope, schema, JSON rusak, storage tidak tersedia, read/write/quota error, isolasi data load, snapshot autosave, debounce, cancel, flush, dispose, kegagalan save, dan save lama yang tidak boleh menimpa state baru.
+Tests cover the 12-stock catalog, positive integer prices and history, 30 history points, determinism, unknown symbols, internal catalog protection, API aliases, sectors, buy/sell validation, transaction totals, insufficient balance, oversell, overflow, initial portfolio, weighted average cost, realized P/L, portfolio summary, missing market price, reset, 500-transaction limit, immutability, storage round-trip, envelope, schema, corrupt JSON, unavailable storage, read/write/quota errors, load data isolation, autosave snapshot, debounce, cancel, flush, dispose, save failure, and stale saves that must not overwrite newer state.
 
-## Struktur Folder
+## Folder structure
 
 ```text
 proyek-17-tradelab-stock-trading-simulator/
@@ -109,24 +109,28 @@ proyek-17-tradelab-stock-trading-simulator/
 ├── assets/
 │   └── icon.svg
 ├── js/
-    ├── app.js
-    ├── autosave.js
-    ├── market-data.js
-    ├── portfolio.js
-    ├── storage.js
-    ├── trade-model.js
-    └── ui.js
+│   ├── app.js
+│   ├── autosave.js
+│   ├── market-data.js
+│   ├── portfolio.js
+│   ├── storage.js
+│   ├── trade-model.js
+│   ├── trading-controller.js
+│   ├── ui.js
+│   └── watchlist-storage.js
 └── tests/
     ├── autosave.test.mjs
     ├── market-data.test.mjs
     ├── portfolio.test.mjs
     ├── storage.test.mjs
-    └── trade-model.test.mjs
+    ├── trade-model.test.mjs
+    ├── trading-controller.test.mjs
+    └── watchlist-storage.test.mjs
 ```
 
-## Storage dan Autosave
+## Storage and autosave
 
-Storage menggunakan key `tradelab.portfolio` dengan envelope:
+Storage uses the key `tradelab.portfolio` with this envelope:
 
 ```text
 {
@@ -137,42 +141,42 @@ Storage menggunakan key `tradelab.portfolio` dengan envelope:
 }
 ```
 
-API storage:
+Storage API:
 
-- `loadPortfolio(storageAtauOpsi)`: mengembalikan status `empty`, `loaded`, `corrupt`, `unsupported-schema`, `unavailable`, atau `read-error`.
-- `savePortfolio(portfolio, storageAtauOpsi)`: memvalidasi portofolio sebelum menulis; status `saved`, `invalid-portfolio`, `unavailable`, `write-error`, atau `quota-exceeded`.
-- `clearPortfolio(storageAtauOpsi)`: menghapus hanya key portofolio.
-- `createPortfolioStorage(storageAtauOpsi)`: mengikat storage yang diinjeksi ke metode `load()`, `save()`, dan `clear()`.
-- Storage dapat diinjeksi sebagai objek Storage-like, `{ storage }`, atau dibiarkan kosong untuk memakai `globalThis.localStorage`.
-- Data rusak tidak dihapus atau ditimpa otomatis saat load gagal.
+- `loadPortfolio(storageOrOptions)`: returns status `empty`, `loaded`, `corrupt`, `unsupported-schema`, `unavailable`, or `read-error`.
+- `savePortfolio(portfolio, storageOrOptions)`: validates the portfolio before writing; status `saved`, `invalid-portfolio`, `unavailable`, `write-error`, or `quota-exceeded`.
+- `clearPortfolio(storageOrOptions)`: removes only the portfolio key.
+- `createPortfolioStorage(storageOrOptions)`: binds the injected storage to `load()`, `save()`, and `clear()` methods.
+- Storage can be injected as a Storage-like object, `{ storage }`, or left empty to use `globalThis.localStorage`.
+- Corrupt data is not deleted or overwritten silently on load failure.
 
 Autosave:
 
 - `createAutosaveController({ save, delay = 500, scheduler, now })`
-- Metode: `schedule()`, `cancel()`, `flush()`, `waitForIdle()`, `dispose()`, `getStatus()`, `subscribe()`.
-- Snapshot diambil saat `schedule()` dipanggil, bukan saat timer berjalan. Jika snapshot gagal, revision lama diinvalidasi dan save lama tidak boleh mengubah status menjadi `saved`.
-- Debounce default 500 ms dan dapat diinjeksi melalui `scheduler` atau `setTimeout`/`clearTimeout`; method scheduler dipanggil dengan konteks objek aslinya.
-- Status menyediakan `state`, `pending`, `inFlight`, `queued`, `revision`, `savedRevision`, `lastSavedAt`, `lastError`, `lastErrorDetails`, `cancelRequested`, `disposeRequested`, dan `staleSaveCompleted`.
-- `cancel()` hanya membatalkan timer/pending dan meminta pembatalan kooperatif untuk save yang sudah berjalan; status menjadi `cancelling` jika masih ada save aktif, lalu `cancelled` setelah settle.
-- `dispose()` menandai controller dibersihkan dan meminta pembatalan kooperatif; status menjadi `disposing` jika masih ada save aktif, lalu `disposed`.
-- `flush()` menjalankan pending timer, menunggu seluruh save queued/aktif selesai, dan melaporkan `flushed`. Jika tidak ada timer tetapi ada save aktif, ia tetap menunggu.
-- `waitForIdle()` menunggu seluruh save queued/aktif selesai tanpa memicu timer pending.
-- Save lama yang sudah tidak berlaku tidak boleh mengubah status atau menimpa state yang lebih baru.
+- Methods: `schedule()`, `cancel()`, `flush()`, `waitForIdle()`, `dispose()`, `getStatus()`, `subscribe()`.
+- The snapshot is taken when `schedule()` is called, not while the timer is running. If the snapshot fails, the old revision is invalidated and the old save must not set the status to `saved`.
+- Default debounce is 500 ms and can be injected through `scheduler` or `setTimeout`/`clearTimeout`; scheduler methods are called with the original object's context.
+- Status provides `state`, `pending`, `inFlight`, `queued`, `revision`, `savedRevision`, `lastSavedAt`, `lastError`, `lastErrorDetails`, `cancelRequested`, `disposeRequested`, and `staleSaveCompleted`.
+- `cancel()` only cancels the timer/pending and cooperatively requests cancellation of an in-flight save; status becomes `cancelling` if a save is still active, then `cancelled` after it settles.
+- `dispose()` marks the controller as disposed and cooperatively requests cancellation; status becomes `disposing` if a save is still active, then `disposed`.
+- `flush()` runs the pending timer, waits for all queued/active saves to finish, and reports `flushed`. If there is no timer but a save is active, it still waits.
+- `waitForIdle()` waits for all queued/active saves to finish without triggering the pending timer.
+- A stale save that is no longer valid must not change the status or overwrite newer state.
 
-## Catatan Data
+## Data notes
 
-Seluruh data harga pada tahap ini adalah **data sintetis deterministik untuk simulasi**. Data tersebut bukan harga pasar aktual, bukan rekomendasi investasi, dan tidak boleh digunakan untuk keputusan keuangan nyata.
+All price data at this stage is **deterministic synthetic data for simulation**. It is not real market prices, not investment advice, and must not be used for real financial decisions.
 
-## Keamanan
+## Security
 
-- CSP membatasi skrip ke `'self'`, style ke `'self'` dan inline styles, gambar ke `'self'`, `blob:`, dan `data:`, serta koneksi jaringan melalui `connect-src 'none'`.
-- Teks dinamis dirender dengan `textContent`, bukan `innerHTML`.
-- Tidak ada `eval` atau `new Function`.
-- Tidak ada API key, broker, atau layanan keuangan.
+- CSP restricts scripts to `'self'`, styles to `'self'` and inline styles, images to `'self'`, `blob:`, and `data:`, and network connections via `connect-src 'none'`.
+- Dynamic text is rendered with `textContent`, not `innerHTML`.
+- No `eval` or `new Function`.
+- No API key, broker, or financial service.
 
-## Keterbatasan
+## Limitations
 
-- Logika domain trading, portofolio, storage, dan autosave sudah tersedia, tetapi belum terhubung ke UI.
-- Grafik harga masih sederhana dan belum interaktif.
-- Data sintetis tidak merepresentasikan volatilitas atau likuiditas pasar nyata.
-- Belum diverifikasi dengan browser selain yang tersedia pada lingkungan pengembangan.
+- Trading domain logic, portfolio, storage, and autosave are already available, but not yet wired to the UI.
+- Price charts are still simple and not interactive.
+- Synthetic data does not represent real market volatility or liquidity.
+- Not yet verified on browsers other than those available in the development environment.
