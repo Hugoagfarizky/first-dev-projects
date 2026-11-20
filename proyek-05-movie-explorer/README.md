@@ -15,7 +15,7 @@ Movie Explorer is a web app for searching, exploring, and saving favorite movies
 - **Favorites** using `localStorage`, with favorite-button sync across cards, hero, and the detail dialog.
 - **My Favorites** with an empty state and a favorites count in the navigation.
 - Separate **loading, error, and empty states** for home, search, and favorites.
-- **Poster placeholder** when `poster_path` is missing or the image fails to load.
+- **Poster placeholder** if `poster_path` is missing or the image fails to load.
 - **Responsive** for desktop, tablet, and smartphone, including a mobile menu and keyboard navigation.
 - **TMDB attribution** in the footer and README.
 
@@ -131,7 +131,7 @@ All requests go through `js/api.js`. That module handles:
 - data normalization so missing properties do not break the UI,
 - separating page results, total pages, and total results.
 
-For search, genre filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by` parameters like the discover endpoint. On the catalog view without a keyword, filters and sorting are sent to `/discover/movie`. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
+For search, genre filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by` parameters like the discover endpoint. On the catalog view without a keyword, filters and sorting are sent to the `/discover/movie` endpoint. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
 
 ## Data and storage
 
