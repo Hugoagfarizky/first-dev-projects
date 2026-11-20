@@ -1,183 +1,131 @@
-# Project 05 — Movie Explorer
+# Project 04 — Weather Dashboard (Cuaca Kita)
 
-Movie Explorer is a web app for searching, exploring, and saving favorite movies. The interface uses a dark cinematic theme with movie posters as the main visual element. All movie data comes from the TMDB API; the app does not ship fake movie data as default.
-
-> This product uses the TMDB API but is not endorsed or certified by TMDB.
+Cuaca Kita is a browser-based weather dashboard that shows current conditions and forecasts from Open-Meteo. Users can search for a city, pick one of the geocoding results, view the 24-hour and 7-day forecasts, or use the device location if permission is granted.
 
 ## Features
 
-- **Home** with a featured movie (hero), Trending, Popular, Top Rated, and Upcoming.
-- **Movie search** by title through TMDB, with a 450 ms debounce and a search button.
-- **Load More** for search results and catalogs, with deduplication by movie ID.
-- **Genre filter** and **sorting** by popularity or rating.
-- **Active filter indicators** as removable chips, plus a reset filters button.
-- **Movie details** in an accessible dialog: poster/backdrop, title, synopsis, rating, release date, genres, runtime, original language, and status.
-- **Favorites** using `localStorage`, with favorite-button sync across cards, hero, and the detail dialog.
-- **My Favorites** with an empty state and a favorites count in the navigation.
-- Separate **loading, error, and empty states** for home, search, and favorites.
-- **Poster placeholder** when `poster_path` is missing or the image fails to load.
-- **Responsive** for desktop, tablet, and smartphone, including a mobile menu and keyboard navigation.
-- **TMDB attribution** in the footer and README.
+- City search through the Open-Meteo Geocoding API.
+- Location selection list when search returns more than one result; the top result loads automatically.
+- City name, administrative region, and country for search results.
+- Current temperature, weather condition, humidity, wind speed, feels-like temperature, precipitation, observation time, and sunrise/sunset times.
+- Hourly forecast for the next 24 hours starting from the current observation hour.
+- Daily forecast up to 7 days, with minimum temperature, maximum temperature, and rain probability.
+- Local SVG weather icons mapped from WMO weather codes.
+- **Use my location** button with permission, timeout, and geolocation failure handling.
+- **Reset** button to reload the initial location, Jakarta.
+- Loading state, skeleton, specific error messages, and a retry button for retryable failures.
+- Response validation so empty, broken, or incomplete data is never replaced with fabricated data.
+- Responsive layout for desktop, tablet, and small screens.
+- Keyboard navigation, `aria-live` for loading states, `role="alert"` for errors, and `prefers-reduced-motion` support.
 
-## Tech stack
+## Tech stack and API
 
 - HTML5
-- CSS3 (no CSS framework)
-- Vanilla JavaScript with ES Modules
-- TMDB API v3
-- `localStorage` for favorites
-- No runtime dependencies or build step
+- CSS3
+- Vanilla JavaScript (no framework or build tool)
+- [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
+- [Open-Meteo Forecast API](https://open-meteo.com/en/docs)
+
+### Geocoding endpoint
+
+```text
+GET https://geocoding-api.open-meteo.com/v1/search
+  ?name=Bandung
+  &count=5
+  &language=id
+  &format=json
+```
+
+The `name` parameter is filled from the user's keyword. The app uses up to five results, then shows a list if there is more than one.
+
+### Forecast endpoint
+
+```text
+GET https://api.open-meteo.com/v1/forecast
+  ?latitude=-6.2088
+  &longitude=106.8456
+  &current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day
+  &hourly=temperature_2m,weather_code,precipitation_probability,is_day
+  &daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max
+  &timezone=auto
+  &forecast_days=7
+  &temperature_unit=celsius
+  &wind_speed_unit=kmh
+```
+
+Requested and displayed units:
+
+- Temperature: degrees Celsius (`°C`).
+- Wind speed: kilometers per hour (`km/h`).
+- Humidity: percent (`%`).
+- Precipitation: millimeters (`mm`).
+- Time zone: automatically follows the location (`timezone=auto`), shown together with the time zone abbreviation from the API.
+
+No API key required. The app only sends requests to the two Open-Meteo hosts above and uses no CDN, external fonts, analytics services, or additional frontend dependencies.
+
+## Prerequisites
+
+- A modern browser supporting JavaScript and `fetch`.
+- An internet connection to access Open-Meteo.
+- No API key, dependencies, or build process.
+
+## Running
+
+The app requires no installation, build, or API key.
+
+1. Open the `proyek-04-weather-dashboard/` folder.
+2. Open `index.html` directly in the browser, or run a local static server:
+
+   ```bash
+   cd proyek-04-weather-dashboard
+   python -m http.server 8000
+   ```
+
+3. Open `http://localhost:8000` in the browser.
+
+A local static server is recommended, especially for testing geolocation. Some browsers restrict geolocation on `file://` pages, although the page can still be opened directly. The app remains usable through city search without geolocation.
 
 ## Directory structure
 
 ```text
-proyek-05-movie-explorer/
-├── index.html
-├── style.css
-├── README.md
-├── .gitignore
-├── config.example.js
-├── config.js              # local, ignored by Git, not included in commits
-├── assets/
-│   └── tmdb-logo.svg      # official TMDB logo for attribution
-└── js/
-    ├── app.js             # routing, state, events, UI orchestration
-    ├── api.js             # configuration, requests, endpoints, and TMDB normalization
-    ├── ui.js              # card, hero, state, dialog, and toast rendering
-    ├── favorites.js       # favorites storage and sync
-    └── utils.js           # formatting, image, filter, sorting, and debounce helpers
+proyek-04-weather-dashboard/
+├── index.html   # Page structure, search form, status panels, and SVG icon sprite
+├── style.css    # Visual theme, weather cards, responsive layout, animations, and reduced motion
+├── script.js    # API requests, response validation, search, geolocation, and rendering
+└── README.md    # This project's documentation
 ```
 
-## Prerequisites
+No images or external assets. Weather icons are stored as an SVG sprite inside `index.html`.
 
-- A modern browser supporting ES Modules.
-- An internet connection to access TMDB.
-- A TMDB v3 API key for live data.
-- A local static HTTP server; no runtime dependencies, build step, or package installation.
-- Python, the Live Server extension, or another static server to run the app.
+## Short flow
 
-## Getting TMDB API access
-
-1. Create a TMDB account at <https://www.themoviedb.org/signup>.
-2. Open account settings, then choose the **API** menu.
-3. Register an application to get an **API Key (v3 auth)**.
-4. Read the official documentation at <https://developer.themoviedb.org/docs>.
-
-This app uses the v3 API key through the `api_key` parameter on requests to `https://api.themoviedb.org/3`.
-
-## Local configuration
-
-1. Copy the example file:
-
-   ```powershell
-   Copy-Item config.example.js config.js
-   ```
-
-   Or on macOS/Linux:
-
-   ```bash
-   cp config.example.js config.js
-   ```
-
-2. Open `config.js` and fill in the value with your API key:
-
-   ```js
-   window.MOVIE_EXPLORER_CONFIG = {
-     tmdbApiKey: "PUT_YOUR_TMDB_API_KEY_HERE",
-   };
-   ```
-
-3. `config.js` is already in the project's `.gitignore` and **must not be committed**.
-4. If `config.js` is still empty, the app can still be opened, but it shows configuration instructions and does not send requests to TMDB.
-
-Never put a real API key in `config.example.js`, `index.html`, or any other source file.
-
-## Running the app
-
-Because the app uses ES Modules, run it through a simple HTTP server, not by opening `index.html` directly via `file://`.
-
-From the repository root:
-
-```bash
-python -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000/proyek-05-movie-explorer/
-```
-
-If Python is unavailable, use another local static server, such as the Live Server extension in your editor. No build step is required.
-
-## How the data works
-
-TMDB endpoints used:
-
-- `GET /trending/movie/week`
-- `GET /movie/popular`
-- `GET /movie/top_rated`
-- `GET /movie/upcoming`
-- `GET /search/movie`
-- `GET /discover/movie`
-- `GET /movie/{movie_id}`
-- `GET /genre/movie/list`
-
-All requests go through `js/api.js`. That module handles:
-
-- injecting the API key,
-- a 12-second timeout,
-- HTTP errors, network errors, and invalid JSON responses,
-- data normalization so missing properties do not break the UI,
-- separating page results, total pages, and total results.
-
-For search, genre filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by` parameters like the discover endpoint. On the catalog view without a keyword, filters and sorting are sent to `/discover/movie`. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
-
-## Data and storage
-
-Favorites are stored in the browser's `localStorage` under the key:
-
-```text
-movieExplorer.favorites.v1
-```
-
-The stored data is a movie summary (ID, title, poster, year, rating, genres, and other light metadata) so favorite cards can be displayed again after a reload. Full details are still fetched from TMDB when the detail dialog opens.
-
-Favorites are local to that browser and device. Deleting site data in the browser also deletes the favorites list. Favorite changes from other tabs are synced through the `storage` event.
-
-## API key security limitations
-
-This is a frontend app with no backend. The API key used in the browser **is always visible** to users through source code, DevTools, or network requests. Putting it in `config.js` and adding that file to `.gitignore` only prevents the key from being committed; this is **not** a production-grade security mechanism.
-
-For production use, a safer option is to add a backend/proxy server that stores credentials and forwards requests to TMDB. Such a backend is not included in this learning version.
+1. On open, the app loads Jakarta weather as the initial location.
+2. Search sends the keyword to the Geocoding API. The first result loads automatically and other results can be selected.
+3. The selected coordinates are sent to the Forecast API with `timezone=auto`.
+4. The response is validated before rendering. If the response is incomplete, empty, or fails, the app shows an error and never displays fabricated data.
+5. The hourly forecast starts from the current observation hour. The daily forecast shows up to seven days.
 
 ## Testing
 
-This repository includes no automated test suite or dedicated test scripts. There are no logs or reported results for syntax checks, mock data, or browser tests from earlier versions, so those cannot be verified from the repository. Checks that can be performed:
+This repository includes no automated test suite. Suggested manual checks:
 
-- Check syntax of all JavaScript modules.
-- Check file structure, endpoints, configuration, attribution, and absence of credentials in committed files.
-- Test response parsing/normalization with mock data.
-- Test the home view, search, filters, details, favorites, empty poster, Load More, and error states.
-- Check desktop and phone layouts and the browser console.
+1. Open the app and confirm Jakarta weather shows as the initial location.
+2. Search a city, pick a geocoding result, then check the 24-hour and 7-day forecasts.
+3. Try the **Use my location** button with permission granted, denied, and timed out.
+4. Disconnect or block requests to check the error state and retry button.
+5. Test the **Reset** button plus desktop and phone layouts.
+6. Check keyboard navigation and `prefers-reduced-motion`.
 
-This documentation update did not run browser or live TMDB integration tests. Live integration testing can only be done after `config.js` is filled with a valid API key. Without a key, the app does not send search requests to TMDB and no successful live integration is claimed.
+This documentation update did not run browser or live API integration tests.
 
-For manual testing after a key is available:
+## Data source
 
-1. Open the home page and confirm all four movie sections appear.
-2. Search for a movie title, then change genre and sort order.
-3. Open a movie detail and close the dialog with the button, `Esc`, or backdrop click.
-4. Add several favorites, reload the page, then open **Favorites**.
-5. Remove favorites and confirm the navigation count updates.
-6. Check the layout at desktop, tablet, and phone widths.
+Weather and geocoding data come from [Open-Meteo](https://open-meteo.com/), through the [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and [Forecast API](https://open-meteo.com/en/docs). The app requires no API key and stores no weather or location history.
 
-## TMDB attribution and notice
+## Limitations and notes
 
-This app uses the TMDB API and images from TMDB. The TMDB logo included comes from the official [TMDB Logos & Attribution](https://www.themoviedb.org/about/logos-attribution) page and is used only for attribution. Movie Explorer is not an official product and is not endorsed or certified by TMDB.
-
-Notice shown in the footer:
-
-> This product uses the TMDB API but is not endorsed or certified by TMDB.
-
-Movie data and images remain the property of TMDB and their respective rights holders.
+- The app requires an internet connection to access Open-Meteo.
+- Geolocation requires browser permission and is usually only available in a secure context (`https://` or `localhost`). If access is denied, users can search for a city manually.
+- The Open-Meteo Geocoding API used here is name-based search, not reverse geocoding. Because of that, geolocation mode shows **"Current location"** with GPS coordinates instead of a city and country name. To see a city and country name, use city search.
+- Weather forecasts are informational and not official weather warnings.
+- Weather and geocoding data come from Open-Meteo. The app does not store weather or location history.
