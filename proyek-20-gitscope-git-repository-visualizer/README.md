@@ -1,120 +1,120 @@
-# Proyek 20 — GitScope: Git Repository Visualizer
+# Project 20 — GitScope: Git Repository Visualizer
 
-GitScope adalah aplikasi browser read-only untuk mengeksplorasi repositori GitHub publik. Pengguna dapat memeriksa metadata repositori, menelusuri branch dan commit, melihat graph ancestry, membandingkan dua referensi, dan membaca diff dari GitHub REST API.
+GitScope is a read-only browser app for exploring public GitHub repositories. Users can inspect repository metadata, browse branches and commits, view the ancestry graph, compare two references, and read diffs from the GitHub REST API.
 
-Semua pemrosesan dilakukan di browser. Tidak ada backend, database, analytics, telemetri, CDN, dependency eksternal, token, atau kredensial yang disimpan.
+All processing happens in the browser. There is no backend, database, analytics, telemetry, CDN, external dependencies, token, or stored credentials.
 
-## Status implementasi
+## Implementation status
 
-Fase 1–5 telah diimplementasikan dan menjalani QA akhir:
+Phases 1–5 have been implemented and through final QA:
 
-- Repository Explorer (metadata, branch, commit timeline, detail commit).
-- Commit Graph berbasis parent SHA yang sudah dimuat.
-- Branch Comparison dengan pagination commit dan daftar file.
-- Diff Viewer dengan pembeda baris tambah/hapus/konteks dan batas tampilan.
-- Penanganan loading, empty, error, rate limit, pembatalan, dan respons terlambat.
-- Unit test dengan `node:test` dan mock, tanpa dependency testing tambahan.
+- Repository Explorer (metadata, branches, commit timeline, commit details).
+- Commit Graph based on loaded parent SHAs.
+- Branch Comparison with commit pagination and file list.
+- Diff Viewer with add/remove/context line differentiation and display limits.
+- Handling of loading, empty, error, rate limit, cancellation, and late responses.
+- Unit tests with `node:test` and mocks, without additional testing dependencies.
 
-## Teknologi
+## Tech stack
 
-- HTML, CSS, dan JavaScript ES Modules tanpa framework.
-- GitHub REST API `https://api.github.com` dengan akses GET read-only.
-- `Intl` bawaan browser untuk format angka dan tanggal.
-- Tidak ada build step dan tidak ada package manager.
+- HTML, CSS, and JavaScript ES Modules without a framework.
+- GitHub REST API `https://api.github.com` with read-only GET access.
+- Built-in browser `Intl` for number and date formatting.
+- No build step and no package manager.
 
-## Menjalankan aplikasi
+## Running the app
 
-Dari root repositori:
+From the repository root:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Buka:
+Open:
 
 ```text
 http://localhost:8000/proyek-20-gitscope-git-repository-visualizer/
 ```
 
-Aplikasi memakai ES Modules sehingga harus dijalankan melalui HTTP, bukan `file://`.
+The app uses ES Modules, so it must be run through HTTP, not `file://`.
 
 ## Repository Explorer
 
-- URL harus berbentuk `https://github.com/owner/repo` (trailing slash dan suffix `.git` diterima).
-- URL invalid ditolak sebelum request API dibuat.
-- Metadata yang ditampilkan: owner, default branch, stars, forks, open issues, bahasa, waktu update, dan tautan ke GitHub.
-- Daftar branch dimuat 100 per halaman dan dapat ditambah dengan tombol **Muat branch berikutnya**.
-- Commit timeline dimuat 30 per halaman untuk branch aktif dan dapat dipaginasi.
-- Memilih commit memuat detail commit, statistik, dan daftar file yang berubah.
-- Request lama dibatalkan saat pengguna mengganti repositori atau branch. Respons yang datang terlambat tidak boleh menimpa state terbaru.
-- Loading, empty, error, rate limit, dan pembatalan ditampilkan pada live region yang sesuai.
+- The URL must be of the form `https://github.com/owner/repo` (trailing slash and `.git` suffix are accepted).
+- Invalid URLs are rejected before any API request is made.
+- Displayed metadata: owner, default branch, stars, forks, open issues, language, update time, and a link to GitHub.
+- The branch list loads 100 per page and can be extended with the **Load more branches** button.
+- The commit timeline loads 30 per page for the active branch and can be paginated.
+- Selecting a commit loads its details, statistics, and changed file list.
+- Older requests are cancelled when the user switches repository or branch. Late-arriving responses must not overwrite the latest state.
+- Loading, empty, error, rate limit, and cancellation states are shown in the appropriate live region.
 
 ## Commit Graph
 
-- Graph dibangun hanya dari relasi `parents[].sha` pada commit yang sudah dimuat.
-- Rantai commit menghasilkan edge anak–parent; merge commit menampilkan seluruh parent yang tersedia.
-- Parent yang belum dimuat ditandai `?` dan graph ditandai parsial.
-- Graph tidak pernah diklaim lengkap. Ringkasan menunjukkan jumlah commit yang ditampilkan.
-- Maksimum 100 node ditampilkan. Jika commit yang dimuat lebih banyak, graph dipotong dan indikator truncation ditampilkan.
-- Pagination commit menambah node tanpa duplikasi.
-- Node dapat dipilih dengan mouse, `Enter`, atau `Space`. Fokus keyboard terlihat dan dipertahankan setelah panel dirender ulang.
-- Repositori atau branch baru selalu mengganti graph lama.
-- Graph memakai scroll internal secara vertikal dan horizontal agar halaman tidak memanjang berlebihan.
+- The graph is built only from `parents[].sha` relations on already-loaded commits.
+- Commit chains produce child→parent edges; merge commits show all available parents.
+- Parents that have not been loaded are marked `?` and the graph is marked partial.
+- The graph is never claimed to be complete. The summary shows the number of displayed commits.
+- A maximum of 100 nodes is displayed. If more commits are loaded, the graph is truncated and a truncation indicator is shown.
+- Commit pagination adds nodes without duplicates.
+- Nodes can be selected with the mouse, `Enter`, or `Space`. Keyboard focus is visible and preserved after the panel re-renders.
+- A new repository or branch always replaces the old graph.
+- The graph uses internal vertical and horizontal scroll so the page does not grow excessively.
 
 ## Branch Comparison
 
-- Base dan head dipilih dari branch yang sudah dimuat dan commit yang tersedia pada timeline.
-- Perbandingan hanya berjalan setelah tombol **Compare** ditekan.
-- Status, ahead/behind, dan jumlah commit diambil dari respons GitHub Compare API; nilai tersebut tidak dihitung ulang dari data parsial.
-- Commit comparison dimuat 30 per halaman dan digabung tanpa duplikasi.
-- Daftar file hanya diambil dari halaman pertama respons compare, sesuai perilaku GitHub API. Jika mencapai 300 file, antarmuka menandai bahwa daftar mungkin terbatas.
-- Mengubah base/head membatalkan request yang sedang berjalan dan menghapus hasil lama agar tidak tercampur.
-- Mengganti repositori membersihkan seluruh state comparison.
-- Perbandingan tidak mengubah branch aktif Repository Explorer.
+- Base and head are chosen from already-loaded branches and available commits on the timeline.
+- Comparison only runs after the **Compare** button is pressed.
+- Ahead/behind counts and commit counts come from the GitHub Compare API response; those values are not recomputed from partial data.
+- Comparison commits load 30 per page and are merged without duplicates.
+- The file list is taken only from the first page of the compare response, per GitHub API behavior. If it reaches 300 files, the UI notes that the list may be limited.
+- Changing base/head cancels the in-flight request and clears old results so they do not mix.
+- Switching repositories clears all comparison state.
+- Comparison does not change the active branch in Repository Explorer.
 
 ## Diff Viewer
 
-- File yang berubah dapat dipilih dari daftar; diff ditampilkan tanpa request API tambahan.
-- Baris hunk, konteks, penambahan, penghapusan, dan metadata diberi kelas berbeda. Prefix `+`, `-`, `@`, dan spasi tetap ada sehingga warna bukan satu-satunya pembeda.
-- Patch yang tidak tersedia ditampilkan sebagai keterbatasan respons API. GitScope tidak menyimpulkan file sebagai biner hanya karena patch tidak ada.
-- Patch dipotong sebelum elemen DOM dibuat: maksimum 100.000 karakter dan 2.000 baris, dengan indikator truncation.
-- Daftar file commit yang mencapai 300 file diberi catatan bahwa daftar mungkin dibatasi GitHub API.
+- Changed files can be selected from the list; the diff is shown without additional API requests.
+- Hunk, context, addition, deletion, and metadata lines get distinct classes. The `+`, `-`, `@`, and space prefixes remain so color is not the only differentiator.
+- When a patch is unavailable, it is shown as an API response limitation. GitScope does not infer that a file is binary just because the patch is missing.
+- Patches are truncated before DOM elements are created: maximum 100,000 characters and 2,000 lines, with a truncation indicator.
+- Commit file lists reaching 300 files are noted as possibly limited by the GitHub API.
 
-## Keamanan
+## Security
 
-- Semua data dinamis dirender dengan `textContent`, `createElement`, `createDocumentFragment`, atau `replaceChildren`.
-- Tidak ada `innerHTML`, `eval`, atau `new Function`.
-- Tautan eksternal hanya diterima jika berupa HTTPS ke `github.com` tanpa kredensial.
-- CSP membatasi script/style/gambar ke origin sendiri dan koneksi hanya ke `https://api.github.com`.
-- API client hanya mengizinkan path repositori, branch, commit, dan compare yang dikenal.
-- Tidak ada token pengguna, cookie autentikasi, atau penyimpanan kredensial.
+- All dynamic data is rendered with `textContent`, `createElement`, `createDocumentFragment`, or `replaceChildren`.
+- No `innerHTML`, `eval`, or `new Function`.
+- External links are accepted only if they are HTTPS to `github.com` without credentials.
+- CSP restricts scripts/styles/images to the same origin and connections only to `https://api.github.com`.
+- The API client only allows known repository, branch, commit, and compare paths.
+- No user token, authentication cookie, or credential storage.
 
-## Rate limit dan cache
+## Rate limit and cache
 
-- Tanpa autentikasi, GitHub membatasi sekitar 60 request per jam per IP.
-- GitScope tidak meminta token dan tidak melakukan retry agresif pada 403/429.
-- Metadata `x-ratelimit-*` dan `retry-after` dibaca dari respons dan ditampilkan bila tersedia.
-- Cache hanya in-memory, maksimum 100 entri, dengan key yang membedakan jenis data, owner/repo, referensi, dan halaman.
-- Cache hilang saat halaman dimuat ulang. Tidak ada cache persisten atau penyimpanan cloud.
-- Pagination tidak memuat seluruh riwayat secara otomatis.
+- Without authentication, GitHub limits requests to about 60 per hour per IP.
+- GitScope does not request a token and does not aggressively retry on 403/429.
+- `x-ratelimit-*` and `retry-after` metadata are read from responses and shown when available.
+- Cache is in-memory only, maximum 100 entries, with keys distinguishing data type, owner/repo, reference, and page.
+- Cache is lost when the page reloads. No persistent cache or cloud storage.
+- Pagination does not automatically load the entire history.
 
-## Pengujian
+## Testing
 
-Jalankan seluruh unit test:
+Run all unit tests:
 
 ```powershell
 node --test tests/*.test.mjs
 ```
 
-Pemeriksaan sintaks semua modul:
+Syntax check all modules:
 
 ```powershell
 Get-ChildItem js -Filter *.js | ForEach-Object { node --check $_.FullName }
 ```
 
-Test memakai `node:test` dan `node:assert/strict`, dengan mock API untuk metadata, branch, commit, comparison, error, rate limit, pembatalan, dan respons terlambat. Tidak ada dependency testing tambahan.
+Tests use `node:test` and `node:assert/strict`, with a mock API for metadata, branches, commits, comparison, errors, rate limits, cancellation, and late responses. No additional testing dependencies.
 
-## Struktur
+## Structure
 
 ```text
 proyek-20-gitscope-git-repository-visualizer/
@@ -153,12 +153,12 @@ proyek-20-gitscope-git-repository-visualizer/
     └── url-validator.test.mjs
 ```
 
-## Fitur yang belum tersedia
+## Features not yet available
 
-- Analitik kontributor.
-- Analisis direktori yang sering berubah.
-- Ekspor laporan atau JSON.
-- Autentikasi GitHub/token dan akses repositori privat.
-- Cache persisten atau sinkronisasi lintas sesi.
-- Dukungan GitHub Enterprise atau host selain `github.com`.
-- Pemuatan seluruh riwayat repositori sekaligus.
+- Contributor analytics.
+- Analysis of frequently changed directories.
+- Report or JSON export.
+- GitHub authentication/token and private repository access.
+- Persistent cache or cross-session sync.
+- GitHub Enterprise or hosts other than `github.com`.
+- Loading the entire repository history at once.
