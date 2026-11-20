@@ -1,58 +1,58 @@
-# Proyek 11 — Astro Dodge
+# Project 11 — Astro Dodge
 
-Astro Dodge adalah game arcade survival bertema luar angkasa yang dibuat dengan HTML5 Canvas, CSS, dan JavaScript vanilla. Pesawat berada di bagian bawah arena, asteroid jatuh dari atas, dan pemain harus bertahan selama mungkin untuk menambah skor.
+Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. The ship sits at the bottom of the arena, asteroids fall from the top, and the player must survive as long as possible to increase the score.
 
-Game ini dibuat sebagai latihan membangun game 2D tanpa framework, game engine, dependency npm, atau proses build. Seluruh visual pesawat, asteroid, bintang, planet, dan partikel digambar menggunakan Canvas 2D API.
+This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — ship, asteroids, stars, planets, and particles — are drawn with the Canvas 2D API.
 
-## Tujuan Pembelajaran
+## Learning goals
 
-- Menggambar dan menganimasikan objek 2D langsung di Canvas.
-- Mengatur satu game loop dengan `requestAnimationFrame` dan delta time.
-- Memisahkan pembaruan simulasi dari proses rendering.
-- Menerapkan input keyboard dan pointer untuk perangkat sentuh.
-- Mendeteksi tabrakan antara hitbox pesawat dan asteroid.
-- Mengelola state permainan, skor, kesulitan, dan rekor lokal.
-- Menjaga canvas tetap tajam dan responsif tanpa mengubah ukurannya setiap frame.
+- Draw and animate 2D objects directly on Canvas.
+- Run a single game loop with `requestAnimationFrame` and delta time.
+- Separate simulation updates from rendering.
+- Handle keyboard and pointer input for touch devices.
+- Detect collisions between the ship's hitbox and asteroids.
+- Manage game state, score, difficulty, and local high score.
+- Keep the canvas sharp and responsive without resizing it every frame.
 
-## Fitur Gameplay
+## Gameplay features
 
-- Pesawat bergerak horizontal di bagian bawah arena dan tidak dapat keluar dari batas.
-- Asteroid muncul dari atas dengan posisi, ukuran, dan kecepatan yang bervariasi.
-- Interval kemunculan asteroid memendek dan kecepatannya meningkat secara bertahap selama sekitar 75 detik pertama.
-- Asteroid yang melewati bawah arena langsung dihapus dari daftar objek.
-- Jumlah asteroid aktif dibatasi agar objek tidak menumpuk tanpa batas.
-- Skor bertambah berdasarkan durasi bertahan, yaitu 10 poin per detik.
-- Tabrakan mengakhiri permainan dan menampilkan skor akhir.
-- Rekor tertinggi disimpan di `localStorage` dan hanya diperbarui saat game over jika skor baru lebih tinggi.
-- Pause menghentikan simulasi dan skor; restart memakai loop yang sama, bukan membuat loop baru.
-- Tab yang tidak aktif otomatis membuat permainan dijeda.
-- Efek bintang, planet, semburan mesin, dan partikel dibuat dengan Canvas primitives tanpa aset eksternal.
-- `prefers-reduced-motion` mengurangi animasi dekoratif dan partikel.
-- UI memakai Bahasa Indonesia dan menyediakan status tekstual, bukan hanya warna.
+- The ship moves horizontally at the bottom of the arena and cannot leave the bounds.
+- Asteroids spawn from the top with varying position, size, and speed.
+- Spawn interval shortens and speed increases gradually during the first ~75 seconds.
+- Asteroids that pass the bottom of the arena are removed from the object list.
+- The number of active asteroids is capped so objects cannot pile up without limit.
+- Score increases by 10 points per second of survival.
+- A collision ends the game and shows the final score.
+- The high score is stored in `localStorage` and is only updated on game over if the new score is higher.
+- Pause stops the simulation and the score; restart reuses the same loop instead of creating a new one.
+- An inactive tab automatically pauses the game.
+- Stars, planets, engine exhaust, and particles are all drawn with Canvas primitives without external assets.
+- `prefers-reduced-motion` reduces decorative animation and particles.
+- The UI uses Indonesian and provides text status, not just color.
 
-## Kontrol
+## Controls
 
-| Aksi | Keyboard | Sentuh |
+| Action | Keyboard | Touch |
 | --- | --- | --- |
-| Gerak ke kiri | `ArrowLeft` atau `A` | Tombol **Kiri** |
-| Gerak ke kanan | `ArrowRight` atau `D` | Tombol **Kanan** |
-| Jeda / lanjutkan | `P`, `Escape`, atau `Space` saat fokus berada di arena | Tombol **Jeda** / **Lanjutkan** |
-| Mulai / main lagi | Tombol **Mulai permainan** / **Main lagi** | Tombol yang sama |
+| Move left | `ArrowLeft` or `A` | **Left** button |
+| Move right | `ArrowRight` or `D` | **Right** button |
+| Pause / resume | `P`, `Escape`, or `Space` when focus is on the arena | **Pause** / **Resume** button |
+| Start / play again | **Start game** / **Play again** button | Same button |
 
-Keyboard tidak menggerakkan pesawat ketika fokus berada pada tombol atau elemen interaktif. Setelah permainan dimulai, fokus dipindahkan ke canvas; setelah dijeda, fokus dipindahkan ke tombol **Lanjutkan**.
+The keyboard does not move the ship when focus is on a button or interactive element. After the game starts, focus moves to the canvas; after pausing, focus moves to the **Resume** button.
 
-## Teknologi
+## Tech stack
 
 - HTML5
 - CSS3
-- JavaScript vanilla dengan ES Modules
+- Vanilla JavaScript with ES Modules
 - Canvas 2D API
 - `requestAnimationFrame`
-- `localStorage` hanya untuk rekor tertinggi
+- `localStorage` only for the high score
 
-Tidak menggunakan framework, game engine, backend, API eksternal, dependency npm, build tool, Service Worker, atau fitur PWA.
+No framework, game engine, backend, external API, npm dependency, build tool, Service Worker, or PWA feature.
 
-## Struktur Direktori
+## Directory structure
 
 ```text
 proyek-11-astro-dodge/
@@ -67,133 +67,133 @@ proyek-11-astro-dodge/
     └── collision.js
 ```
 
-- `index.html`: struktur UI, canvas, overlay menu/pause/game over, HUD, dan tombol sentuh.
-- `style.css`: tema luar angkasa, layout responsif, state tombol, focus ring, dan reduced motion.
-- `js/app.js`: referensi DOM, input keyboard/pointer, state UI, rekor `localStorage`, resize, dan visibility.
-- `js/game.js`: game loop, simulasi fixed-step, spawning, skor, kesulitan, background, dan rendering.
-- `js/player.js`: posisi, batas gerak, hitbox, dan penggambaran pesawat.
-- `js/asteroid.js`: bentuk, rotasi, kecepatan, hitbox, dan pembersihan asteroid.
-- `js/collision.js`: helper clamp, deteksi lingkaran terhadap persegi panjang, dan tabrakan pemain-asteroid.
+- `index.html`: UI structure, canvas, menu/pause/game-over overlays, HUD, and touch buttons.
+- `style.css`: space theme, responsive layout, button states, focus ring, and reduced motion.
+- `js/app.js`: DOM references, keyboard/pointer input, UI state, high score in `localStorage`, resize, and visibility.
+- `js/game.js`: game loop, fixed-step simulation, spawning, score, difficulty, background, and rendering.
+- `js/player.js`: position, movement bounds, hitbox, and ship drawing.
+- `js/asteroid.js`: shape, rotation, speed, hitbox, and asteroid cleanup.
+- `js/collision.js`: clamp helper, circle-vs-rectangle detection, and player-asteroid collision.
 
-## Cara Menjalankan
+## Running
 
-Karena JavaScript dimuat sebagai ES Modules, gunakan static server lokal. Game tidak memerlukan instalasi dependency.
+Because JavaScript is loaded as ES Modules, use a local static server. The game requires no dependency installation.
 
-Dari root repository:
+From the repository root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Lalu buka:
+Then open:
 
 ```text
 http://localhost:8000/proyek-11-astro-dodge/
 ```
 
-Alternatifnya, gunakan static server lokal lain atau fitur Live Server di editor. Membuka `index.html` langsung melalui `file://` tidak diandalkan karena import ES Modules dapat diblokir oleh browser.
+Alternatively, use another local static server or the Live Server feature in your editor. Opening `index.html` directly via `file://` is not recommended because ES Module imports may be blocked by the browser.
 
-## Cara Kerja
+## How it works
 
-### Game loop dan delta time
+### Game loop and delta time
 
-Game membuat satu loop `requestAnimationFrame` saat objek `Game` dibuat. Loop tersebut menjadwalkan dirinya sendiri, tetapi tidak membuat loop kedua saat mulai, pause, resume, atau restart.
+The game creates a single `requestAnimationFrame` loop when the `Game` object is created. The loop schedules itself and does not create a second loop on start, pause, resume, or restart.
 
-Delta time dari browser dibatasi maksimal 0,1 detik agar tab yang sempat tidak aktif tidak membuat objek meloncat jauh. Simulasi berjalan dalam langkah tetap 1/120 detik menggunakan accumulator, dengan maksimal 12 langkah per frame. Pendekatan ini menjaga gerakan dan tabrakan tetap konsisten ketika frame rate berubah, sekaligus menghindari spiral of death.
+Delta time from the browser is capped at 0.1 seconds so an inactive tab does not make objects jump far. The simulation runs in fixed 1/120-second steps using an accumulator, with a maximum of 12 steps per frame. This keeps movement and collisions consistent when the frame rate changes, while avoiding a spiral of death.
 
-Saat state bukan `playing`, simulasi dan skor tidak diperbarui. Rendering tetap berjalan untuk mempertahankan tampilan background dan overlay. Saat tab kembali terlihat, permainan tetap dijeda sampai pengguna menekan **Lanjutkan**.
+While the state is not `playing`, the simulation and score are not updated. Rendering still runs to keep the background and overlays visible. When the tab becomes visible again, the game stays paused until the user presses **Resume**.
 
 ### Collision detection
 
-Hitbox asteroid dimodelkan sebagai lingkaran, sedangkan pesawat memakai persegi panjang yang lebih kecil dari gambar pesawat. Fungsi `circleIntersectsRect()` mencari titik terdekat antara pusat lingkaran dan persegi panjang, lalu membandingkan jaraknya dengan radius.
+Asteroid hitboxes are modeled as circles, while the ship uses a rectangle smaller than the ship image. `circleIntersectsRect()` finds the closest point between the circle center and the rectangle, then compares the distance with the radius.
 
-Pemeriksaan tabrakan dilakukan pada setiap langkah fixed-step 1/120 detik. Asteroid yang keluar dari bawah arena dihapus dari array. Jika tabrakan terdeteksi, state berubah menjadi `gameover`, simulasi berhenti, dan skor akhir dikirim ke UI.
+Collision checks run on every 1/120-second fixed step. Asteroids that leave the bottom of the arena are removed from the array. If a collision is detected, the state changes to `gameover`, the simulation stops, and the final score is sent to the UI.
 
-### Skor, kesulitan, dan rekor
+### Score, difficulty, and high score
 
-- Waktu bertahan dihitung hanya selama state `playing`.
-- Skor adalah `floor(waktuBertahan × 10)`, sehingga bertambah 10 poin setiap detik.
-- Kesulitan meningkat selama 75 detik: interval spawn mendekati 0,35 detik dan kecepatan asteroid bertambah. Kecepatan serta interval tetap memiliki variasi acak.
-- Maksimal 26 asteroid aktif; asteroid offscreen dibersihkan setiap langkah.
-- Rekor tertinggi disimpan dengan kunci `astroDodgeHighScore`.
-- Rekor hanya diganti saat game over jika skor akhir lebih besar dari rekor sebelumnya.
-- Tidak ada data permainan lain yang disimpan secara persisten.
+- Survival time is counted only while in the `playing` state.
+- Score is `floor(survivalTime × 10)`, so it increases by 10 points per second.
+- Difficulty increases over 75 seconds: spawn interval approaches 0.35 seconds and asteroid speed increases. Speed and interval still have random variation.
+- A maximum of 26 active asteroids; off-screen asteroids are cleaned up each step.
+- The high score is stored under the key `astroDodgeHighScore`.
+- The high score is only replaced on game over if the final score is higher than the previous high score.
+- No other game data is persisted.
 
-### Rendering dan responsivitas
+### Rendering and responsiveness
 
-- Canvas mengikuti ukuran elemen stage melalui `ResizeObserver` dan event `resize`.
-- Backing store canvas mengikuti device pixel ratio, dibatasi maksimal 2 agar tetap tajam tanpa membebani perangkat ber-DPR tinggi.
-- Ukuran canvas tidak diubah setiap frame.
-- Saat resize, posisi pemain dan asteroid diskalakan terhadap ukuran arena baru; posisi horizontal pemain juga dijepit ke batas.
-- Background memakai gradien, bintang, planet, dan garis horizon yang seluruhnya digambar dengan Canvas.
-- Posisi pemain, ukuran asteroid, dan hitbox disimpan dalam koordinat CSS yang sama dengan konteks setelah transform DPR.
+- The canvas follows the stage element size through `ResizeObserver` and the `resize` event.
+- The canvas backing store follows the device pixel ratio, capped at 2 to stay sharp without overloading high-DPR devices.
+- The canvas size is not changed every frame.
+- On resize, player and asteroid positions are scaled to the new arena size; the player's horizontal position is also clamped to the bounds.
+- The background uses gradients, stars, planets, and a horizon line, all drawn with Canvas.
+- Player position, asteroid size, and hitbox are stored in CSS coordinates, matching the context after the DPR transform.
 
-### Aksesibilitas dan keamanan
+### Accessibility and safety
 
-- Tombol memiliki label aksesibel; tombol sentuh memakai `aria-label`.
-- Canvas memiliki label dan terhubung ke instruksi kontrol melalui `aria-describedby`.
-- Status permainan diumumkan melalui live region `role="status"` dengan `aria-live="polite"` pada momen mulai, dijeda, dilanjutkan, dan game over. Skor tidak diumumkan setiap frame.
-- Status memakai teks, bukan hanya warna.
-- Fokus keyboard tidak menggerakkan pesawat ketika berada pada elemen interaktif.
-- `prefers-reduced-motion` mengurangi animasi CSS, twinkle bintang, dan partikel.
-- Teks dinamis ditulis dengan `textContent`; tidak ada penggunaan `innerHTML`.
-- `localStorage` dibungkus `try/catch` agar kegagalan penyimpanan tidak menghentikan permainan.
+- Buttons have accessible labels; touch buttons use `aria-label`.
+- The canvas has a label and is connected to control instructions through `aria-describedby`.
+- Game state is announced through a `role="status"` live region with `aria-live="polite"` on start, pause, resume, and game over. The score is not announced every frame.
+- Status uses text, not just color.
+- Keyboard input does not move the ship when focus is on an interactive element.
+- `prefers-reduced-motion` reduces CSS animation, star twinkle, and particles.
+- Dynamic text is written with `textContent`; there is no use of `innerHTML`.
+- `localStorage` is wrapped in `try/catch` so storage failures do not stop the game.
 
-## Checklist Pengujian Manual
+## Manual test checklist
 
-- [ ] Buka game melalui static server dan pastikan menu awal tampil.
-- [ ] Tekan **Mulai permainan** dan cek skor bertambah selama bermain.
-- [ ] Gerakkan pesawat dengan panah kiri/kanan dan `A`/`D`.
-- [ ] Tahan tombol gerak sampai batas arena; pesawat tidak keluar dari arena.
-- [ ] Tekan **Jeda**, tunggu beberapa detik, lalu pastikan skor tidak berubah.
-- [ ] Tekan **Lanjutkan** dan pastikan permainan berjalan kembali.
-- [ ] Biarkan asteroid menabrak pesawat dan cek overlay game over.
-- [ ] Tekan **Main lagi** dan pastikan skor kembali dari awal tanpa gerakan ganda.
-- [ ] Muat ulang halaman dan pastikan rekor tetap tampil.
-- [ ] Di ponsel, gunakan tombol **Kiri** dan **Kanan** serta cek layout tidak melebar.
-- [ ] Fokuskan tombol dengan keyboard, lalu tekan panah; pesawat tidak boleh bergerak.
-- [ ] Aktifkan reduced motion dan pastikan efek dekoratif berkurang.
-- [ ] Pindahkan tab ke background saat bermain dan pastikan permainan dijeda.
-- [ ] Ubah ukuran jendela saat bermain atau dijeda; state tidak boleh rusak.
+- [ ] Open the game through a static server and confirm the main menu appears.
+- [ ] Press **Start game** and check the score increases while playing.
+- [ ] Move the ship with left/right arrows and `A`/`D`.
+- [ ] Hold a movement key until the arena edge; the ship must not leave the arena.
+- [ ] Press **Pause**, wait a few seconds, then confirm the score does not change.
+- [ ] Press **Resume** and confirm the game runs again.
+- [ ] Let an asteroid hit the ship and check the game-over overlay.
+- [ ] Press **Play again** and confirm the score resets without duplicate movement.
+- [ ] Reload the page and confirm the high score persists.
+- [ ] On a phone, use the **Left** and **Right** buttons and check the layout does not overflow.
+- [ ] Focus a button with the keyboard, then send arrow keys; the ship must not move.
+- [ ] Enable reduced motion and confirm decorative effects are reduced.
+- [ ] Move the tab to the background while playing and confirm the game pauses.
+- [ ] Resize the window while paused or playing; state must not break.
 
-## Status Pengujian yang Benar-Benar Dijalankan
+## Test status actually run
 
-Pengujian dilakukan pada 22 Oktober 2026 dengan:
+Tests were run on 22 October 2026 with:
 
-- Node.js `v24.21.0` untuk pemeriksaan sintaks.
-- Python `3.14.8` sebagai static server lokal.
-- Google Chrome `155.0.8059.85` mode headless dengan profil pengguna sementara yang terisolasi.
-- Emulasi `prefers-reduced-motion: reduce`.
-- Viewport desktop 1440 × 1100 dan viewport mobile 390 × 844, ditambah resize ke 430 × 900.
+- Node.js `v24.21.0` for syntax checks.
+- Python `3.14.8` as a local static server.
+- Google Chrome `155.0.8059.85` in headless mode with an isolated temporary user profile.
+- Emulated `prefers-reduced-motion: reduce`.
+- Desktop viewport 1440×1100 and mobile viewport 390×844, plus resize to 430×900.
 
-Hasil yang benar-benar teramati:
+Observed results:
 
-- `node --check` berhasil untuk kelima modul JavaScript.
-- Tidak ada referensi ID DOM yang hilang antara `app.js` dan `index.html`.
-- Tidak ada exception, console error, atau permintaan resource yang gagal setelah favicon inline ditambahkan.
-- Canvas desktop menggunakan ukuran backing store yang sesuai DPR; mobile memakai DPR efektif 2 dan rasio lebar/tinggi canvas mendekati 1.
-- Tidak ada overflow horizontal pada kedua viewport yang diuji.
-- Tombol **Mulai permainan** mengubah state ke `playing`; fokus berpindah ke canvas.
-- Tombol **Jeda** mengubah state ke `paused`; skor tetap `4` setelah menunggu 700 ms.
-- `ArrowRight` mengubah piksel area permainan, yang menunjukkan pesawat bergerak.
-- Saat fokus dipindahkan ke tombol Jeda dan tombol panah dikirim ke elemen tersebut, signature canvas tidak berubah. Ini memverifikasi input gerak diabaikan ketika fokus berada pada elemen interaktif.
-- Tabrakan yang dipaksa secara deterministik menghasilkan state `gameover`, skor akhir `56`, rekor `56`, pesan “Rekor baru: 56.”, dan fokus pada tombol **Main lagi**.
-- `localStorage` hanya berisi kunci `astroDodgeHighScore` dengan nilai `"56"`.
-- **Main lagi** memulai permainan baru dengan skor kembali rendah; penghitung `requestAnimationFrame` sebelum dan sesudah restart menghasilkan rasio sekitar `0.93`, sehingga tidak ada loop ganda.
-- Setelah reload halaman, rekor `56` tetap tampil.
-- Tombol sentuh **Kanan** mengubah signature canvas pada viewport mobile.
-- Resize saat paused mempertahankan state `paused` dan ukuran canvas menyesuaikan DPR.
-- Simulasi event `visibilitychange` saat tab dianggap tidak aktif mengubah state menjadi `paused`.
-- Total 41 pemeriksaan browser dijalankan dan seluruhnya lulus pada harness sementara. Harness dan profil browser kemudian dibersihkan.
+- `node --check` succeeded for all five JavaScript modules.
+- No missing DOM ID references between `app.js` and `index.html`.
+- No exceptions, console errors, or failed resource requests after the inline favicon was added.
+- Desktop canvas uses a backing store matching DPR; mobile uses an effective DPR of 2 and a width/height ratio close to 1.
+- No horizontal overflow on either tested viewport.
+- The **Start game** button changed state to `playing`; focus moved to the canvas.
+- The **Pause** button changed state to `paused`; the score stayed at `4` after waiting 700 ms.
+- `ArrowRight` changed game-area pixels, showing the ship moved.
+- When focus was moved to the Pause button and arrow keys were sent to that element, the canvas signature did not change. This verifies movement input is ignored when focus is on an interactive element.
+- A deterministically forced collision produced `gameover` state, final score `56`, high score `56`, the message "New record: 56.", and focus on the **Play again** button.
+- `localStorage` contained only the key `astroDodgeHighScore` with value `"56"`.
+- **Play again** started a new game with the score back to low; the `requestAnimationFrame` counter before and after restart produced a ratio of about `0.93`, so there is no duplicate loop.
+- After reloading the page, the high score `56` still displayed.
+- The **Right** touch button changed the canvas signature on the mobile viewport.
+- Resize while paused kept the `paused` state and the canvas size adapted to DPR.
+- Simulating a `visibilitychange` event while the tab was considered inactive changed state to `paused`.
+- 41 browser checks were run in total and all passed on the temporary harness. The harness and browser profile were then cleaned up.
 
-Pengujian loop berjalan pada sekitar 27–29 callback `requestAnimationFrame` per detik di lingkungan headless. Perbandingan benchmark khusus antara 60 Hz dan 120 Hz tidak dijalankan; konsistensi tabrakan didukung oleh simulasi fixed-step 1/120 detik dan pembersihan objek, bukan oleh klaim hasil benchmark yang belum diukur.
+The game loop ran at about 27–29 `requestAnimationFrame` callbacks per second in the headless environment. A dedicated benchmark comparing 60 Hz and 120 Hz was not run; collision consistency is supported by the 1/120-second fixed-step simulation and object cleanup, not by an unmeasured benchmark claim.
 
-## Batasan yang Belum Diselesaikan
+## Unresolved limitations
 
-- Game memerlukan static HTTP server karena memakai ES Modules; membuka langsung melalui `file://` tidak dijamin berfungsi.
-- Jika `localStorage` diblokir browser, rekor tetap tampil selama sesi berjalan tetapi tidak bertahan setelah reload.
-- Pengujian browser dilakukan secara otomatis di Chrome headless; belum diuji pada Firefox, Safari, perangkat fisik, atau pembaca layar nyata.
-- Tampilan canvas tidak sepenuhnya dapat dimainkan oleh pengguna pembaca layar; live region hanya mengumumkan perubahan state penting.
-- Belum ada pengujian beban jangka panjang, profil memori, atau benchmark perbandingan refresh rate 60/120 Hz.
-- Keseimbangan kesulitan dan rasa kontrol belum diuji melalui playtest manusia dalam jumlah besar.
-- Tidak ada audio, sistem nyawa, power-up, atau mode permainan tambahan.
+- The game requires a static HTTP server because it uses ES Modules; opening directly via `file://` is not guaranteed to work.
+- If the browser blocks `localStorage`, the high score is still shown during the session but does not persist after reload.
+- Browser testing was done automatically in Chrome headless; Firefox, Safari, physical devices, and real screen readers have not been tested.
+- The canvas display is not fully playable by screen-reader users; the live region only announces important state changes.
+- No long-term load testing, memory profiling, or 60/120 Hz refresh-rate comparison benchmark has been done.
+- Difficulty balance and control feel have not been tested through large-scale human playtesting.
+- No audio, lives system, power-ups, or additional game modes.
