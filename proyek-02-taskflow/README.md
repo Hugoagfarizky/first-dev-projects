@@ -1,97 +1,97 @@
-# Proyek 02 — TaskFlow
+# Project 02 — TaskFlow
 
-TaskFlow adalah aplikasi pengelola tugas pribadi yang berjalan sepenuhnya di browser. Aplikasi ini membantu pengguna mencatat tugas, menentukan prioritas dan tenggat, lalu memantau progres tanpa akun atau backend.
+TaskFlow is a personal task manager that runs entirely in the browser. It helps users record tasks, set priorities and deadlines, then track progress without an account or backend.
 
-Tidak ada framework, proses build, CDN, font eksternal, atau layanan pihak ketiga. Seluruh data tugas disimpan di `localStorage` pada browser yang digunakan.
+No framework, build process, CDN, external fonts, or third-party services. All task data is stored in `localStorage` in the browser used.
 
-## Tujuan
+## Goal
 
-TaskFlow dibuat sebagai latihan membangun aplikasi CRUD yang rapi dan mudah diakses dengan HTML semantik, CSS modern, dan JavaScript vanilla. Fokusnya adalah alur kerja yang sederhana: tambah tugas, kerjakan, selesaikan, dan tinjau kembali.
+TaskFlow was built as an exercise in creating a clean, accessible CRUD app with semantic HTML, modern CSS, and vanilla JavaScript. The focus is a simple workflow: add tasks, work on them, complete them, and review.
 
-## Fitur
+## Features
 
-- **Dashboard tugas** — jumlah seluruh tugas, tugas aktif, tugas selesai, dan tugas prioritas tinggi.
-- **Membuat tugas** — judul wajib, deskripsi opsional, prioritas rendah/sedang/tinggi, dan tenggat opsional.
-- **Mengubah dan menghapus** — memperbarui data tugas atau menghapusnya melalui dialog konfirmasi.
-- **Menyelesaikan dan membuka kembali** — menandai tugas selesai atau mengembalikannya ke daftar aktif.
-- **Filter** — melihat semua tugas, tugas aktif, tugas selesai, atau tugas prioritas tinggi dari sidebar maupun navigasi ringkas di layar kecil.
-- **Pencarian judul** — menyaring tampilan berdasarkan judul, dengan tombol hapus pencarian dan keadaan khusus saat tidak ada hasil.
-- **Penyimpanan lokal** — data disimpan setelah setiap perubahan dan dimuat kembali saat halaman dibuka lagi.
-- **Empty state yang jelas** — panduan berbeda untuk daftar kosong, hasil filter kosong, dan pencarian tanpa hasil.
-- **Umpan balik input** — validasi judul secara inline dan toast singkat untuk aksi tambah, ubah, selesai, dan hapus.
-- **Tugas contoh** — empat tugas contoh hanya dibuat jika belum ada data tersimpan. Banner menyediakan aksi untuk menghapusnya setelah konfirmasi.
-- **Penanganan kegagalan penyimpanan** — kesalahan baca/tulis ditangkap, aplikasi tetap dapat digunakan di memori, dan banner penjelasan ditampilkan.
-- **Responsif dan aksesibel** — kontrol ramah keyboard, landmark semantik, fokus yang terlihat, skip link, dialog native, rendering DOM yang aman, dan dukungan `prefers-reduced-motion`.
+- **Task dashboard** — total tasks, active tasks, completed tasks, and high-priority tasks.
+- **Create tasks** — required title, optional description, low/medium/high priority, and optional due date.
+- **Edit and delete** — update task data or remove it via a confirmation dialog.
+- **Complete and reopen** — mark a task as done or move it back to the active list.
+- **Filters** — view all tasks, active tasks, completed tasks, or high-priority tasks from the sidebar or the compact navigation on small screens.
+- **Title search** — filter the view by title, with a clear-search button and dedicated empty states.
+- **Local storage** — data is saved after every change and loaded again when the page is reopened.
+- **Clear empty states** — distinct guidance for an empty list, empty filter results, and a search with no matches.
+- **Input feedback** — inline title validation and short toasts for add, edit, complete, and delete actions.
+- **Sample tasks** — four sample tasks are created only if no data is stored yet. A banner provides an action to remove them after confirmation.
+- **Storage failure handling** — read/write errors are caught, the app keeps running in memory, and an explanatory banner is shown.
+- **Responsive and accessible** — keyboard-friendly controls, semantic landmarks, visible focus, skip link, native dialogs, safe DOM rendering, and `prefers-reduced-motion` support.
 
-## Teknologi
+## Tech stack
 
 - HTML5
 - CSS3 (custom properties, grid, flexbox, media query, reduced motion)
-- JavaScript vanilla (ES2020+, tanpa dependency)
+- Vanilla JavaScript (ES2020+, no dependencies)
 - Browser `localStorage`
 
-## Struktur Direktori
+## Directory structure
 
 ```text
 proyek-02-taskflow/
-├── index.html   # Struktur halaman dan dialog
-├── style.css    # Layout, tema, keadaan responsif, dan reduced motion
-├── script.js    # State tugas, rendering, filter, dan penyimpanan
+├── index.html   # Page structure and dialogs
+├── style.css    # Layout, theme, responsive states, and reduced motion
+├── script.js    # Task state, rendering, filters, and storage
 └── README.md
 ```
 
-## Prasyarat
+## Prerequisites
 
-Browser modern yang mendukung JavaScript, `localStorage`, dan elemen `<dialog>`. Tidak ada instalasi, dependency, atau proses build.
+A modern browser supporting JavaScript, `localStorage`, and the `<dialog>` element. No installation, dependencies, or build process.
 
-## Cara Menjalankan
+## Running
 
-1. Buka `proyek-02-taskflow/index.html` langsung di browser modern, **atau**
-2. Jalankan static server dari root repository, misalnya:
+1. Open `proyek-02-taskflow/index.html` directly in a modern browser, or
+2. Run a static server from the repository root, for example:
 
    ```bash
    python -m http.server 8000
    ```
 
-   Lalu buka:
+   Then open:
 
    ```text
    http://localhost:8000/proyek-02-taskflow/
    ```
 
-JavaScript harus diizinkan agar aplikasi dapat berjalan. Setelah file tersedia secara lokal, aplikasi tidak memerlukan koneksi internet.
+JavaScript must be enabled for the app to run. Once the files are available locally, the app requires no internet connection.
 
-## Data dan Penyimpanan
+## Data and storage
 
-- Data tugas disimpan dengan key **`taskflow.tasks.v1`**.
-- Tugas contoh dibuat hanya jika key tersebut belum ada. Jika semua tugas dihapus, daftar kosong tetap dipertahankan dan contoh tidak dibuat ulang.
-- Aksi **Hapus contoh** pada banner hanya menghapus tugas contoh; tugas buatan pengguna tetap ada.
-- Data terikat pada browser dan profil saat ini. Data tidak disinkronkan antar-browser, antar-perangkat, atau dengan mode privat/incognito.
-- Menghapus data situs, memakai profil lain, atau memblokir penyimpanan dapat menghilangkan akses ke data tersimpan.
-- Jika `localStorage` tidak tersedia atau penuh, TaskFlow menampilkan peringatan dan tetap berjalan di tab saat ini, tetapi perubahan dapat hilang setelah reload.
+- Task data is stored under the key **`taskflow.tasks.v1`**.
+- Sample tasks are created only if that key does not exist yet. If all tasks are deleted, the empty list is kept and samples are not recreated.
+- The **Remove samples** action on the banner removes only sample tasks; user-created tasks remain.
+- Data is tied to the current browser and profile. Data is not synced across browsers, devices, or incognito/private mode.
+- Deleting site data, using another profile, or blocking storage can remove access to stored data.
+- If `localStorage` is unavailable or full, TaskFlow shows a warning and keeps running in the current tab, but changes may be lost after a reload.
 
-## Pengujian
+## Testing
 
-Repository ini tidak menyertakan suite pengujian otomatis. Pemeriksaan manual yang disarankan:
+This repository includes no automated test suite. Suggested manual checks:
 
-1. Tambah tugas dengan judul, prioritas, dan tenggat; pastikan tugas muncul dan ringkasan berubah.
-2. Coba simpan judul kosong dan pastikan validasi tampil.
-3. Ubah tugas, tandai selesai, lalu buka kembali.
-4. Uji filter semua/aktif/selesai/prioritas tinggi dan pencarian judul.
-5. Hapus tugas melalui dialog konfirmasi, lalu muat ulang halaman.
-6. Uji seluruh alur pada lebar desktop dan ponsel.
+1. Add a task with a title, priority, and due date; confirm the task appears and the summary updates.
+2. Try saving an empty title and confirm validation shows.
+3. Edit a task, mark it complete, then reopen it.
+4. Test the all/active/completed/high-priority filters and title search.
+5. Delete a task via the confirmation dialog, then reload the page.
+6. Test the full flow at desktop and phone widths.
 
-Pembaruan dokumentasi ini tidak menjalankan pengujian browser.
+This documentation update did not run browser tests.
 
-## Batasan
+## Limitations
 
-- Aplikasi bersifat single-user dan offline-first; tidak ada backend, sinkronisasi, notifikasi, atau dukungan multi-perangkat.
-- Data hanya tersimpan di browser dan dapat hilang jika data situs dibersihkan.
-- Kapasitas penyimpanan mengikuti batas `localStorage` browser.
-- Tampilan dan dialog memerlukan browser modern yang mendukung `<dialog>` dan fitur CSS yang digunakan.
+- Single-user, offline-first app; no backend, sync, notifications, or multi-device support.
+- Data is stored only in the browser and may be lost if site data is cleared.
+- Storage capacity follows the browser's `localStorage` limits.
+- The display and dialogs require a modern browser supporting `<dialog>` and the CSS features used.
 
-## Catatan Implementasi
+## Implementation notes
 
-- Teks dari pengguna dirender dengan `textContent` dan DOM API, bukan sebagai HTML.
-- Dialog memakai elemen native `<dialog>` untuk pengelolaan fokus dan penutupan dengan `Escape`.
-- Tata letak dirancang agar tidak menimbulkan overflow horizontal, dari ponsel kecil hingga desktop lebar.
+- User text is rendered with `textContent` and the DOM API, not as HTML.
+- Dialogs use the native `<dialog>` element for focus management and Escape-to-close.
+- The layout is designed to avoid horizontal overflow, from small phones to wide desktops.
