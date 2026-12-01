@@ -10,7 +10,7 @@ This project is the starting point of the vibecoding learning journey: building 
 
 - **Adaptive Light & Dark theme**: Follows the system color scheme (`color-scheme: light dark` and `light-dark()` with `@media (prefers-color-scheme: dark)` fallbacks), with a two-state header toggle, FOUC prevention, cross-tab sync, and optional `localStorage` override persistence.
 - **Navigation & Scrollspy**: Sticky translucent header with scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
-- **Hero Profile Metadata**: Highlights expanded focus areas, real project tech stacks, and current status in a responsive pill layout.
+- **Hero Profile Metadata**: Highlights expanded focus areas, real project tech stacks, and current status in a clean responsive editorial grid.
 - **Interactive Greeting ("A small hello")**:
   - Optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
   - Time-of-day aware salutation (*Good morning / afternoon / evening*) and five rotating greeting messages.
