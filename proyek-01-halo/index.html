@@ -3,57 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
+  </script>
   <title>Hugo.dev — Exploring the web</title>
-  <meta name="description" content="A minimalist interactive landing page and the first project in my vibecoding journey." />
+  <meta
+    name="description"
+    content="A minimalist interactive landing page and the first project in my vibecoding journey."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191a1d'/%3E%3Ctext x='14' y='45' font-family='system-ui,-apple-system,sans-serif' font-size='34' font-weight='700' fill='%23faf9f5'%3EH%3C/text%3E%3Ccircle cx='47' cy='41' r='5' fill='%234c78ff'/%3E%3C/svg%3E"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Primary">
-      <a class="brand" href="#home" aria-label="Hugo.dev — home">Hugo<span class="brand-dot">.</span>dev</a>
-      <ul class="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#hello">Hello</a></li>
-        <li><a href="#experiments">Experiments</a></li>
-      </ul>
+      <a class="brand" href="#home" aria-label="Hugo.dev — home">
+        Hugo<span class="brand-dot">.</span>dev
+      </a>
+
+      <div class="nav-controls">
+        <ul class="nav-links">
+          <li><a href="#home" aria-current="location">Home</a></li>
+          <li><a href="#hello">Hello</a></li>
+          <li><a href="#experiments">Experiments</a></li>
+        </ul>
+
+        <button id="theme-toggle" class="theme-toggle" type="button">
+          <span class="theme-option theme-option-dark">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-option-light">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
     </nav>
   </header>
 
-  <main id="main">
-    <section class="hero container" id="home" aria-labelledby="hero-title">
-      <p class="eyebrow reveal">Project 01 · Vibecoding journey</p>
-      <h1 id="hero-title" class="reveal">
-        Hello, I'm <span class="accent-word">exploring</span> the web.
-      </h1>
-      <p class="hero-lead reveal">
-        A small experiment in design and code. Built with plain HTML, CSS, and a little
-        JavaScript — no frameworks, no shortcuts.
-      </p>
-      <div class="hero-actions reveal">
-        <a class="button button-primary" href="#hello">
-          Say hello <span aria-hidden="true">→</span>
-        </a>
-        <a class="button button-ghost" href="#experiments">See experiments</a>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <p class="eyebrow reveal">Project 01 · Vibecoding journey</p>
+        <h1 id="hero-title" class="reveal">
+          Hello, I'm <span class="accent-word">exploring</span> the web.
+        </h1>
+        <p class="hero-lead reveal">
+          A small experiment in design and code. Built with plain HTML, CSS, and a little
+          JavaScript — no frameworks, no shortcuts.
+        </p>
+        <div class="hero-actions reveal">
+          <a class="button button-primary" href="#hello">
+            Say hello <span aria-hidden="true">→</span>
+          </a>
+          <a class="button button-ghost" href="#experiments">See experiments</a>
+        </div>
+        <dl class="hero-meta reveal">
+          <div>
+            <dt>Focus</dt>
+            <dd>Design &amp; frontend</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>HTML · CSS · JS</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>Learning in public</dd>
+          </div>
+        </dl>
       </div>
-      <dl class="hero-meta reveal">
-        <div>
-          <dt>Focus</dt>
-          <dd>Design &amp; frontend</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd>HTML · CSS · JS</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>Learning in public</dd>
-        </div>
-      </dl>
     </section>
 
-    <section class="section container" id="hello" aria-labelledby="greeting-title">
+    <section class="section container" id="hello">
       <div class="section-heading">
         <p class="eyebrow">Interactive / 01</p>
         <h2 id="greeting-title">A small hello.</h2>
@@ -63,22 +130,58 @@
         <div class="greeting-copy">
           <h3>Say it back</h3>
           <p>
-            Click the button and I'll say something back. It's the same friendly
-            button from version one — with a new coat of paint.
+            Click the button — or leave your name — and I'll say something back. It's the
+            same friendly button from version one, refined with time-of-day awareness and a
+            fresh coat of paint.
+          </p>
+          <p class="greeting-tip">
+            Tip: click again to cycle through five notes, or press Reset anytime.
           </p>
         </div>
-        <div class="greeting-action">
-          <button id="greet-button" class="button button-primary" type="button">
-            Say hello <span aria-hidden="true">→</span>
-          </button>
-          <p id="greeting" class="greeting" role="status" aria-live="polite">
-            Your greeting will appear here.
-          </p>
-        </div>
+
+        <form id="greeting-form" class="greeting-action" novalidate>
+          <div class="field">
+            <label for="visitor-name">
+              Your name <span class="label-optional">(optional)</span>
+            </label>
+            <input
+              id="visitor-name"
+              name="visitor-name"
+              type="text"
+              autocomplete="given-name"
+              maxlength="40"
+              placeholder="e.g. Alex"
+            />
+          </div>
+
+          <div class="greeting-controls">
+            <button id="greet-button" class="button button-primary" type="submit">
+              Say hello <span aria-hidden="true">→</span>
+            </button>
+            <button
+              id="reset-button"
+              class="button button-ghost button-reset"
+              type="button"
+              hidden
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="greeting-output">
+            <div class="greeting-status-bar">
+              <span class="greeting-status-label">Response</span>
+              <span id="greeting-meta" class="greeting-meta" aria-hidden="true">Ready</span>
+            </div>
+            <p id="greeting" class="greeting" role="status" aria-live="polite">
+              Your greeting will appear here.
+            </p>
+          </div>
+        </form>
       </article>
     </section>
 
-    <section class="section container" id="experiments" aria-labelledby="experiments-title">
+    <section class="section container" id="experiments">
       <div class="section-heading section-heading-split">
         <div>
           <p class="eyebrow">Experiments / 03</p>
@@ -91,24 +194,60 @@
 
       <div class="experiment-grid">
         <article class="experiment-card">
-          <p class="card-index" aria-hidden="true">01</p>
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">01</p>
+            <p class="tag">Interface</p>
+          </div>
           <h3>Design</h3>
-          <p>Structure, spacing, and type. Learning why the simplest things feel right.</p>
-          <p class="tag">Interface</p>
+          <p class="card-desc">
+            Structure, spacing, and type. Learning why the simplest things feel right.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>Fluid type and spacing powered by <code>clamp()</code>.</li>
+              <li>Adaptive light and dark color tokens with accessible contrast.</li>
+              <li>Clear visual hierarchy without heavy decoration.</li>
+            </ul>
+          </details>
         </article>
 
         <article class="experiment-card">
-          <p class="card-index" aria-hidden="true">02</p>
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">02</p>
+            <p class="tag">Frontend</p>
+          </div>
           <h3>Code</h3>
-          <p>Semantic HTML, modern CSS, and just enough JavaScript to make things move.</p>
-          <p class="tag">Frontend</p>
+          <p class="card-desc">
+            Semantic HTML, modern CSS, and just enough JavaScript to make things move.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>Native landmarks, skip link, and <code>&lt;details&gt;</code> disclosures.</li>
+              <li>CSS <code>color-scheme</code> and <code>light-dark()</code> with fallbacks.</li>
+              <li>Zero dependencies — opens cleanly from local files.</li>
+            </ul>
+          </details>
         </article>
 
         <article class="experiment-card">
-          <p class="card-index" aria-hidden="true">03</p>
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">03</p>
+            <p class="tag">Process</p>
+          </div>
           <h3>Explore</h3>
-          <p>Testing small ideas in public, one project and one commit at a time.</p>
-          <p class="tag">Process</p>
+          <p class="card-desc">
+            Testing small ideas in public, one project and one commit at a time.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>Starting small and polishing fundamentals before scaling up.</li>
+              <li>Checking keyboard flow, reduced motion, and mobile screens.</li>
+              <li>Documenting what works and what comes next in the repo.</li>
+            </ul>
+          </details>
         </article>
       </div>
     </section>
@@ -116,7 +255,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Project 01 — vibecoding-journey</p>
+      <p>Project 01 — first-dev-projects</p>
       <p>&copy; <span id="year">2026</span> Hugo.dev · Built with HTML, CSS &amp; JS</p>
     </div>
   </footer>
