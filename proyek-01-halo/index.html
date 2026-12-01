@@ -12,7 +12,7 @@
       }
     } catch {}
   </script>
-  <title>Hugo.dev — Exploring the web</title>
+  <title>Hugo.dev | Exploring the web</title>
   <meta
     name="description"
     content="A minimalist interactive landing page and the first project in my vibecoding journey."
@@ -29,7 +29,7 @@
 
   <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Primary">
-      <a class="brand" href="#home" aria-label="Hugo.dev — home">
+      <a class="brand" href="#home" aria-label="Hugo.dev home">
         Hugo<span class="brand-dot">.</span>dev
       </a>
 
@@ -95,7 +95,7 @@
         </h1>
         <p class="hero-lead reveal">
           A small experiment in design and code. Built with plain HTML, CSS, and a little
-          JavaScript — no frameworks, no shortcuts.
+          JavaScript, with no frameworks and no shortcuts.
         </p>
         <div class="hero-actions reveal">
           <a class="button button-primary" href="#hello">
@@ -103,18 +103,44 @@
           </a>
           <a class="button button-ghost" href="#experiments">See experiments</a>
         </div>
+
         <dl class="hero-meta reveal">
-          <div>
+          <div class="meta-group">
             <dt>Focus</dt>
-            <dd>Design &amp; frontend</dd>
+            <dd>
+              <ul class="meta-list">
+                <li>Design &amp; Frontend</li>
+                <li>Full-Stack Web</li>
+                <li>3D &amp; Motion</li>
+                <li>Local-First Desktop</li>
+                <li>Games &amp; Canvas</li>
+                <li>Developer Tools</li>
+              </ul>
+            </dd>
           </div>
-          <div>
+          <div class="meta-group">
             <dt>Stack</dt>
-            <dd>HTML · CSS · JS</dd>
+            <dd>
+              <ul class="meta-list">
+                <li>HTML / CSS / JS</li>
+                <li>TypeScript</li>
+                <li>React &amp; Next.js</li>
+                <li>Tailwind &amp; Vite</li>
+                <li>Three.js &amp; GSAP</li>
+                <li>Node.js &amp; Express</li>
+                <li>PostgreSQL &amp; Prisma</li>
+                <li>SQLite &amp; IndexedDB</li>
+                <li>Tauri &amp; MCP</li>
+                <li>Flutter</li>
+              </ul>
+            </dd>
           </div>
-          <div>
+          <div class="meta-group">
             <dt>Status</dt>
-            <dd>Learning in public</dd>
+            <dd class="meta-status">
+              <span class="status-title">Learning &amp; polishing in public</span>
+              <span class="status-note">20+ repositories across web, 3D, desktop, and games</span>
+            </dd>
           </div>
         </dl>
       </div>
@@ -130,7 +156,7 @@
         <div class="greeting-copy">
           <h3>Say it back</h3>
           <p>
-            Click the button — or leave your name — and I'll say something back. It's the
+            Click the button, or leave your name, and I'll say something back. It's the
             same friendly button from version one, refined with time-of-day awareness and a
             fresh coat of paint.
           </p>
@@ -184,11 +210,12 @@
     <section class="section container" id="experiments">
       <div class="section-heading section-heading-split">
         <div>
-          <p class="eyebrow">Experiments / 03</p>
-          <h2 id="experiments-title">Three things I'm exploring.</h2>
+          <p class="eyebrow">Experiments / 06</p>
+          <h2 id="experiments-title">Six things I'm exploring.</h2>
         </div>
         <p class="section-note">
-          Small, deliberate steps. Each one teaches me something new about the web.
+          Small, deliberate steps across interfaces, full-stack apps, 3D scenes, local-first
+          tools, games, and developer utilities.
         </p>
       </div>
 
@@ -198,16 +225,17 @@
             <p class="card-index" aria-hidden="true">01</p>
             <p class="tag">Interface</p>
           </div>
-          <h3>Design</h3>
+          <h3>Design Systems</h3>
           <p class="card-desc">
-            Structure, spacing, and type. Learning why the simplest things feel right.
+            Structure, spacing, color palettes, and type. Learning why calm interfaces feel
+            effortless to use.
           </p>
           <details class="card-details">
             <summary>Read notes</summary>
             <ul class="card-notes">
-              <li>Fluid type and spacing powered by <code>clamp()</code>.</li>
-              <li>Adaptive light and dark color tokens with accessible contrast.</li>
-              <li>Clear visual hierarchy without heavy decoration.</li>
+              <li>Fluid type and layout spacing powered by <code>clamp()</code>.</li>
+              <li>Adaptive light/dark tokens and WCAG contrast checking.</li>
+              <li>Editorial hierarchy with deliberate whitespace and minimal noise.</li>
             </ul>
           </details>
         </article>
@@ -215,18 +243,19 @@
         <article class="experiment-card">
           <div class="card-top">
             <p class="card-index" aria-hidden="true">02</p>
-            <p class="tag">Frontend</p>
+            <p class="tag">Web</p>
           </div>
-          <h3>Code</h3>
+          <h3>Frontend &amp; Full-Stack</h3>
           <p class="card-desc">
-            Semantic HTML, modern CSS, and just enough JavaScript to make things move.
+            Starting from plain HTML, CSS, and vanilla JS, then scaling into React, Next.js,
+            TypeScript, and databases.
           </p>
           <details class="card-details">
             <summary>Read notes</summary>
             <ul class="card-notes">
-              <li>Native landmarks, skip link, and <code>&lt;details&gt;</code> disclosures.</li>
-              <li>CSS <code>color-scheme</code> and <code>light-dark()</code> with fallbacks.</li>
-              <li>Zero dependencies — opens cleanly from local files.</li>
+              <li>Semantic HTML, native <code>&lt;details&gt;</code>, and CSS <code>light-dark()</code>.</li>
+              <li>Full-stack web apps with Next.js, Express, Prisma, PostgreSQL, and SQLite.</li>
+              <li>Offline-first PWAs backed by IndexedDB and Service Workers.</li>
             </ul>
           </details>
         </article>
@@ -234,18 +263,79 @@
         <article class="experiment-card">
           <div class="card-top">
             <p class="card-index" aria-hidden="true">03</p>
-            <p class="tag">Process</p>
+            <p class="tag">Visuals</p>
           </div>
-          <h3>Explore</h3>
+          <h3>3D &amp; Motion</h3>
           <p class="card-desc">
-            Testing small ideas in public, one project and one commit at a time.
+            Interactive WebGL scenes, procedural 3D models, and scroll-choreographed
+            animations in the browser.
           </p>
           <details class="card-details">
             <summary>Read notes</summary>
             <ul class="card-notes">
-              <li>Starting small and polishing fundamentals before scaling up.</li>
-              <li>Checking keyboard flow, reduced motion, and mobile screens.</li>
-              <li>Documenting what works and what comes next in the repo.</li>
+              <li>Interactive 3D showcases and configurators built with Three.js.</li>
+              <li>Scroll-driven choreography and tactile transitions using GSAP.</li>
+              <li>Opt-in motion that always respects <code>prefers-reduced-motion</code>.</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="experiment-card">
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">04</p>
+            <p class="tag">Systems</p>
+          </div>
+          <h3>Local-First &amp; Desktop</h3>
+          <p class="card-desc">
+            Fast personal workspaces, vaults, and native desktop utilities that stay local
+            with no account required.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>Lightweight desktop apps built with Tauri, Electron, and React.</li>
+              <li>Infinite canvases, Markdown studios, and local file vaults.</li>
+              <li>Custom MCP servers linking local workspaces with AI agents.</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="experiment-card">
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">05</p>
+            <p class="tag">Interactive</p>
+          </div>
+          <h3>Games &amp; Canvas</h3>
+          <p class="card-desc">
+            Playable 2D games, tactical prototypes, map editors, and real-time audio or
+            visual sandboxes.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>HTML5 Canvas game loops, collision systems, and touch controls.</li>
+              <li>Tactical chess variants, dungeon runs, and world map editors.</li>
+              <li>Web Audio visualizers, SVG diagram builders, and image studios.</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="experiment-card">
+          <div class="card-top">
+            <p class="card-index" aria-hidden="true">06</p>
+            <p class="tag">Craft</p>
+          </div>
+          <h3>Dev Tools &amp; Process</h3>
+          <p class="card-desc">
+            Building browser workbenches and polishing small ideas in public, one project
+            and one commit at a time.
+          </p>
+          <details class="card-details">
+            <summary>Read notes</summary>
+            <ul class="card-notes">
+              <li>Browser tools for API testing, CSV analytics, logs, and Git graphs.</li>
+              <li>Repository planners, architecture blueprints, and README generators.</li>
+              <li>Keyboard-first testing, mobile layout checks, and steady polish.</li>
             </ul>
           </details>
         </article>
@@ -255,7 +345,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Project 01 — first-dev-projects</p>
+      <p>Project 01 · first-dev-projects</p>
       <p>&copy; <span id="year">2026</span> Hugo.dev · Built with HTML, CSS &amp; JS</p>
     </div>
   </footer>

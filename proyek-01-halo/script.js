@@ -17,7 +17,7 @@ const yearEl = document.querySelector("#year");
 const prefersDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const prefersNoReducedMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
 
-/* ── Theme toggle (two-state: system default vs opposite override) ── */
+/* Theme toggle (two-state: system default vs opposite override) */
 function readStoredScheme() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
@@ -77,7 +77,7 @@ if (themeToggle && colorSchemeMeta) {
   });
 }
 
-/* ── Interactive personalized greeting ── */
+/* Interactive personalized greeting */
 function getTimeSalutation() {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -88,19 +88,19 @@ function getTimeSalutation() {
 const greetingTemplates = [
   (name) =>
     name
-      ? `${getTimeSalutation()}, ${name} — welcome to my corner of the web.`
+      ? `${getTimeSalutation()}, ${name}. Welcome to my corner of the web.`
       : `${getTimeSalutation()}! Welcome to my corner of the web.`,
   (name) =>
     name
       ? `Nice to meet you, ${name}. Thanks for clicking through.`
-      : "Nice to meet you — thanks for clicking through.",
+      : "Nice to meet you. Thanks for clicking through.",
   (name) =>
     name
       ? `Still learning, still building, ${name}. One commit at a time.`
       : "Still learning, still building. One commit at a time.",
   (name) =>
     name
-      ? `Plain HTML, CSS, and JS still go a long way — glad you're here, ${name}.`
+      ? `Plain HTML, CSS, and JS still go a long way. Glad you're here, ${name}.`
       : "Plain HTML, CSS, and JS still go a long way.",
   (name) =>
     name
@@ -178,7 +178,7 @@ if (resetButton) {
   resetButton.addEventListener("click", resetGreeting);
 }
 
-/* ── Sticky header elevation & active section scrollspy ── */
+/* Sticky header elevation and active section scrollspy */
 if (siteHeader) {
   const updateHeaderState = () => {
     siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
@@ -247,7 +247,7 @@ if (navLinks.length > 0) {
   }
 }
 
-/* ── Footer year ── */
+/* Footer year */
 if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
 }

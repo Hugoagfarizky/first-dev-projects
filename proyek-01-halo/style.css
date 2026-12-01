@@ -549,17 +549,20 @@ svg {
 }
 
 .hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px clamp(28px, 5vw, 56px);
-  max-width: 680px;
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 0.85fr;
+  gap: 24px clamp(24px, 4vw, 44px);
   margin: clamp(40px, 6vw, 56px) 0 0;
-  padding-top: 24px;
+  padding-top: 26px;
   border-top: 1px solid var(--line);
 }
 
+.meta-group {
+  min-width: 0;
+}
+
 .hero-meta dt {
-  margin-bottom: 4px;
+  margin-bottom: 10px;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -569,8 +572,45 @@ svg {
 
 .hero-meta dd {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+}
+
+.meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meta-list li {
+  padding: 4px 10px;
+  font-size: 0.8rem;
   font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.meta-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.status-note {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 /* Sections */
@@ -970,12 +1010,22 @@ svg {
 }
 
 /* Responsive adjustments */
-@media (max-width: 860px) {
-  .greeting-card {
-    grid-template-columns: 1fr;
+@media (max-width: 960px) {
+  .hero-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .meta-group:last-child {
+    grid-column: 1 / -1;
   }
 
   .experiment-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .greeting-card {
     grid-template-columns: 1fr;
   }
 
@@ -993,6 +1043,16 @@ svg {
 
   .section-note {
     max-width: 48ch;
+  }
+}
+
+@media (max-width: 620px) {
+  .hero-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .experiment-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1042,6 +1102,7 @@ svg {
 
   .greeting-card,
   .experiment-card,
+  .meta-list li,
   .theme-toggle,
   .field input,
   .greeting,

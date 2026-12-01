@@ -1,6 +1,6 @@
-# Project 01 — Hello, Vibecoding!
+# Project 01: Hello, Vibecoding!
 
-The first static web page in the `first-dev-projects` repository. The page uses **Hugo.dev** branding with the tagline "Exploring the web" and is built with semantic HTML, modern CSS, and vanilla JavaScript — without frameworks, build tools, or external dependencies.
+The first static web page in the `first-dev-projects` repository. The page uses **Hugo.dev** branding with the tagline "Exploring the web" and is built with semantic HTML, modern CSS, and vanilla JavaScript, without frameworks, build tools, or external dependencies.
 
 ## Goal
 
@@ -10,12 +10,13 @@ This project is the starting point of the vibecoding learning journey: building 
 
 - **Adaptive Light & Dark theme**: Follows the system color scheme (`color-scheme: light dark` and `light-dark()` with `@media (prefers-color-scheme: dark)` fallbacks), with a two-state header toggle, FOUC prevention, cross-tab sync, and optional `localStorage` override persistence.
 - **Navigation & Scrollspy**: Sticky translucent header with scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
+- **Hero Profile Metadata**: Highlights expanded focus areas, real project tech stacks, and current status in a responsive pill layout.
 - **Interactive Greeting ("A small hello")**:
   - Optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
   - Time-of-day aware salutation (*Good morning / afternoon / evening*) and five rotating greeting messages.
   - Response counter indicator (`1 / 5` through `5 / 5`) and a **Reset** button.
   - Status output uses `role="status"` and `aria-live="polite"` for screen reader announcements.
-- **Interactive Experiments cards**: Three cards (*Design*, *Code*, *Explore*) with independent native `<details>` / `<summary>` notes disclosures.
+- **Expanded Experiments Grid (6 Pillars)**: Six cards (*Design Systems*, *Frontend & Full-Stack*, *3D & Motion*, *Local-First & Desktop*, *Games & Canvas*, and *Dev Tools & Process*) with independent native `<details>` / `<summary>` notes disclosures.
 - **Accessibility & Visual Polish**:
   - Skip link to main content (`#main` with `tabindex="-1"`), `:focus-visible` indicators, touch-friendly target sizes, and `forced-colors: active` support.
   - Opt-in animations via `@media (prefers-reduced-motion: no-preference)` and Web Animations API transitions without forced layout reflows.
@@ -58,7 +59,7 @@ This project includes no automated test suite. Verification performed:
 2. Live browser verification across desktop (`1280×800`) and mobile (`390×844`) viewports in both Light and Dark modes with 0 console errors.
 3. Theme toggle persistence across reload and reset back to system default.
 4. Interactive greeting flow: empty submit, personalized submit with visitor name, message cycling, and **Reset**.
-5. Independent `<details>` card disclosures, 3-column desktop / 1-column mobile grid symmetry, and `aria-current="location"` scrollspy updates.
+5. Independent `<details>` card disclosures, responsive 3×2 desktop / 2×3 tablet / 1-column mobile grid symmetry, and `aria-current="location"` scrollspy updates.
 
 ## Limitations
 
