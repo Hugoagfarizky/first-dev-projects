@@ -1,14 +1,10 @@
-const STORAGE_KEY = "color-scheme";
 const DEFAULT_GREETING = "Your greeting will appear here.";
 
-const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-const themeToggle = document.querySelector("#theme-toggle");
 const siteHeader = document.querySelector("#site-header");
 const scrollProgress = document.querySelector("#scroll-progress");
 const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
 
 const liveClockEl = document.querySelector("#live-clock");
-const stageThemeVal = document.querySelector("#stage-theme-val");
 const sessionLabel = document.querySelector("#session-label");
 
 const greetingForm = document.querySelector("#greeting-form");
@@ -19,85 +15,7 @@ const greetingOutput = document.querySelector("#greeting");
 const greetingMeta = document.querySelector("#greeting-meta");
 const yearEl = document.querySelector("#year");
 
-const prefersDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const prefersNoReducedMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-
-/* Theme toggle (two-state: system default vs opposite override) */
-function readStoredScheme() {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredScheme(value) {
-  try {
-    if (value === "light" || value === "dark") {
-      localStorage.setItem(STORAGE_KEY, value);
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage errors (e.g., restricted privacy mode) while still updating the DOM.
-  }
-}
-
-function updateStageThemeLabel() {
-  if (!stageThemeVal) return;
-  const currentMeta = colorSchemeMeta?.content;
-  if (currentMeta === "dark") {
-    stageThemeVal.textContent = '"dark-override"';
-  } else if (currentMeta === "light") {
-    stageThemeVal.textContent = '"light-override"';
-  } else {
-    stageThemeVal.textContent = `"system · ${getSystemScheme()}"`;
-  }
-}
-
-function applyScheme(value) {
-  if (!colorSchemeMeta) return;
-  colorSchemeMeta.content = value === "light" || value === "dark" ? value : "light dark";
-  updateStageThemeLabel();
-}
-
-function getSystemScheme() {
-  return prefersDarkQuery.matches ? "dark" : "light";
-}
-
-function getRenderedScheme() {
-  const currentMeta = colorSchemeMeta?.content;
-  if (currentMeta === "light" || currentMeta === "dark") {
-    return currentMeta;
-  }
-  return getSystemScheme();
-}
-
-if (themeToggle && colorSchemeMeta) {
-  updateStageThemeLabel();
-
-  themeToggle.addEventListener("click", () => {
-    const targetScheme = getRenderedScheme() === "dark" ? "light" : "dark";
-    const systemScheme = getSystemScheme();
-
-    if (targetScheme !== systemScheme) {
-      writeStoredScheme(targetScheme);
-      applyScheme(targetScheme);
-    } else {
-      writeStoredScheme(null);
-      applyScheme(null);
-    }
-  });
-
-  prefersDarkQuery.addEventListener("change", updateStageThemeLabel);
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === STORAGE_KEY) {
-      applyScheme(readStoredScheme());
-    }
-  });
-}
 
 /* Live studio clock and time-of-day session label */
 function getTimeSalutation() {

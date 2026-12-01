@@ -3,15 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <script>
-    try {
-      const savedScheme = localStorage.getItem("color-scheme");
-      if (savedScheme === "light" || savedScheme === "dark") {
-        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
-      }
-    } catch {}
-  </script>
+  <meta name="color-scheme" content="light" />
   <title>Hugo.dev | Exploring the web</title>
   <meta
     name="description"
@@ -34,56 +26,11 @@
         <span class="brand-text">Hugo<span class="brand-dot">.</span>dev</span>
       </a>
 
-      <div class="nav-controls">
-        <ul class="nav-links">
-          <li><a href="#home" aria-current="location">Home</a></li>
-          <li><a href="#hello">Hello</a></li>
-          <li><a href="#experiments">Experiments</a></li>
-        </ul>
-
-        <button id="theme-toggle" class="theme-toggle" type="button">
-          <span class="theme-option theme-option-dark">
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <span class="visually-hidden">Switch to dark theme</span>
-          </span>
-          <span class="theme-option theme-option-light">
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-            <span class="visually-hidden">Switch to light theme</span>
-          </span>
-        </button>
-      </div>
+      <ul class="nav-links">
+        <li><a href="#home" aria-current="location">Home</a></li>
+        <li><a href="#hello">Hello</a></li>
+        <li><a href="#experiments">Experiments</a></li>
+      </ul>
     </nav>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
@@ -175,8 +122,8 @@
                 </div>
                 <div class="spec-line">
                   <span class="spec-num">03</span>
-                  <span class="spec-key">mode</span>
-                  <span class="spec-val" id="stage-theme-val">"system-adaptive"</span>
+                  <span class="spec-key">status</span>
+                  <span class="spec-val">"shipping · 01/20"</span>
                 </div>
               </div>
 
@@ -327,7 +274,7 @@
             <summary>Read notes</summary>
             <ul class="card-notes">
               <li>Fluid type and layout spacing powered by <code>clamp()</code>.</li>
-              <li>Adaptive light/dark tokens and WCAG contrast checking.</li>
+              <li>Structured color tokens and WCAG contrast checking.</li>
               <li>Editorial hierarchy with deliberate whitespace and minimal noise.</li>
             </ul>
           </details>
@@ -355,7 +302,7 @@
           <details class="card-details">
             <summary>Read notes</summary>
             <ul class="card-notes">
-              <li>Semantic HTML, native <code>&lt;details&gt;</code>, and CSS <code>light-dark()</code>.</li>
+              <li>Semantic HTML, native <code>&lt;details&gt;</code>, and modern CSS custom properties.</li>
               <li>Full-stack web apps with Next.js, Express, Prisma, PostgreSQL, and SQLite.</li>
               <li>Offline-first PWAs backed by IndexedDB and Service Workers.</li>
             </ul>

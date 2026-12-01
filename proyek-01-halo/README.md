@@ -8,9 +8,9 @@ This project is the starting point of the vibecoding learning journey: building 
 
 ## Features
 
-- **Adaptive Light & Dark theme**: Follows the system color scheme (`color-scheme: light dark` and `light-dark()` with `@media (prefers-color-scheme: dark)` fallbacks), with a two-state header toggle, FOUC prevention, cross-tab sync, and optional `localStorage` override persistence.
+- **Warm Editorial Light Theme**: Minimalist warm-paper palette with cobalt accents, architectural grid backdrop, and curated per-pillar color accents.
 - **Navigation & Scrollspy**: Sticky translucent header with brand monogram, reading progress bar, scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
-- **Hero Studio Card & Editorial Metadata**: Two-column hero with subtle architectural grid aura, serif italic display accent, interactive studio specimen card (live local clock, SVG orbit visual, theme mode status, and project metrics), plus plain-text Focus, Stack, and Status columns.
+- **Hero Studio Card & Editorial Metadata**: Two-column hero with subtle architectural grid aura, serif italic display accent, Studio Specimen card (live local clock, SVG orbit visual, project specs, and metrics), plus plain-text Focus, Stack, and Status columns.
 - **Interactive Greeting ("A small hello")**:
   - Live time-of-day session badge, optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
   - Time-of-day aware salutation (*Good morning / afternoon / evening*) and five rotating greeting messages.
@@ -20,23 +20,23 @@ This project is the starting point of the vibecoding learning journey: building 
 - **Accessibility & Visual Polish**:
   - Skip link to main content (`#main` with `tabindex="-1"`), `:focus-visible` indicators, touch-friendly target sizes, and `forced-colors: active` support.
   - Opt-in animations via `@media (prefers-reduced-motion: no-preference)` and Web Animations API transitions without forced layout reflows.
-  - Inline SVG favicon and automatic footer copyright year.
+  - Inline SVG favicon, automatic footer copyright year, and **Back to top** shortcut.
 
 ## Tech stack
 
-- HTML5 (semantic landmarks, `<details>`/`<summary>`, `<meta name="color-scheme">`)
-- CSS3 (`color-scheme`, `light-dark()`, `:has()`, `clamp()`, `::details-content`, `forced-colors`)
-- Vanilla JavaScript (Web Animations API, `requestAnimationFrame` scrollspy, safe `localStorage` fallback)
+- HTML5 (semantic landmarks, `<details>`/`<summary>`, inline SVG)
+- CSS3 (`clamp()`, `::details-content`, `:has()`, `forced-colors`, `prefers-reduced-motion`)
+- Vanilla JavaScript (Web Animations API, `requestAnimationFrame` scrollspy, live clock)
 
-No framework, dependency, CDN, build process, or backend.
+No framework, dependency, CDN, build process, data storage, or backend.
 
 ## Directory structure
 
 ```text
 proyek-01-halo/
-├── index.html   # Page structure, theme/favicon metadata, and content
-├── style.css    # Light/Dark tokens, responsive layout, opt-in motion, and a11y
-├── script.js    # Theme toggle, personalized greeting, scrollspy, and footer year
+├── index.html   # Page structure, favicon metadata, and content
+├── style.css    # Editorial theme tokens, responsive layout, opt-in motion, and a11y
+├── script.js    # Personalized greeting, live clock, scroll progress, scrollspy, and footer year
 └── README.md
 ```
 
@@ -56,13 +56,12 @@ The app requires no build step or internet connection.
 This project includes no automated test suite. Verification performed:
 
 1. JavaScript syntax check (`node --check proyek-01-halo/script.js`).
-2. Live browser verification across desktop (`1280×800`) and mobile (`390×844`) viewports in both Light and Dark modes with 0 console errors.
-3. Theme toggle persistence across reload and reset back to system default.
-4. Interactive greeting flow: empty submit, personalized submit with visitor name, message cycling, and **Reset**.
-5. Independent `<details>` card disclosures, responsive 3×2 desktop / 2×3 tablet / 1-column mobile grid symmetry, and `aria-current="location"` scrollspy updates.
+2. Live browser verification across desktop (`1280×800`) and mobile (`390×844`) viewports with 0 console errors.
+3. Interactive greeting flow: empty submit, personalized submit with visitor name, message cycling, and **Reset**.
+4. Independent `<details>` card disclosures, responsive 3×2 desktop / 2×3 tablet / 1-column mobile grid symmetry, scroll progress bar, and `aria-current="location"` scrollspy updates.
 
 ## Limitations
 
 - The interface is in English.
-- The page is static; `localStorage` is used only to store an optional Light/Dark theme override locally (safely ignored if storage is unavailable).
+- The page is static and stores no user data.
 - No backend, authentication, or external API integration.
