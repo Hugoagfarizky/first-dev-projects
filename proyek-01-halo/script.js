@@ -4,7 +4,12 @@ const DEFAULT_GREETING = "Your greeting will appear here.";
 const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 const themeToggle = document.querySelector("#theme-toggle");
 const siteHeader = document.querySelector("#site-header");
+const scrollProgress = document.querySelector("#scroll-progress");
 const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+
+const liveClockEl = document.querySelector("#live-clock");
+const stageThemeVal = document.querySelector("#stage-theme-val");
+const sessionLabel = document.querySelector("#session-label");
 
 const greetingForm = document.querySelector("#greeting-form");
 const visitorNameInput = document.querySelector("#visitor-name");
@@ -39,9 +44,22 @@ function writeStoredScheme(value) {
   }
 }
 
+function updateStageThemeLabel() {
+  if (!stageThemeVal) return;
+  const currentMeta = colorSchemeMeta?.content;
+  if (currentMeta === "dark") {
+    stageThemeVal.textContent = '"dark-override"';
+  } else if (currentMeta === "light") {
+    stageThemeVal.textContent = '"light-override"';
+  } else {
+    stageThemeVal.textContent = `"system · ${getSystemScheme()}"`;
+  }
+}
+
 function applyScheme(value) {
   if (!colorSchemeMeta) return;
   colorSchemeMeta.content = value === "light" || value === "dark" ? value : "light dark";
+  updateStageThemeLabel();
 }
 
 function getSystemScheme() {
@@ -57,6 +75,8 @@ function getRenderedScheme() {
 }
 
 if (themeToggle && colorSchemeMeta) {
+  updateStageThemeLabel();
+
   themeToggle.addEventListener("click", () => {
     const targetScheme = getRenderedScheme() === "dark" ? "light" : "dark";
     const systemScheme = getSystemScheme();
@@ -70,6 +90,8 @@ if (themeToggle && colorSchemeMeta) {
     }
   });
 
+  prefersDarkQuery.addEventListener("change", updateStageThemeLabel);
+
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY) {
       applyScheme(readStoredScheme());
@@ -77,7 +99,7 @@ if (themeToggle && colorSchemeMeta) {
   });
 }
 
-/* Interactive personalized greeting */
+/* Live studio clock and time-of-day session label */
 function getTimeSalutation() {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -85,6 +107,22 @@ function getTimeSalutation() {
   return "Good evening";
 }
 
+function updateClockAndSession() {
+  const now = new Date();
+  if (liveClockEl) {
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    liveClockEl.textContent = `${hours}:${minutes}`;
+  }
+  if (sessionLabel) {
+    sessionLabel.textContent = `${getTimeSalutation()} · Local session`;
+  }
+}
+
+updateClockAndSession();
+window.setInterval(updateClockAndSession, 30000);
+
+/* Interactive personalized greeting */
 const greetingTemplates = [
   (name) =>
     name
@@ -178,73 +216,74 @@ if (resetButton) {
   resetButton.addEventListener("click", resetGreeting);
 }
 
-/* Sticky header elevation and active section scrollspy */
-if (siteHeader) {
-  const updateHeaderState = () => {
-    siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
-  };
-  updateHeaderState();
-  window.addEventListener("scroll", updateHeaderState, { passive: true });
+/* Sticky header elevation, scroll progress, and active section scrollspy */
+const sectionPairs = navLinks
+  .map((link) => {
+    const targetId = link.getAttribute("href")?.slice(1);
+    const section = targetId ? document.getElementById(targetId) : null;
+    return section ? { link, section } : null;
+  })
+  .filter(Boolean);
+
+function setActiveLink(activeLink) {
+  for (const { link } of sectionPairs) {
+    if (link === activeLink) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
 }
 
-if (navLinks.length > 0) {
-  const sectionPairs = navLinks
-    .map((link) => {
-      const targetId = link.getAttribute("href")?.slice(1);
-      const section = targetId ? document.getElementById(targetId) : null;
-      return section ? { link, section } : null;
-    })
-    .filter(Boolean);
+let scrollFrame = 0;
 
-  const setActiveLink = (activeLink) => {
-    for (const { link } of sectionPairs) {
-      if (link === activeLink) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    }
-  };
+function updateScrollUI() {
+  scrollFrame = 0;
 
-  let scrollSpyFrame = 0;
-
-  const updateActiveSection = () => {
-    scrollSpyFrame = 0;
-    if (sectionPairs.length === 0) return;
-
-    const atBottom =
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
-    if (atBottom) {
-      setActiveLink(sectionPairs[sectionPairs.length - 1].link);
-      return;
-    }
-
-    const headerHeight = siteHeader ? siteHeader.getBoundingClientRect().height : 72;
-    const activationLine = headerHeight + 80;
-    let activePair = sectionPairs[0];
-
-    for (const pair of sectionPairs) {
-      if (pair.section.getBoundingClientRect().top <= activationLine) {
-        activePair = pair;
-      }
-    }
-
-    setActiveLink(activePair.link);
-  };
-
-  const scheduleUpdate = () => {
-    if (!scrollSpyFrame) {
-      scrollSpyFrame = window.requestAnimationFrame(updateActiveSection);
-    }
-  };
-
-  updateActiveSection();
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
-
-  for (const { link } of sectionPairs) {
-    link.addEventListener("click", () => setActiveLink(link));
+  if (siteHeader) {
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
   }
+
+  if (scrollProgress) {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    scrollProgress.style.setProperty("--scroll-progress", progress.toFixed(4));
+  }
+
+  if (sectionPairs.length === 0) return;
+
+  const atBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+  if (atBottom) {
+    setActiveLink(sectionPairs[sectionPairs.length - 1].link);
+    return;
+  }
+
+  const headerHeight = siteHeader ? siteHeader.getBoundingClientRect().height : 72;
+  const activationLine = headerHeight + 80;
+  let activePair = sectionPairs[0];
+
+  for (const pair of sectionPairs) {
+    if (pair.section.getBoundingClientRect().top <= activationLine) {
+      activePair = pair;
+    }
+  }
+
+  setActiveLink(activePair.link);
+}
+
+function scheduleScrollUI() {
+  if (!scrollFrame) {
+    scrollFrame = window.requestAnimationFrame(updateScrollUI);
+  }
+}
+
+updateScrollUI();
+window.addEventListener("scroll", scheduleScrollUI, { passive: true });
+window.addEventListener("resize", scheduleScrollUI, { passive: true });
+
+for (const { link } of sectionPairs) {
+  link.addEventListener("click", () => setActiveLink(link));
 }
 
 /* Footer year */

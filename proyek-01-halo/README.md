@@ -9,14 +9,14 @@ This project is the starting point of the vibecoding learning journey: building 
 ## Features
 
 - **Adaptive Light & Dark theme**: Follows the system color scheme (`color-scheme: light dark` and `light-dark()` with `@media (prefers-color-scheme: dark)` fallbacks), with a two-state header toggle, FOUC prevention, cross-tab sync, and optional `localStorage` override persistence.
-- **Navigation & Scrollspy**: Sticky translucent header with scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
-- **Hero Profile Metadata**: Highlights expanded focus areas, real project tech stacks, and current status in a clean responsive editorial grid.
+- **Navigation & Scrollspy**: Sticky translucent header with brand monogram, reading progress bar, scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
+- **Hero Studio Card & Editorial Metadata**: Two-column hero with subtle architectural grid aura, serif italic display accent, interactive studio specimen card (live local clock, SVG orbit visual, theme mode status, and project metrics), plus plain-text Focus, Stack, and Status columns.
 - **Interactive Greeting ("A small hello")**:
-  - Optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
+  - Live time-of-day session badge, optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
   - Time-of-day aware salutation (*Good morning / afternoon / evening*) and five rotating greeting messages.
   - Response counter indicator (`1 / 5` through `5 / 5`) and a **Reset** button.
   - Status output uses `role="status"` and `aria-live="polite"` for screen reader announcements.
-- **Expanded Experiments Grid (6 Pillars)**: Six cards (*Design Systems*, *Frontend & Full-Stack*, *3D & Motion*, *Local-First & Desktop*, *Games & Canvas*, and *Dev Tools & Process*) with independent native `<details>` / `<summary>` notes disclosures.
+- **Expanded Experiments Grid (6 Pillars)**: Six color-accented cards with custom SVG icons (*Design Systems*, *Frontend & Full-Stack*, *3D & Motion*, *Local-First & Desktop*, *Games & Canvas*, and *Dev Tools & Process*) and independent native `<details>` / `<summary>` notes disclosures.
 - **Accessibility & Visual Polish**:
   - Skip link to main content (`#main` with `tabindex="-1"`), `:focus-visible` indicators, touch-friendly target sizes, and `forced-colors: active` support.
   - Opt-in animations via `@media (prefers-reduced-motion: no-preference)` and Web Animations API transitions without forced layout reflows.

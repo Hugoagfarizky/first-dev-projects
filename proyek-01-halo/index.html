@@ -30,7 +30,8 @@
   <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Primary">
       <a class="brand" href="#home" aria-label="Hugo.dev home">
-        Hugo<span class="brand-dot">.</span>dev
+        <span class="brand-mark" aria-hidden="true">H<span class="brand-mark-dot">.</span></span>
+        <span class="brand-text">Hugo<span class="brand-dot">.</span>dev</span>
       </a>
 
       <div class="nav-controls">
@@ -84,24 +85,117 @@
         </button>
       </div>
     </nav>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" id="home">
+      <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <p class="eyebrow reveal">Project 01 · Vibecoding journey</p>
-        <h1 id="hero-title" class="reveal">
-          Hello, I'm <span class="accent-word">exploring</span> the web.
-        </h1>
-        <p class="hero-lead reveal">
-          A small experiment in design and code. Built with plain HTML, CSS, and a little
-          JavaScript, with no frameworks and no shortcuts.
-        </p>
-        <div class="hero-actions reveal">
-          <a class="button button-primary" href="#hello">
-            Say hello <span aria-hidden="true">→</span>
-          </a>
-          <a class="button button-ghost" href="#experiments">See experiments</a>
+        <div class="hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow eyebrow-live reveal">
+              <span class="live-dot" aria-hidden="true"></span>
+              Project 01 · Vibecoding journey
+            </p>
+            <h1 id="hero-title" class="reveal">
+              Hello, I'm <span class="accent-word">exploring</span> the web.
+            </h1>
+            <p class="hero-lead reveal">
+              A small experiment in design and code. Built with plain HTML, CSS, and a little
+              JavaScript, with no frameworks and no shortcuts.
+            </p>
+            <div class="hero-actions reveal">
+              <a class="button button-primary" href="#hello">
+                Say hello <span aria-hidden="true">→</span>
+              </a>
+              <a class="button button-ghost" href="#experiments">See experiments</a>
+            </div>
+          </div>
+
+          <aside class="hero-stage reveal" aria-label="Project 01 studio overview">
+            <div class="stage-plate" aria-hidden="true"></div>
+            <div class="stage-card">
+              <div class="stage-bar">
+                <span class="stage-path">hugo.dev / project-01</span>
+                <span class="stage-clock" id="live-clock" aria-hidden="true">00:00</span>
+              </div>
+
+              <div class="stage-visual" aria-hidden="true">
+                <svg class="stage-svg" viewBox="0 0 360 176" fill="none">
+                  <defs>
+                    <linearGradient id="orbit-stroke" x1="20" y1="16" x2="340" y2="160" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.15" />
+                      <stop offset="50%" stop-color="currentColor" stop-opacity="0.7" />
+                      <stop offset="100%" stop-color="currentColor" stop-opacity="0.15" />
+                    </linearGradient>
+                    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.34" />
+                      <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  <circle cx="180" cy="88" r="68" fill="url(#core-glow)" />
+                  <ellipse cx="180" cy="88" rx="136" ry="50" stroke="url(#orbit-stroke)" stroke-width="1.25" stroke-dasharray="4 6" />
+                  <ellipse cx="180" cy="88" rx="92" ry="62" stroke="url(#orbit-stroke)" stroke-width="1.25" transform="rotate(-14 180 88)" />
+                  <circle cx="180" cy="88" r="34" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.25" />
+                  <line x1="24" y1="88" x2="336" y2="88" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+                  <line x1="180" y1="14" x2="180" y2="162" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+
+                  <g class="orbit-node orbit-node-a">
+                    <circle cx="72" cy="54" r="5" fill="currentColor" />
+                    <circle cx="72" cy="54" r="11" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2" />
+                  </g>
+                  <g class="orbit-node orbit-node-b">
+                    <circle cx="290" cy="118" r="4.5" fill="currentColor" />
+                    <circle cx="290" cy="118" r="10" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
+                  </g>
+                  <g class="orbit-node orbit-node-c">
+                    <circle cx="242" cy="40" r="3.5" fill="currentColor" fill-opacity="0.85" />
+                  </g>
+
+                  <circle cx="180" cy="88" r="7" fill="currentColor" />
+                </svg>
+
+                <span class="stage-chip stage-chip-tl">WEB</span>
+                <span class="stage-chip stage-chip-tr">3D</span>
+                <span class="stage-chip stage-chip-br">LOCAL-FIRST</span>
+              </div>
+
+              <div class="stage-spec" aria-hidden="true">
+                <div class="spec-line">
+                  <span class="spec-num">01</span>
+                  <span class="spec-key">entry</span>
+                  <span class="spec-val">"halo-vibecoding"</span>
+                </div>
+                <div class="spec-line">
+                  <span class="spec-num">02</span>
+                  <span class="spec-key">runtime</span>
+                  <span class="spec-val">"browser · zero-deps"</span>
+                </div>
+                <div class="spec-line">
+                  <span class="spec-num">03</span>
+                  <span class="spec-key">mode</span>
+                  <span class="spec-val" id="stage-theme-val">"system-adaptive"</span>
+                </div>
+              </div>
+
+              <div class="stage-metrics">
+                <div>
+                  <span class="metric-value">20+</span>
+                  <span class="metric-label">Repos</span>
+                </div>
+                <div>
+                  <span class="metric-value">06</span>
+                  <span class="metric-label">Pillars</span>
+                </div>
+                <div>
+                  <span class="metric-value">00</span>
+                  <span class="metric-label">Deps</span>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
 
         <dl class="hero-meta reveal">
@@ -139,6 +233,10 @@
 
       <article class="greeting-card">
         <div class="greeting-copy">
+          <p class="session-badge" id="session-badge">
+            <span class="session-dot" aria-hidden="true"></span>
+            <span id="session-label">Local session</span>
+          </p>
           <h3>Say it back</h3>
           <p>
             Click the button, or leave your name, and I'll say something back. It's the
@@ -205,10 +303,20 @@
       </div>
 
       <div class="experiment-grid">
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="cobalt">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">01</p>
-            <p class="tag">Interface</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <circle cx="17.5" cy="17.5" r="3.5" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">01</p>
+              <p class="tag">Interface</p>
+            </div>
           </div>
           <h3>Design Systems</h3>
           <p class="card-desc">
@@ -225,10 +333,19 @@
           </details>
         </article>
 
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="indigo">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">02</p>
-            <p class="tag">Web</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+                <line x1="14" y1="4" x2="10" y2="20" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">02</p>
+              <p class="tag">Web</p>
+            </div>
           </div>
           <h3>Frontend &amp; Full-Stack</h3>
           <p class="card-desc">
@@ -245,10 +362,19 @@
           </details>
         </article>
 
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="violet">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">03</p>
-            <p class="tag">Visuals</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 3 7l9 5 9-5-9-5Z" />
+                <path d="M3 12l9 5 9-5" />
+                <path d="M3 17l9 5 9-5" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">03</p>
+              <p class="tag">Visuals</p>
+            </div>
           </div>
           <h3>3D &amp; Motion</h3>
           <p class="card-desc">
@@ -265,10 +391,19 @@
           </details>
         </article>
 
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="teal">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">04</p>
-            <p class="tag">Systems</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8" />
+                <path d="M12 16v4" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">04</p>
+              <p class="tag">Systems</p>
+            </div>
           </div>
           <h3>Local-First &amp; Desktop</h3>
           <p class="card-desc">
@@ -285,10 +420,21 @@
           </details>
         </article>
 
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="amber">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">05</p>
-            <p class="tag">Interactive</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="4" />
+                <path d="M6 12h4" />
+                <path d="M8 10v4" />
+                <circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none" />
+                <circle cx="18" cy="13" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">05</p>
+              <p class="tag">Interactive</p>
+            </div>
           </div>
           <h3>Games &amp; Canvas</h3>
           <p class="card-desc">
@@ -305,10 +451,18 @@
           </details>
         </article>
 
-        <article class="experiment-card">
+        <article class="experiment-card" data-tone="sky">
           <div class="card-top">
-            <p class="card-index" aria-hidden="true">06</p>
-            <p class="tag">Craft</p>
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5" />
+                <line x1="12" y1="19" x2="20" y2="19" />
+              </svg>
+            </div>
+            <div class="card-labels">
+              <p class="card-index" aria-hidden="true">06</p>
+              <p class="tag">Craft</p>
+            </div>
           </div>
           <h3>Dev Tools &amp; Process</h3>
           <p class="card-desc">
@@ -330,8 +484,14 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Project 01 · first-dev-projects</p>
-      <p>&copy; <span id="year">2026</span> Hugo.dev · Built with HTML, CSS &amp; JS</p>
+      <p class="footer-brand">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">H<span class="brand-mark-dot">.</span></span>
+        Project 01 · first-dev-projects
+      </p>
+      <div class="footer-right">
+        <p>&copy; <span id="year">2026</span> Hugo.dev · Built with HTML, CSS &amp; JS</p>
+        <a class="back-to-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
   </footer>
 
