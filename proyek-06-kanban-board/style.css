@@ -779,7 +779,7 @@ main.shell {
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  padding: 16px 15px 14px;
+  padding: 15px 15px 14px;
   border: 1px solid #d5dcd8;
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, #ffffff 0%, #f8faf9 100%);
@@ -798,17 +798,6 @@ main.shell {
     transform 360ms var(--ease-spring);
 }
 
-.stat-cell::before {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: var(--stat-accent, #264239);
-  opacity: 0.85;
-  content: "";
-  pointer-events: none;
-  transition: height 180ms var(--ease-out), opacity 180ms ease;
-}
-
 .stat-cell:hover {
   border-color: #bcc8c2;
   box-shadow:
@@ -824,42 +813,36 @@ main.shell {
 }
 
 .stat-total {
-  --stat-accent: #1d352d;
   background:
     radial-gradient(circle at 100% 0%, rgba(29, 53, 45, 0.06), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #f7f9f8 100%);
 }
 
 .stat-todo {
-  --stat-accent: var(--todo);
   background:
     radial-gradient(circle at 100% 0%, rgba(126, 144, 137, 0.1), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #f6f8f7 100%);
 }
 
 .stat-progress {
-  --stat-accent: var(--progress);
   background:
     radial-gradient(circle at 100% 0%, rgba(47, 139, 119, 0.12), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #f3faf7 100%);
 }
 
 .stat-done {
-  --stat-accent: var(--done);
   background:
     radial-gradient(circle at 100% 0%, rgba(23, 92, 79, 0.13), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #eff8f5 100%);
 }
 
 .stat-alert {
-  --stat-accent: #52786d;
   background:
     radial-gradient(circle at 100% 0%, rgba(82, 120, 109, 0.1), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #f6f9f8 100%);
 }
 
 .stat-alert.has-overdue {
-  --stat-accent: var(--danger);
   border-color: rgba(180, 70, 55, 0.32);
   background:
     radial-gradient(circle at 100% 0%, rgba(180, 70, 55, 0.1), transparent 62%),
@@ -867,7 +850,6 @@ main.shell {
 }
 
 .stat-priority-high {
-  --stat-accent: var(--accent);
   background:
     radial-gradient(circle at 100% 0%, rgba(23, 92, 79, 0.12), transparent 62%),
     linear-gradient(180deg, #ffffff 0%, #f2f9f6 100%);
@@ -904,11 +886,6 @@ main.shell {
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 4px 10px rgba(21, 40, 34, 0.16),
     0 16px 32px -12px rgba(21, 40, 34, 0.42);
-}
-
-.stat-completion-card::before {
-  height: 3px;
-  background: linear-gradient(90deg, var(--hero-card-accent) 0%, rgba(99, 207, 179, 0.22) 100%);
 }
 
 .stat-completion-card:hover {
@@ -1098,11 +1075,6 @@ main.shell {
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 0 0 2.5px var(--accent-glow),
     0 12px 24px -10px rgba(23, 92, 79, 0.25);
-}
-
-.stat-interactive[aria-pressed="true"]::before {
-  height: 4px;
-  opacity: 1;
 }
 
 .stat-alert.has-overdue .stat-value {
@@ -1733,10 +1705,8 @@ main.shell {
   position: relative;
   display: grid;
   gap: 9px;
-  padding: 13px 14px 13px 16px;
+  padding: 13px 14px;
   border: 1px solid var(--line);
-  border-left-width: 3px;
-  border-left-color: var(--low);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
@@ -1764,14 +1734,6 @@ main.shell {
   }
 }
 
-.task-card[data-priority="medium"] {
-  border-left-color: var(--medium);
-}
-
-.task-card[data-priority="high"] {
-  border-left-color: var(--high);
-}
-
 .task-card[draggable="false"] {
   cursor: default;
 }
@@ -1788,18 +1750,6 @@ main.shell {
   .task-card:active {
     transform: translateY(-1px) scale(0.992);
   }
-}
-
-.task-card[data-priority="medium"]:hover {
-  border-left-color: var(--medium);
-}
-
-.task-card[data-priority="high"]:hover {
-  border-left-color: var(--high);
-}
-
-.task-card[data-priority="low"]:hover {
-  border-left-color: var(--low);
 }
 
 .task-card.is-complete {
@@ -1826,7 +1776,7 @@ main.shell {
 .task-card.drop-before::before,
 .task-card.drop-after::after {
   position: absolute;
-  left: -3px;
+  left: 0;
   right: 0;
   height: 3px;
   border-radius: 2px;
@@ -1847,7 +1797,7 @@ main.shell {
 /* Compact density rules */
 .board[data-density="compact"] .task-card {
   gap: 5px;
-  padding: 9px 11px 9px 13px;
+  padding: 9px 11px;
 }
 
 .board[data-density="compact"] .task-description {
@@ -2988,14 +2938,6 @@ dialog.app-dialog[open][data-closing] {
   .toast[popover]:not(.\:popover-open) {
     display: none;
   }
-}
-
-.toast[data-type="success"] {
-  border-left: 3px solid var(--done);
-}
-
-.toast[data-type="error"] {
-  border-left: 3px solid var(--danger);
 }
 
 .toast-icon {
