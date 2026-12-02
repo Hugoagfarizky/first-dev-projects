@@ -3,23 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="light" />
   <meta name="description" content="Visual showcase of 20 progressive web development projects: vanilla JavaScript apps, REST APIs, offline-first PWAs, Canvas games, audio visualizers, and developer tools." />
   <title>First Dev Projects — 20 Web Apps Showcase</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='14' y='14' width='15' height='15' rx='3' fill='%23ffffff'/%3E%3Crect x='35' y='14' width='15' height='15' rx='3' fill='%2360a5fa'/%3E%3Crect x='14' y='35' width='15' height='15' rx='3' fill='%2360a5fa' opacity='.65'/%3E%3Crect x='35' y='35' width='15' height='15' rx='3' fill='%23ffffff' opacity='.85'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    (() => {
-      try {
-        const saved = localStorage.getItem("firstdev-showcase-theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
-        }
-      } catch {}
-    })();
-  </script>
   <link rel="stylesheet" href="./showcase.css" />
   <script type="module" src="./showcase.js"></script>
 </head>
@@ -35,12 +25,6 @@
       </a>
 
       <div class="header-actions">
-        <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path id="theme-icon" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
-          </svg>
-          <span id="theme-label">Dark</span>
-        </button>
         <a class="repo-link" href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">
           <span>GitHub</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
