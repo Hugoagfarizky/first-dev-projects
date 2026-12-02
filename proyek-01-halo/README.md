@@ -9,8 +9,12 @@ This project is the starting point of the vibecoding learning journey: building 
 ## Features
 
 - **Warm Editorial Light Theme**: Minimalist warm-paper palette with cobalt accents, architectural grid backdrop, and curated per-pillar color accents.
-- **Navigation & Scrollspy**: Sticky translucent header with brand monogram, reading progress bar, scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
-- **Hero Studio Card & Editorial Metadata**: Two-column hero with subtle architectural grid aura, serif italic display accent, Studio Specimen card (live local clock, SVG orbit visual, project specs, and metrics), plus plain-text Focus, Stack, and Status columns.
+- **Navigation & Scrollspy**: Sticky translucent header with a layered geometric SVG brand mark (matching the inline SVG favicon), reading progress bar, scroll elevation, keyboard-navigable anchor links, and automatic active-section indication (`aria-current="location"`).
+- **Interactive Hero Studio Card & Editorial Metadata**:
+  - Two-column hero with subtle architectural grid aura, serif italic display accent, and plain-text Focus, Stack, and Status columns.
+  - Interactive Studio Specimen card with clickable focus tracks (`CORE`, `WEB`, `3D`, `LOCAL-FIRST`) and clickable SVG orbit nodes wired via the Invoker Commands API (`commandfor` / `command` with zero-dependency fallback).
+  - Live spec readout, dynamic metrics, subtle pointer-reactive orbit parallax, and direct pillar jump links that open and spotlight matching cards in `#experiments`.
+  - Minute-boundary synchronized local `<time>` clock (re-syncs on tab visibility change) and an accessible **Pause / Play** motion control (WCAG 2.2.2) alongside `prefers-reduced-motion` support.
 - **Interactive Greeting ("A small hello")**:
   - Live time-of-day session badge, optional visitor name input (`<label for="visitor-name">`, submits on `Enter` or click).
   - Time-of-day aware salutation (*Good morning / afternoon / evening*) and five rotating greeting messages.
@@ -24,9 +28,9 @@ This project is the starting point of the vibecoding learning journey: building 
 
 ## Tech stack
 
-- HTML5 (semantic landmarks, `<details>`/`<summary>`, inline SVG)
+- HTML5 (semantic landmarks, `<details>`/`<summary>`, `<time>`, Invoker Commands `commandfor`/`command`, inline SVG)
 - CSS3 (`clamp()`, `::details-content`, `:has()`, `forced-colors`, `prefers-reduced-motion`)
-- Vanilla JavaScript (Web Animations API, `requestAnimationFrame` scrollspy, live clock)
+- Vanilla JavaScript (Invoker Commands API + manual fallback, Web Animations API, `requestAnimationFrame` scrollspy & pointer parallax, exact-minute synchronized clock)
 
 No framework, dependency, CDN, build process, data storage, or backend.
 
@@ -57,8 +61,9 @@ This project includes no automated test suite. Verification performed:
 
 1. JavaScript syntax check (`node --check proyek-01-halo/script.js`).
 2. Live browser verification across desktop (`1280×800`) and mobile (`390×844`) viewports with 0 console errors.
-3. Interactive greeting flow: empty submit, personalized submit with visitor name, message cycling, and **Reset**.
-4. Independent `<details>` card disclosures, responsive 3×2 desktop / 2×3 tablet / 1-column mobile grid symmetry, scroll progress bar, and `aria-current="location"` scrollspy updates.
+3. Interactive Hero Studio Card: switching between `CORE`, `WEB`, `3D`, and `LOCAL-FIRST` chips and SVG orbit nodes, live spec/metric updates, pillar jump & spotlight, **Pause / Play** orbit animation toggle, and exact-minute clock display.
+4. Interactive greeting flow: empty submit, personalized submit with visitor name, message cycling, and **Reset**.
+5. Independent `<details>` card disclosures, responsive 3×2 desktop / 2×3 tablet / 1-column mobile grid symmetry, scroll progress bar, and `aria-current="location"` scrollspy updates.
 
 ## Limitations
 

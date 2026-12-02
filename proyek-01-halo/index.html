@@ -12,7 +12,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191a1d'/%3E%3Ctext x='14' y='45' font-family='system-ui,-apple-system,sans-serif' font-size='34' font-weight='700' fill='%23faf9f5'%3EH%3C/text%3E%3Ccircle cx='47' cy='41' r='5' fill='%234c78ff'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='32' y1='4' x2='32' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2320232b'/%3E%3Cstop offset='100%25' stop-color='%2313151a'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x1='16' y1='14' x2='24' y2='50' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23e5e9f5'/%3E%3C/linearGradient%3E%3ClinearGradient id='m' x1='24' y1='32' x2='44' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%233b6ef5'/%3E%3Cstop offset='100%25' stop-color='%23639bff'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='44' y1='14' x2='40' y2='50' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%237aa8ff'/%3E%3Cstop offset='100%25' stop-color='%234c7cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Cpolygon points='17,14 25.5,14 22,50 13.5,50' fill='url(%23l)'/%3E%3Cpolygon points='23.2,30.2 41.2,27.2 40.4,35 22.4,38' fill='url(%23m)'/%3E%3Cpolygon points='42,14 50.5,14 47,50 38.5,50' fill='url(%23r)'/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -22,7 +22,34 @@
   <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Primary">
       <a class="brand" href="#home" aria-label="Hugo.dev home">
-        <span class="brand-mark" aria-hidden="true">H<span class="brand-mark-dot">.</span></span>
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hl-left" x1="6" y1="4" x2="10" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#14369e" />
+              <stop offset="100%" stop-color="#1f4fe0" />
+            </linearGradient>
+            <linearGradient id="hl-bridge" x1="10" y1="17" x2="22" y2="14" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2859ea" />
+              <stop offset="100%" stop-color="#4e7fff" />
+            </linearGradient>
+            <linearGradient id="hl-fold" x1="21.5" y1="13" x2="17" y2="18.2" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0d256e" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#0d256e" stop-opacity="0.04" />
+            </linearGradient>
+            <linearGradient id="hl-right" x1="26" y1="4" x2="21" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6998ff" />
+              <stop offset="100%" stop-color="#3668f5" />
+            </linearGradient>
+          </defs>
+          <!-- Left slanted architectural pillar -->
+          <polygon points="6.2,4 11.8,4 9.4,28 3.8,28" fill="url(#hl-left)" />
+          <!-- Layered diagonal-cut bridge ribbon -->
+          <polygon points="10.2,14.5 22.3,12.5 21.8,17.5 9.7,19.5" fill="url(#hl-bridge)" />
+          <!-- Origami fold shadow at right pillar junction -->
+          <polygon points="21.74,12.6 21.24,17.6 16.8,18.32" fill="url(#hl-fold)" />
+          <!-- Right layered architectural pillar -->
+          <polygon points="22.6,4 28.2,4 25.8,28 20.2,28" fill="url(#hl-right)" />
+        </svg>
         <span class="brand-text">Hugo<span class="brand-dot">.</span>dev</span>
       </a>
 
@@ -60,21 +87,42 @@
             </div>
           </div>
 
-          <aside class="hero-stage reveal" aria-label="Project 01 studio overview">
+          <aside
+            class="hero-stage reveal"
+            id="studio-stage"
+            data-track="core"
+            data-motion="running"
+            aria-label="Project 01 interactive studio overview"
+          >
             <div class="stage-plate" aria-hidden="true"></div>
             <div class="stage-card">
               <div class="stage-bar">
-                <span class="stage-path">hugo.dev / project-01</span>
-                <span class="stage-clock" id="live-clock" aria-hidden="true">00:00</span>
+                <span class="stage-path" id="stage-path">hugo.dev / project-01</span>
+                <div class="stage-bar-controls">
+                  <button
+                    type="button"
+                    class="stage-motion-btn"
+                    id="stage-motion-btn"
+                    commandfor="studio-stage"
+                    command="--toggle-motion"
+                    aria-label="Pause orbit animation"
+                  >
+                    <span class="motion-icon" aria-hidden="true"></span>
+                    <span class="motion-label">Pause</span>
+                  </button>
+                  <time class="stage-clock" id="live-clock" datetime="00:00">
+                    <span id="clock-hours">00</span><span class="clock-sep" aria-hidden="true">:</span><span id="clock-minutes">00</span>
+                  </time>
+                </div>
               </div>
 
-              <div class="stage-visual" aria-hidden="true">
-                <svg class="stage-svg" viewBox="0 0 360 176" fill="none">
+              <div class="stage-visual" id="stage-visual">
+                <svg class="stage-svg" viewBox="0 0 360 176" fill="none" aria-hidden="true">
                   <defs>
                     <linearGradient id="orbit-stroke" x1="20" y1="16" x2="340" y2="160" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.15" />
-                      <stop offset="50%" stop-color="currentColor" stop-opacity="0.7" />
-                      <stop offset="100%" stop-color="currentColor" stop-opacity="0.15" />
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.14" />
+                      <stop offset="50%" stop-color="currentColor" stop-opacity="0.72" />
+                      <stop offset="100%" stop-color="currentColor" stop-opacity="0.14" />
                     </linearGradient>
                     <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
                       <stop offset="0%" stop-color="currentColor" stop-opacity="0.34" />
@@ -82,65 +130,129 @@
                     </radialGradient>
                   </defs>
 
-                  <circle cx="180" cy="88" r="68" fill="url(#core-glow)" />
-                  <ellipse cx="180" cy="88" rx="136" ry="50" stroke="url(#orbit-stroke)" stroke-width="1.25" stroke-dasharray="4 6" />
-                  <ellipse cx="180" cy="88" rx="92" ry="62" stroke="url(#orbit-stroke)" stroke-width="1.25" transform="rotate(-14 180 88)" />
-                  <circle cx="180" cy="88" r="34" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.25" />
-                  <line x1="24" y1="88" x2="336" y2="88" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
-                  <line x1="180" y1="14" x2="180" y2="162" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+                  <g class="orbit-scene">
+                    <circle class="orbit-glow" cx="180" cy="88" r="68" fill="url(#core-glow)" />
+                    <g class="orbit-ring orbit-ring-outer">
+                      <ellipse cx="180" cy="88" rx="136" ry="50" stroke="url(#orbit-stroke)" stroke-width="1.25" stroke-dasharray="4 6" />
+                    </g>
+                    <g class="orbit-ring orbit-ring-mid">
+                      <ellipse cx="180" cy="88" rx="92" ry="62" stroke="url(#orbit-stroke)" stroke-width="1.25" transform="rotate(-14 180 88)" />
+                    </g>
+                    <circle cx="180" cy="88" r="34" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.25" />
+                    <line x1="24" y1="88" x2="336" y2="88" stroke="currentColor" stroke-opacity="0.11" stroke-width="1" />
+                    <line x1="180" y1="14" x2="180" y2="162" stroke="currentColor" stroke-opacity="0.11" stroke-width="1" />
 
-                  <g class="orbit-node orbit-node-a">
-                    <circle cx="72" cy="54" r="5" fill="currentColor" />
-                    <circle cx="72" cy="54" r="11" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2" />
-                  </g>
-                  <g class="orbit-node orbit-node-b">
-                    <circle cx="290" cy="118" r="4.5" fill="currentColor" />
-                    <circle cx="290" cy="118" r="10" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2" />
-                  </g>
-                  <g class="orbit-node orbit-node-c">
-                    <circle cx="242" cy="40" r="3.5" fill="currentColor" fill-opacity="0.85" />
-                  </g>
+                    <line class="orbit-beam" data-beam="web" x1="180" y1="88" x2="72" y2="54" />
+                    <line class="orbit-beam" data-beam="3d" x1="180" y1="88" x2="242" y2="40" />
+                    <line class="orbit-beam" data-beam="local" x1="180" y1="88" x2="290" y2="118" />
 
-                  <circle cx="180" cy="88" r="7" fill="currentColor" />
+                    <g class="orbit-node orbit-node-a" data-node="web">
+                      <circle class="node-hit" cx="72" cy="54" r="18" fill="transparent" />
+                      <circle class="node-ring" cx="72" cy="54" r="11" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.25" />
+                      <circle class="node-dot" cx="72" cy="54" r="5" fill="currentColor" />
+                    </g>
+                    <g class="orbit-node orbit-node-b" data-node="local">
+                      <circle class="node-hit" cx="290" cy="118" r="18" fill="transparent" />
+                      <circle class="node-ring" cx="290" cy="118" r="10.5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.25" />
+                      <circle class="node-dot" cx="290" cy="118" r="4.8" fill="currentColor" />
+                    </g>
+                    <g class="orbit-node orbit-node-c" data-node="3d">
+                      <circle class="node-hit" cx="242" cy="40" r="18" fill="transparent" />
+                      <circle class="node-ring" cx="242" cy="40" r="9.5" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.25" />
+                      <circle class="node-dot" cx="242" cy="40" r="4.2" fill="currentColor" />
+                    </g>
+                    <g class="orbit-node orbit-node-core is-active" data-node="core">
+                      <circle class="node-hit" cx="180" cy="88" r="20" fill="transparent" />
+                      <circle class="node-ring" cx="180" cy="88" r="14" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+                      <circle class="node-dot" cx="180" cy="88" r="7" fill="currentColor" />
+                    </g>
+                  </g>
                 </svg>
 
-                <span class="stage-chip stage-chip-tl">WEB</span>
-                <span class="stage-chip stage-chip-tr">3D</span>
-                <span class="stage-chip stage-chip-br">LOCAL-FIRST</span>
+                <div class="stage-chips" role="group" aria-label="Inspect studio tracks">
+                  <button
+                    type="button"
+                    class="stage-chip stage-chip-tl"
+                    data-track="web"
+                    commandfor="studio-stage"
+                    command="--select-web"
+                    aria-pressed="false"
+                  >
+                    WEB
+                  </button>
+                  <button
+                    type="button"
+                    class="stage-chip stage-chip-tr"
+                    data-track="3d"
+                    commandfor="studio-stage"
+                    command="--select-3d"
+                    aria-pressed="false"
+                  >
+                    3D
+                  </button>
+                  <button
+                    type="button"
+                    class="stage-chip stage-chip-bl"
+                    data-track="core"
+                    commandfor="studio-stage"
+                    command="--select-core"
+                    aria-pressed="true"
+                  >
+                    CORE
+                  </button>
+                  <button
+                    type="button"
+                    class="stage-chip stage-chip-br"
+                    data-track="local"
+                    commandfor="studio-stage"
+                    command="--select-local"
+                    aria-pressed="false"
+                  >
+                    LOCAL-FIRST
+                  </button>
+                </div>
               </div>
 
-              <div class="stage-spec" aria-hidden="true">
+              <div class="stage-spec" id="stage-spec">
                 <div class="spec-line">
-                  <span class="spec-num">01</span>
-                  <span class="spec-key">entry</span>
-                  <span class="spec-val">"halo-vibecoding"</span>
+                  <span class="spec-num" aria-hidden="true">01</span>
+                  <span class="spec-key" id="spec-key-1">entry</span>
+                  <span class="spec-val" id="spec-val-1">"halo-vibecoding"</span>
                 </div>
                 <div class="spec-line">
-                  <span class="spec-num">02</span>
-                  <span class="spec-key">runtime</span>
-                  <span class="spec-val">"browser · zero-deps"</span>
+                  <span class="spec-num" aria-hidden="true">02</span>
+                  <span class="spec-key" id="spec-key-2">runtime</span>
+                  <span class="spec-val" id="spec-val-2">"browser · zero-deps"</span>
                 </div>
                 <div class="spec-line">
-                  <span class="spec-num">03</span>
-                  <span class="spec-key">status</span>
-                  <span class="spec-val">"shipping · 01/20"</span>
+                  <span class="spec-num" aria-hidden="true">03</span>
+                  <span class="spec-key" id="spec-key-3">status</span>
+                  <span class="spec-val" id="spec-val-3">"shipping · 01/20"</span>
+                </div>
+                <div class="stage-spec-footer">
+                  <span class="stage-hint" id="stage-hint">Select a chip or orbit node</span>
+                  <a class="stage-jump" id="stage-jump" href="#experiments">
+                    <span id="stage-jump-label">View pillars</span> <span aria-hidden="true">↓</span>
+                  </a>
                 </div>
               </div>
 
-              <div class="stage-metrics">
+              <div class="stage-metrics" id="stage-metrics">
                 <div>
-                  <span class="metric-value">20+</span>
-                  <span class="metric-label">Repos</span>
+                  <span class="metric-value" id="metric-val-1">20+</span>
+                  <span class="metric-label" id="metric-lbl-1">Repos</span>
                 </div>
                 <div>
-                  <span class="metric-value">06</span>
-                  <span class="metric-label">Pillars</span>
+                  <span class="metric-value" id="metric-val-2">06</span>
+                  <span class="metric-label" id="metric-lbl-2">Pillars</span>
                 </div>
                 <div>
-                  <span class="metric-value">00</span>
-                  <span class="metric-label">Deps</span>
+                  <span class="metric-value" id="metric-val-3">00</span>
+                  <span class="metric-label" id="metric-lbl-3">Deps</span>
                 </div>
               </div>
+
+              <p class="visually-hidden" id="stage-live-status" aria-live="polite"></p>
             </div>
           </aside>
         </div>
@@ -280,7 +392,7 @@
           </details>
         </article>
 
-        <article class="experiment-card" data-tone="indigo">
+        <article class="experiment-card" id="pillar-web" data-tone="indigo">
           <div class="card-top">
             <div class="card-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -309,7 +421,7 @@
           </details>
         </article>
 
-        <article class="experiment-card" data-tone="violet">
+        <article class="experiment-card" id="pillar-3d" data-tone="violet">
           <div class="card-top">
             <div class="card-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -338,7 +450,7 @@
           </details>
         </article>
 
-        <article class="experiment-card" data-tone="teal">
+        <article class="experiment-card" id="pillar-local" data-tone="teal">
           <div class="card-top">
             <div class="card-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -432,7 +544,30 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-brand">
-        <span class="brand-mark brand-mark-sm" aria-hidden="true">H<span class="brand-mark-dot">.</span></span>
+        <svg class="brand-mark brand-mark-sm" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hlf-left" x1="6" y1="4" x2="10" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#14369e" />
+              <stop offset="100%" stop-color="#1f4fe0" />
+            </linearGradient>
+            <linearGradient id="hlf-bridge" x1="10" y1="17" x2="22" y2="14" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2859ea" />
+              <stop offset="100%" stop-color="#4e7fff" />
+            </linearGradient>
+            <linearGradient id="hlf-fold" x1="21.5" y1="13" x2="17" y2="18.2" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0d256e" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#0d256e" stop-opacity="0.04" />
+            </linearGradient>
+            <linearGradient id="hlf-right" x1="26" y1="4" x2="21" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6998ff" />
+              <stop offset="100%" stop-color="#3668f5" />
+            </linearGradient>
+          </defs>
+          <polygon points="6.2,4 11.8,4 9.4,28 3.8,28" fill="url(#hlf-left)" />
+          <polygon points="10.2,14.5 22.3,12.5 21.8,17.5 9.7,19.5" fill="url(#hlf-bridge)" />
+          <polygon points="21.74,12.6 21.24,17.6 16.8,18.32" fill="url(#hlf-fold)" />
+          <polygon points="22.6,4 28.2,4 25.8,28 20.2,28" fill="url(#hlf-right)" />
+        </svg>
         Project 01 · first-dev-projects
       </p>
       <div class="footer-right">

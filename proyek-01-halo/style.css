@@ -211,37 +211,35 @@ svg {
   align-items: center;
   gap: 10px;
   min-block-size: 40px;
-  font-size: 1.02rem;
+  font-size: 1.04rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   text-decoration: none;
 }
 
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   inline-size: 28px;
   block-size: 28px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--bg);
-  background: var(--ink);
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(25, 26, 29, 0.14);
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(31, 79, 224, 0.16));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark {
+    transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.22s ease;
+  }
+
+  .brand:hover .brand-mark {
+    transform: translateY(-1px) scale(1.03);
+    filter: drop-shadow(0 4px 10px rgba(31, 79, 224, 0.24));
+  }
 }
 
 .brand-mark-sm {
   inline-size: 22px;
   block-size: 22px;
-  font-size: 0.72rem;
-  border-radius: 6px;
-}
-
-.brand-mark-dot {
-  color: var(--accent);
+  filter: none;
 }
 
 .brand-dot {
@@ -420,8 +418,31 @@ svg {
 
 /* Hero Studio Specimen Card */
 .hero-stage {
+  --stage-accent: var(--tone-cobalt);
+  --stage-accent-bg: var(--tone-cobalt-bg);
+  --stage-aura: rgba(31, 79, 224, 0.14);
+  --stage-px: 0px;
+  --stage-py: 0px;
   position: relative;
   isolation: isolate;
+}
+
+.hero-stage[data-track="web"] {
+  --stage-accent: var(--tone-indigo);
+  --stage-accent-bg: var(--tone-indigo-bg);
+  --stage-aura: rgba(67, 56, 202, 0.14);
+}
+
+.hero-stage[data-track="3d"] {
+  --stage-accent: var(--tone-violet);
+  --stage-accent-bg: var(--tone-violet-bg);
+  --stage-aura: rgba(124, 58, 237, 0.14);
+}
+
+.hero-stage[data-track="local"] {
+  --stage-accent: var(--tone-teal);
+  --stage-accent-bg: var(--tone-teal-bg);
+  --stage-aura: rgba(15, 118, 110, 0.14);
 }
 
 .stage-plate {
@@ -429,8 +450,9 @@ svg {
   inset: 10px -8px -10px 10px;
   z-index: -1;
   border-radius: calc(var(--radius) + 2px);
-  background: linear-gradient(135deg, var(--accent-soft), var(--surface-subtle));
+  background: linear-gradient(135deg, var(--stage-accent-bg), var(--surface-subtle));
   border: 1px solid var(--line);
+  transition: background 0.3s ease;
 }
 
 .stage-card {
@@ -447,15 +469,16 @@ svg {
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--tone-sky), var(--tone-violet));
+  background: linear-gradient(90deg, var(--stage-accent), var(--tone-sky), var(--tone-violet));
 }
 
 .stage-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 13px 18px;
+  gap: 8px 12px;
+  padding: 11px 16px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--muted);
@@ -475,30 +498,178 @@ svg {
   inline-size: 7px;
   block-size: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--stage-accent);
+  transition: background-color 0.25s ease;
+}
+
+.stage-bar-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-motion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 26px;
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.stage-motion-btn[hidden] {
+  display: none;
+}
+
+.stage-motion-btn:hover {
+  color: var(--ink);
+  border-color: var(--stage-accent);
+  background: var(--stage-accent-bg);
+}
+
+.motion-icon {
+  position: relative;
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 9px;
+}
+
+/* Pause bars by default (when running) */
+.hero-stage[data-motion="running"] .motion-icon::before,
+.hero-stage[data-motion="running"] .motion-icon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.hero-stage[data-motion="running"] .motion-icon::before {
+  left: 1px;
+}
+
+.hero-stage[data-motion="running"] .motion-icon::after {
+  right: 1px;
+}
+
+/* Play triangle when paused */
+.hero-stage[data-motion="paused"] .motion-icon::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  inline-size: 0;
+  block-size: 0;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 6px solid currentColor;
 }
 
 .stage-clock {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 26px;
+  padding: 2px 9px;
   font-variant-numeric: tabular-nums;
-  padding: 2px 8px;
+  color: var(--ink);
   background: var(--surface-subtle);
   border: 1px solid var(--line);
   border-radius: 999px;
 }
 
+.clock-sep {
+  display: inline-block;
+  margin-inline: 1px;
+}
+
+@keyframes blink-colon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clock-sep {
+    animation: blink-colon 2s ease-in-out infinite;
+  }
+}
+
 .stage-visual {
   position: relative;
-  padding: 14px 16px;
-  color: var(--accent);
+  padding: 18px 16px;
+  color: var(--stage-accent);
   background:
-    radial-gradient(circle at 50% 50%, var(--aura-primary), transparent 68%),
+    radial-gradient(circle at 50% 50%, var(--stage-aura), transparent 68%),
     var(--bg);
   border-bottom: 1px solid var(--line);
+  transition: color 0.3s ease;
 }
 
 .stage-svg {
   inline-size: 100%;
   block-size: auto;
+}
+
+.orbit-scene {
+  transform: translate3d(var(--stage-px), var(--stage-py), 0);
+}
+
+.orbit-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orbit-beam {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  stroke-opacity: 0;
+  transition: stroke-opacity 0.25s ease;
+}
+
+.orbit-beam.is-active {
+  stroke-opacity: 0.72;
+}
+
+.orbit-node {
+  cursor: pointer;
+}
+
+.orbit-node .node-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-opacity 0.25s ease, transform 0.25s ease;
+}
+
+.orbit-node .node-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease, fill-opacity 0.25s ease;
+}
+
+.orbit-node:hover .node-ring,
+.orbit-node.is-active .node-ring {
+  stroke-opacity: 0.85;
+  transform: scale(1.22);
+}
+
+.orbit-node.is-active .node-dot {
+  transform: scale(1.18);
 }
 
 @keyframes float-node {
@@ -511,7 +682,29 @@ svg {
   }
 }
 
+@keyframes orbit-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .orbit-scene {
+    transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .orbit-ring-outer {
+    animation: orbit-sway 14s ease-in-out infinite;
+  }
+
+  .orbit-ring-mid {
+    animation: orbit-sway 11s ease-in-out 0.6s infinite reverse;
+  }
+
   .orbit-node-a {
     animation: float-node 4.2s ease-in-out infinite;
   }
@@ -525,40 +718,87 @@ svg {
   }
 }
 
+.hero-stage[data-motion="paused"] .orbit-ring,
+.hero-stage[data-motion="paused"] .orbit-node,
+.hero-stage[data-motion="paused"] .clock-sep {
+  animation-play-state: paused;
+}
+
+.stage-chips {
+  position: static;
+}
+
 .stage-chip {
   position: absolute;
-  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 26px;
+  min-inline-size: 46px;
+  padding: 4px 10px;
   font-family: var(--font-mono);
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 1;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(25, 26, 29, 0.06);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-chip {
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease,
+      box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .stage-chip:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.stage-chip:hover {
+  color: var(--stage-accent);
+  background: var(--stage-accent-bg);
+  border-color: var(--stage-accent);
+}
+
+.stage-chip[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--stage-accent);
+  border-color: var(--stage-accent);
+  box-shadow: 0 6px 16px var(--stage-aura);
 }
 
 .stage-chip-tl {
-  top: 14px;
-  left: 16px;
+  top: 12px;
+  left: 14px;
 }
 
 .stage-chip-tr {
-  top: 14px;
-  right: 16px;
+  top: 12px;
+  right: 14px;
+}
+
+.stage-chip-bl {
+  bottom: 12px;
+  left: 14px;
 }
 
 .stage-chip-br {
-  right: 16px;
-  bottom: 14px;
+  right: 14px;
+  bottom: 12px;
 }
 
 .stage-spec {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px 18px;
+  padding: 14px 18px 12px;
   font-family: var(--font-mono);
   font-size: 0.77rem;
   border-bottom: 1px solid var(--line);
@@ -582,8 +822,42 @@ svg {
 }
 
 .spec-val {
-  color: var(--accent);
+  min-width: 0;
+  color: var(--stage-accent);
   font-weight: 600;
+  overflow-wrap: break-word;
+  transition: color 0.25s ease;
+}
+
+.stage-spec-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 6px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.71rem;
+}
+
+.stage-hint {
+  color: var(--muted);
+}
+
+.stage-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--stage-accent);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.stage-jump:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .stage-metrics {
@@ -1035,9 +1309,14 @@ svg {
   }
 }
 
-.experiment-card:hover {
+.experiment-card:hover,
+.experiment-card.is-spotlight {
   border-color: var(--card-accent);
   box-shadow: var(--card-hover-shadow);
+}
+
+.experiment-card.is-spotlight::before {
+  opacity: 1;
 }
 
 .card-top {
@@ -1351,8 +1630,6 @@ svg {
   .brand-mark {
     inline-size: 24px;
     block-size: 24px;
-    font-size: 0.76rem;
-    border-radius: 7px;
   }
 
   .nav-links {
@@ -1372,8 +1649,19 @@ svg {
 @media (pointer: coarse) {
   .nav-links a,
   .card-details > summary,
-  .back-to-top {
+  .back-to-top,
+  .stage-motion-btn,
+  .stage-jump {
     min-block-size: 44px;
+  }
+
+  .stage-chip {
+    min-block-size: 44px;
+    padding-inline: 12px;
+  }
+
+  .stage-visual {
+    padding-block: 42px;
   }
 }
 
@@ -1385,6 +1673,8 @@ svg {
   }
 
   .stage-card,
+  .stage-chip,
+  .stage-motion-btn,
   .greeting-card,
   .experiment-card,
   .card-icon,
@@ -1394,8 +1684,18 @@ svg {
     border: 1px solid CanvasText;
   }
 
+  .stage-chip[aria-pressed="true"] {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
   .nav-links a[aria-current="location"]::after,
   .scroll-progress {
     background: Highlight;
+  }
+
+  .brand-mark polygon {
+    fill: CanvasText;
   }
 }
