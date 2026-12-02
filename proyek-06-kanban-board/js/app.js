@@ -24,13 +24,10 @@ import {
 import {
   PREFS_KEY,
   STORAGE_KEY,
-  THEME_KEY,
   loadPrefs,
   loadTasks,
-  loadThemePreference,
   savePrefs,
   saveTasks,
-  saveThemePreference,
 } from "./storage.js";
 import {
   announce,
@@ -156,8 +153,6 @@ const dom = {
   confirmCancel: byId("confirm-cancel"),
   confirmIcon: document.querySelector(".confirm-icon use"),
   settingsDialog: byId("settings-dialog"),
-  themeRadioGrid: byId("theme-radio-grid"),
-  themeSystemResolved: byId("theme-system-resolved"),
   wipInputs: {
     todo: byId("wip-todo"),
     "in-progress": byId("wip-in-progress"),
@@ -193,7 +188,6 @@ const dom = {
 const state = {
   tasks: [],
   prefs: loadPrefs(),
-  theme: loadThemePreference(),
   filters: { query: "", priority: "all", label: "all", due: "all" },
   editingId: null,
   draftSubtasks: [],
@@ -216,7 +210,6 @@ const state = {
 };
 
 const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
-const colorSchemeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
 /* -------------------------------------------------------------------------- */
 /* Top-layer exit transition probe & closeTopLayer (animate-to-from-top-layer) */
@@ -267,29 +260,6 @@ async function closeTopLayer(el) {
   } else {
     hideToastImmediate();
   }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Theme controller (dark-mode & dark-mode-toggle)                             */
-/* -------------------------------------------------------------------------- */
-
-function applyTheme(preference) {
-  const normalized = preference === "light" || preference === "dark" ? preference : "system";
-  state.theme = normalized;
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) {
-    meta.content = normalized === "system" ? "light dark" : normalized;
-  }
-  const radio = dom.themeRadioGrid?.querySelector(`input[name="theme"][value="${normalized}"]`);
-  if (radio) radio.checked = true;
-  updateSystemThemeLabel();
-}
-
-function updateSystemThemeLabel() {
-  if (!dom.themeSystemResolved) return;
-  dom.themeSystemResolved.textContent = colorSchemeMedia.matches
-    ? "Saat ini: Gelap"
-    : "Saat ini: Terang";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1354,7 +1324,6 @@ function handleDocumentKeydown(event) {
 }
 
 function syncSettingsControls() {
-  applyTheme(state.theme);
   STATUSES.forEach((status) => {
     const input = dom.wipInputs[status];
     if (input) input.value = String(state.prefs.wipLimits[status] || 0);
@@ -1371,11 +1340,6 @@ function checkDateRollover() {
 }
 
 function handleStorageSync(event) {
-  if (event.key === THEME_KEY) {
-    applyTheme(loadThemePreference());
-    return;
-  }
-
   if (event.key === PREFS_KEY) {
     state.prefs = loadPrefs();
     syncSettingsControls();
@@ -1577,14 +1541,6 @@ function bindEvents() {
   dom.storageResetButton.addEventListener("click", () => requestStorageReset(dom.storageResetButton));
 
   // Settings dialog controls
-  dom.themeRadioGrid.addEventListener("change", (event) => {
-    const radio = event.target.closest('input[name="theme"]');
-    if (!radio) return;
-    const next = radio.value;
-    saveThemePreference(next);
-    applyTheme(next);
-  });
-
   STATUSES.forEach((status) => {
     const input = dom.wipInputs[status];
     input?.addEventListener("change", () => {
@@ -1656,7 +1612,6 @@ function bindEvents() {
   );
 
   document.addEventListener("keydown", handleDocumentKeydown);
-  colorSchemeMedia.addEventListener("change", updateSystemThemeLabel);
   window.addEventListener("storage", handleStorageSync);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) checkDateRollover();
@@ -1669,7 +1624,6 @@ function bindEvents() {
 /* -------------------------------------------------------------------------- */
 
 function initialize() {
-  applyTheme(state.theme);
   setTodayLabel(dom.todayLabel);
 
   const loaded = loadTasks();

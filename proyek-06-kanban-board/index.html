@@ -3,14 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <script>
-    try {
-      const savedScheme = localStorage.getItem("color-scheme");
-      document.querySelector('meta[name="color-scheme"]').content =
-        savedScheme === "light" || savedScheme === "dark" ? savedScheme : "light dark";
-    } catch {}
-  </script>
+  <meta name="color-scheme" content="light" />
   <title>Kanban Board — Ruang Kerja Tugas</title>
   <meta
     name="description"
@@ -120,17 +113,6 @@
     <symbol id="icon-undo" viewBox="0 0 24 24">
       <path d="M9 14L4 9l5-5" />
       <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-    </symbol>
-    <symbol id="icon-sun" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-    </symbol>
-    <symbol id="icon-moon" viewBox="0 0 24 24">
-      <path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z" />
-    </symbol>
-    <symbol id="icon-monitor" viewBox="0 0 24 24">
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
     </symbol>
     <symbol id="icon-layers" viewBox="0 0 24 24">
       <path d="M12 3l9 5-9 5-9-5 9-5Z" />
@@ -856,7 +838,7 @@
       <div>
         <p class="eyebrow">Preferensi ruang kerja</p>
         <h2 id="settings-dialog-title">Pengaturan papan</h2>
-        <p class="dialog-subtitle" id="settings-dialog-subtitle">Atur tema tampilan, batas WIP per kolom, dan cadangan data lokal.</p>
+        <p class="dialog-subtitle" id="settings-dialog-subtitle">Atur batas WIP per kolom dan cadangan data lokal.</p>
       </div>
       <button class="icon-button dialog-close" type="button" data-dialog-close="settings-dialog" aria-label="Tutup pengaturan papan">
         <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
@@ -864,37 +846,6 @@
     </div>
 
     <div class="dialog-body settings-body">
-      <fieldset class="settings-section">
-        <legend class="settings-section-title">Tema tampilan</legend>
-        <p class="settings-section-hint" id="theme-system-status">Mengikuti preferensi sistem operasi Anda secara default.</p>
-        <div class="theme-radio-grid" id="theme-radio-grid">
-          <label class="theme-option">
-            <input type="radio" name="theme" value="system" checked />
-            <svg class="icon" aria-hidden="true"><use href="#icon-monitor"></use></svg>
-            <span class="theme-option-copy">
-              <strong>Sistem</strong>
-              <small id="theme-system-resolved">Otomatis</small>
-            </span>
-          </label>
-          <label class="theme-option">
-            <input type="radio" name="theme" value="light" />
-            <svg class="icon" aria-hidden="true"><use href="#icon-sun"></use></svg>
-            <span class="theme-option-copy">
-              <strong>Terang</strong>
-              <small>Kertas hangat</small>
-            </span>
-          </label>
-          <label class="theme-option">
-            <input type="radio" name="theme" value="dark" />
-            <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
-            <span class="theme-option-copy">
-              <strong>Gelap</strong>
-              <small>Arang tenang</small>
-            </span>
-          </label>
-        </div>
-      </fieldset>
-
       <section class="settings-section" aria-labelledby="wip-settings-title">
         <h3 class="settings-section-title" id="wip-settings-title">Batas WIP (Work In Progress)</h3>
         <p class="settings-section-hint">Isi 0 untuk menonaktifkan batas. Peringatan tampil saat jumlah kartu melewati batas kolom.</p>

@@ -4,7 +4,7 @@ Kanban Board is a local-first, three-column task workbench for organizing tasks,
 
 ## Features
 
-- **Adaptive Light & Dark Studio Theme**: Follows the OS color scheme by default (`color-scheme: light dark` and `light-dark()` with `@media (prefers-color-scheme: dark)` fallbacks), with a three-state theme selector (*Sistem*, *Terang*, *Gelap*) inside **Pengaturan**, FOUC-prevention inline script, and cross-tab `storage` sync.
+- **Warm Light Studio Theme**: Strictly light editorial workbench palette (`color-scheme: light`) with warm stone-paper surfaces, crisp ivory cards, forest-teal primary accents, left-edge priority rails, and deterministic muted label tones.
 - **Three Fixed Columns with WIP Limits**: **To Do**, **In Progress** (default WIP limit `3`), and **Done**, each with card/WIP counters (`count / limit`), non-blocking WIP overflow warnings, per-column empty states, and a **Bersihkan** action on **Done**.
 - **Interactive Overview Strip**: Displays Total, To Do, In Progress, Done, clickable quick-filter KPI tiles (*Tenggat dekat* with overdue alerts and *Prioritas tinggi*), and a dual-segment completion progress bar showing Done and In Progress shares.
 - **Inline Quick-Add & Detailed Task Dialog**:
@@ -26,8 +26,8 @@ Kanban Board is a local-first, three-column task workbench for organizing tasks,
 
 ## Tech stack
 
-- Semantic HTML5 (`<search>`, `<dialog closedby="any">`, `popover="manual"`, `<fieldset>`/`<legend>`, `<meta name="color-scheme">`)
-- CSS3 (`color-scheme`, `light-dark()`, `:has()`, `:user-invalid`, `appearance: base-select`, `@starting-style`, `transition-behavior: allow-discrete`, `overscroll-behavior`, `forced-colors`)
+- Semantic HTML5 (`<search>`, `<dialog closedby="any">`, `popover="manual"`, `<fieldset>`/`<legend>`, `<meta name="color-scheme" content="light">`)
+- CSS3 (`color-scheme`, `:has()`, `:user-invalid`, `appearance: base-select`, `@starting-style`, `transition-behavior: allow-discrete`, `overscroll-behavior`, `forced-colors`)
 - Vanilla JavaScript with ES Modules (safe DOM rendering exclusively via `textContent` and DOM APIs—no `innerHTML` with user data)
 - `localStorage` with cross-tab `storage` sync
 - Inline SVG icon sprite and geometric favicon
@@ -38,12 +38,12 @@ No framework, build tool, backend, API, or external dependencies.
 
 ```text
 proyek-06-kanban-board/
-├── index.html          # Semantic layout, FOUC theme script, dialogs, toast region, and icon sprite
-├── style.css           # Adaptive Light/Dark design tokens, responsive grid, top-layer transitions, a11y
+├── index.html          # Semantic layout, dialogs, toast region, and icon sprite
+├── style.css           # Warm light studio design tokens, responsive grid, top-layer transitions, a11y
 ├── README.md           # Project documentation
 └── js/
     ├── app.js          # State, events, dialogs, top-layer fallbacks, drag-and-drop, shortcuts, import/export
-    ├── storage.js      # localStorage read/write for tasks, prefs, theme, and failure handling
+    ├── storage.js      # localStorage read/write for tasks, prefs, and failure handling
     ├── tasks.js        # Task & subtask model, validation, normalization, sorting, filtering, WIP & stats
     └── ui.js           # Safe DOM rendering for cards, columns, stats, filter chips, subtasks, and ARIA announcements
 ```
@@ -76,7 +76,6 @@ Alternatively, use the **Live Server** extension in VS Code on `proyek-06-kanban
   - Deleting all tasks saves an empty array; reloading keeps the board empty (samples can be loaded manually via **Muat contoh tugas** in the empty state).
   - If stored JSON is corrupted or unrecognized, writes are locked and old data is preserved until the user explicitly confirms **Reset data**.
 - **`kanbanBoard.prefs.v1`** — Stores card density (`comfortable` or `compact`), sort mode (`manual`, `priority`, `due`, `updated`), and per-column WIP limits.
-- **`color-scheme`** — Optional theme override (`"light"` or `"dark"`), shared across projects on the same origin; removed when reverting to system default (*Sistem*).
 
 To restore first-visit sample data via DevTools console:
 
