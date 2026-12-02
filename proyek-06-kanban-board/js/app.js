@@ -1,39 +1,69 @@
 import {
+  LIMITS,
   STATUSES,
   STATUS_LABELS,
   addTask,
+  clearColumnTasks,
   createSampleTasks,
+  createTaskId,
   deleteTask,
+  duplicateTask,
   getLabels,
   getTaskById,
   getTaskStats,
+  getTodayISO,
   getVisibleTasks,
   hasActiveFilters,
   moveTask,
+  normalizePrefs,
+  offsetDateISO,
+  parseImportedTasks,
+  reorderTaskByOffset,
   updateTask,
 } from "./tasks.js";
-import { loadTasks, saveTasks } from "./storage.js";
 import {
+  PREFS_KEY,
+  STORAGE_KEY,
+  THEME_KEY,
+  loadPrefs,
+  loadTasks,
+  loadThemePreference,
+  savePrefs,
+  saveTasks,
+  saveThemePreference,
+} from "./storage.js";
+import {
+  announce,
   clearFormErrors,
+  createIcon,
   focusTaskTitle,
   hideStorageNotice,
+  linkFieldError,
   populateTaskForm,
   readTaskForm,
+  renderActiveFilterChips,
   renderBoard,
+  renderCharCounters,
   renderLabelOptions,
+  renderLabelQuickPicks,
   renderLabelSuggestions,
   renderSaveState,
   renderStats,
+  renderSubtaskEditor,
   setTodayLabel,
   showFormErrors,
   showStorageNotice,
-  showToast,
 } from "./ui.js";
 
 const byId = (id) => document.getElementById(id);
 
 const dom = {
   board: byId("board"),
+  columns: {
+    todo: document.querySelector('.board-column[data-status="todo"]'),
+    "in-progress": document.querySelector('.board-column[data-status="in-progress"]'),
+    done: document.querySelector('.board-column[data-status="done"]'),
+  },
   lists: {
     todo: byId("task-list-todo"),
     "in-progress": byId("task-list-in-progress"),
@@ -49,31 +79,56 @@ const dom = {
     "in-progress": byId("empty-in-progress"),
     done: byId("empty-done"),
   },
+  wipBanners: {
+    todo: byId("wip-banner-todo"),
+    "in-progress": byId("wip-banner-in-progress"),
+    done: byId("wip-banner-done"),
+  },
+  clearDoneButton: byId("clear-done-button"),
+  densityButtons: document.querySelectorAll(".density-option"),
   statTotal: byId("stat-total"),
   statTodo: byId("stat-todo"),
+  statTodoCaption: byId("stat-todo-caption"),
   statProgress: byId("stat-progress"),
+  statProgressCaption: byId("stat-progress-caption"),
   statDone: byId("stat-done"),
+  statDueSoon: byId("stat-due-soon"),
+  statOverdueCaption: byId("stat-overdue-caption"),
+  statHigh: byId("stat-high"),
   statPercent: byId("stat-percent"),
+  completionRatio: byId("completion-ratio"),
   completionBar: byId("completion-bar"),
   completionFill: byId("completion-fill"),
+  progressActiveFill: byId("progress-active-fill"),
+  quickFilterDue: byId("quick-filter-due"),
+  quickFilterHigh: byId("quick-filter-high"),
   storageBanner: byId("storage-banner"),
   storageBannerMessage: byId("storage-banner-message"),
   storageResetButton: byId("storage-reset-button"),
   emptyBoard: byId("empty-board"),
-  emptyFilter: byId("empty-filter"),
   emptyBoardCreate: byId("empty-board-create"),
+  emptyBoardSamples: byId("empty-board-samples"),
+  emptyFilter: byId("empty-filter"),
   emptyFilterClear: byId("empty-filter-clear"),
   searchInput: byId("search-input"),
   clearSearch: byId("clear-search"),
   priorityFilter: byId("priority-filter"),
   labelFilter: byId("label-filter"),
+  dueFilter: byId("due-filter"),
+  sortSelect: byId("sort-select"),
+  activeFilterChips: byId("active-filter-chips"),
   clearFilters: byId("clear-filters"),
   filterSummary: byId("filter-summary"),
   labelSuggestions: byId("label-suggestions"),
+  labelQuickPicks: byId("label-quick-picks"),
   boardHintText: byId("board-hint")?.querySelector("span"),
+  restoreManualSort: byId("restore-manual-sort"),
   saveState: byId("save-state"),
   todayLabel: byId("today-label"),
   newTaskButton: byId("new-task-button"),
+  settingsButton: byId("settings-button"),
+  shortcutsButton: byId("shortcuts-button"),
+  footerShortcutsBtn: byId("footer-shortcuts-btn"),
   taskDialog: byId("task-dialog"),
   taskForm: byId("task-form"),
   taskDialogTitle: byId("task-dialog-title"),
@@ -85,6 +140,14 @@ const dom = {
   deleteTaskButton: byId("delete-task-button"),
   submitTaskButton: byId("submit-task-button"),
   formError: byId("task-form-error"),
+  titleCounter: byId("title-counter"),
+  descriptionCounter: byId("description-counter"),
+  priorityGroup: byId("task-priority-group"),
+  clearDuePreset: byId("clear-due-preset"),
+  subtaskDraftInput: byId("subtask-draft-input"),
+  addSubtaskButton: byId("add-subtask-button"),
+  subtaskEditorList: byId("subtask-editor-list"),
+  subtaskProgressLabel: byId("subtask-progress-label"),
   confirmDialog: byId("confirm-dialog"),
   confirmEyebrow: byId("confirm-eyebrow"),
   confirmTitle: byId("confirm-title"),
@@ -92,14 +155,28 @@ const dom = {
   confirmAction: byId("confirm-action"),
   confirmCancel: byId("confirm-cancel"),
   confirmIcon: document.querySelector(".confirm-icon use"),
+  settingsDialog: byId("settings-dialog"),
+  themeRadioGrid: byId("theme-radio-grid"),
+  themeSystemResolved: byId("theme-system-resolved"),
+  wipInputs: {
+    todo: byId("wip-todo"),
+    "in-progress": byId("wip-in-progress"),
+    done: byId("wip-done"),
+  },
+  exportJsonButton: byId("export-json-button"),
+  importJsonButton: byId("import-json-button"),
+  importJsonInput: byId("import-json-input"),
+  shortcutsDialog: byId("shortcuts-dialog"),
   toast: byId("toast"),
   toastIcon: byId("toast-icon"),
   toastMessage: byId("toast-message"),
+  toastUndo: byId("toast-undo"),
+  toastDismiss: byId("toast-dismiss"),
+  srAnnouncer: byId("sr-announcer"),
   fields: {
     title: byId("task-title"),
     description: byId("task-description"),
     status: byId("task-status"),
-    priority: byId("task-priority"),
     label: byId("task-label"),
     dueDate: byId("task-due-date"),
   },
@@ -115,19 +192,190 @@ const dom = {
 
 const state = {
   tasks: [],
-  filters: { query: "", priority: "all", label: "all" },
+  prefs: loadPrefs(),
+  theme: loadThemePreference(),
+  filters: { query: "", priority: "all", label: "all", due: "all" },
   editingId: null,
-  dialogTrigger: null,
-  restoreDialogFocus: true,
+  draftSubtasks: [],
+  dialogTriggers: new WeakMap(),
+  skipRestoreFocus: new WeakSet(),
   confirm: null,
-  restoreConfirmFocus: true,
   storageLocked: false,
   loadStatus: "ready",
   saveStatus: "saved",
   lastSavedAt: null,
   sampleLoaded: false,
   drag: null,
+  highlightedTaskId: null,
+  highlightTimer: null,
+  undoAction: null,
+  toastTimer: null,
+  toastPaused: false,
+  queuedToast: null,
+  lastDayISO: getTodayISO(),
 };
+
+const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
+const colorSchemeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+/* -------------------------------------------------------------------------- */
+/* Top-layer exit transition probe & closeTopLayer (animate-to-from-top-layer) */
+/* -------------------------------------------------------------------------- */
+
+let cachedDisplayTransitionSupport;
+
+function canTransitionDisplay() {
+  if (cachedDisplayTransitionSupport !== undefined) return cachedDisplayTransitionSupport;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+    return false;
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  cachedDisplayTransitionSupport = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return cachedDisplayTransitionSupport;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+}
+
+async function closeTopLayer(el) {
+  if (!el) return;
+  const isDialog = el instanceof HTMLDialogElement;
+  if (isDialog && !el.open) return;
+  if (!isDialog && !isToastOpen()) return;
+
+  if (!supportsTopLayerExit()) {
+    el.setAttribute("data-closing", "");
+    const animations = typeof el.getAnimations === "function" ? el.getAnimations({ subtree: true }) : [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((animation) => animation.finished)),
+        new Promise((resolve) => window.setTimeout(resolve, 450)),
+      ]);
+    }
+    if (!el.hasAttribute("data-closing")) return;
+    el.removeAttribute("data-closing");
+  }
+
+  if (isDialog) {
+    if (el.open) el.close();
+  } else {
+    hideToastImmediate();
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Theme controller (dark-mode & dark-mode-toggle)                             */
+/* -------------------------------------------------------------------------- */
+
+function applyTheme(preference) {
+  const normalized = preference === "light" || preference === "dark" ? preference : "system";
+  state.theme = normalized;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) {
+    meta.content = normalized === "system" ? "light dark" : normalized;
+  }
+  const radio = dom.themeRadioGrid?.querySelector(`input[name="theme"][value="${normalized}"]`);
+  if (radio) radio.checked = true;
+  updateSystemThemeLabel();
+}
+
+function updateSystemThemeLabel() {
+  if (!dom.themeSystemResolved) return;
+  dom.themeSystemResolved.textContent = colorSchemeMedia.matches
+    ? "Saat ini: Gelap"
+    : "Saat ini: Terang";
+}
+
+/* -------------------------------------------------------------------------- */
+/* Toast notifications (popover="manual" + ariaNotify fallback)                */
+/* -------------------------------------------------------------------------- */
+
+function isAnyModalOpen() {
+  return Boolean(document.querySelector("dialog[open]"));
+}
+
+function isToastOpen() {
+  if (supportsPopover) {
+    return dom.toast.matches(":popover-open");
+  }
+  return dom.toast.classList.contains(":popover-open");
+}
+
+function showToastElement() {
+  dom.toast.removeAttribute("data-closing");
+  if (supportsPopover) {
+    if (!dom.toast.matches(":popover-open")) dom.toast.showPopover();
+  } else {
+    dom.toast.classList.add(":popover-open");
+  }
+}
+
+function hideToastImmediate() {
+  if (state.toastTimer) {
+    window.clearTimeout(state.toastTimer);
+    state.toastTimer = null;
+  }
+  if (supportsPopover) {
+    if (dom.toast.matches(":popover-open")) dom.toast.hidePopover();
+  } else {
+    dom.toast.classList.remove(":popover-open");
+  }
+  state.undoAction = null;
+  dom.toastUndo.hidden = true;
+}
+
+function scheduleToastDismiss(duration) {
+  if (state.toastTimer) window.clearTimeout(state.toastTimer);
+  if (!duration || duration <= 0) return;
+  state.toastTimer = window.setTimeout(() => {
+    if (state.toastPaused || dom.toast.contains(document.activeElement)) {
+      scheduleToastDismiss(1500);
+      return;
+    }
+    closeTopLayer(dom.toast);
+  }, duration);
+}
+
+function showToast(message, { type = "success", duration = 3800, onUndo = null } = {}) {
+  if (!message) return;
+
+  // Never surface toast notifications while a modal dialog is open; queue until dismissed.
+  if (isAnyModalOpen()) {
+    state.queuedToast = { message, type, duration, onUndo };
+    return;
+  }
+
+  dom.toast.dataset.type = type;
+  dom.toastMessage.textContent = message;
+  dom.toastIcon.replaceChildren(createIcon(type === "error" ? "alert" : "check", "icon icon-sm"));
+
+  state.undoAction = typeof onUndo === "function" ? onUndo : null;
+  dom.toastUndo.hidden = !state.undoAction;
+
+  showToastElement();
+
+  const spoken = state.undoAction ? `${message} Tersedia tindakan urungkan.` : message;
+  announce(dom, spoken);
+
+  scheduleToastDismiss(state.undoAction ? Math.max(duration, 6000) : duration);
+}
+
+function flushQueuedToast() {
+  if (!state.queuedToast || isAnyModalOpen()) return;
+  const next = state.queuedToast;
+  state.queuedToast = null;
+  window.setTimeout(() => showToast(next.message, next), 60);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                     */
+/* -------------------------------------------------------------------------- */
 
 function setSaveStatus(status, savedAt = null) {
   state.saveStatus = status;
@@ -142,19 +390,55 @@ function ensureWritable() {
     "Reset data lokal terlebih dahulu agar data lama yang bermasalah tidak tertimpa tanpa persetujuan.",
     true,
   );
-  showToast(dom, "Reset data lokal sebelum mengubah papan.", "error");
+  showToast("Reset data lokal sebelum mengubah papan.", { type: "error" });
   dom.storageResetButton.focus();
   return false;
 }
 
-function canRestoreFocus(element) {
+function canRestoreFocus(el) {
   return (
-    element instanceof HTMLElement &&
-    element.isConnected &&
-    !element.closest("[hidden]") &&
-    element.getClientRects().length > 0
+    el instanceof HTMLElement &&
+    el.isConnected &&
+    !el.closest("[hidden]") &&
+    el.getClientRects().length > 0
   );
 }
+
+function highlightTask(taskId) {
+  if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
+  state.highlightedTaskId = taskId;
+  state.highlightTimer = window.setTimeout(() => {
+    state.highlightedTaskId = null;
+    const card = dom.board.querySelector(`.task-card[data-task-id="${CSS.escape(taskId)}"]`);
+    card?.classList.remove("is-highlighted");
+  }, 2200);
+}
+
+function persist(message = "", toastOptions = {}) {
+  if (state.storageLocked) return false;
+
+  const result = saveTasks(state.tasks);
+  if (!result.ok) {
+    setSaveStatus("error");
+    showStorageNotice(dom, result.message, false);
+    showToast(result.message, { type: "error", duration: 5200 });
+    return false;
+  }
+
+  if (state.loadStatus !== "ready") state.loadStatus = "ready";
+  hideStorageNotice(dom);
+  setSaveStatus("saved", new Date());
+  if (message) showToast(message, toastOptions);
+  return true;
+}
+
+function persistPrefs() {
+  savePrefs(state.prefs);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rendering                                                                   */
+/* -------------------------------------------------------------------------- */
 
 function renderAll() {
   const labels = getLabels(state.tasks);
@@ -165,12 +449,27 @@ function renderAll() {
   const visibleTasks = getVisibleTasks(state.tasks, state.filters);
   const stats = getTaskStats(state.tasks);
 
-  renderStats(dom, stats);
-  renderBoard(dom, state.tasks, visibleTasks, filtersActive);
+  renderStats(dom, stats, state.prefs.wipLimits, state.filters);
+  renderBoard(dom, state.tasks, visibleTasks, {
+    filtersActive,
+    sortBy: state.prefs.sortBy,
+    wipLimits: state.prefs.wipLimits,
+    highlightedTaskId: state.highlightedTaskId,
+    density: state.prefs.density,
+  });
   renderLabelSuggestions(dom.labelSuggestions, labels);
+  renderLabelQuickPicks(dom.labelQuickPicks, labels);
+  renderActiveFilterChips(dom, state.filters);
 
   if (dom.searchInput.value !== state.filters.query) dom.searchInput.value = state.filters.query;
   dom.priorityFilter.value = state.filters.priority;
+  dom.dueFilter.value = state.filters.due;
+  dom.sortSelect.value = state.prefs.sortBy;
+
+  dom.densityButtons.forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.density === state.prefs.density));
+  });
+
   dom.clearSearch.hidden = !state.filters.query;
   dom.clearFilters.hidden = !filtersActive;
   dom.emptyBoard.hidden = state.tasks.length !== 0;
@@ -184,80 +483,212 @@ function renderAll() {
     dom.filterSummary.textContent = `${state.tasks.length} tugas di papan.`;
   }
 
-  dom.boardHintText.textContent = filtersActive
-    ? "Filter aktif. Hapus filter untuk mengubah urutan dengan drag-and-drop."
-    : "Tarik kartu di desktop, atau gunakan menu kartu untuk memindahkan.";
+  const isManualSort = state.prefs.sortBy === "manual";
+  dom.restoreManualSort.hidden = isManualSort;
+
+  if (!isManualSort) {
+    dom.boardHintText.textContent =
+      "Pengurutan otomatis aktif. Kembali ke urutan manual untuk mengaktifkan drag-and-drop.";
+  } else if (filtersActive) {
+    dom.boardHintText.textContent =
+      "Filter aktif. Hapus filter untuk mengatur ulang urutan dengan drag-and-drop.";
+  } else {
+    dom.boardHintText.textContent =
+      "Tarik kartu untuk mengatur posisi, atau gunakan menu kartu untuk memindahkan & mengurutkan.";
+  }
 }
 
-function persist(message = "") {
-  if (state.storageLocked) return false;
+/* -------------------------------------------------------------------------- */
+/* Dialog lifecycle (light-dismiss fallback + focus management)                */
+/* -------------------------------------------------------------------------- */
 
-  const result = saveTasks(state.tasks);
-  if (!result.ok) {
-    setSaveStatus("error");
-    showStorageNotice(dom, result.message, false);
-    showToast(dom, result.message, "error", 5200);
-    return false;
-  }
-
-  if (state.loadStatus !== "ready") state.loadStatus = "ready";
-  hideStorageNotice(dom);
-  setSaveStatus("saved", new Date());
-  if (message) showToast(dom, message);
+function openDialog(dialog, trigger = document.activeElement) {
+  if (dialog.open) return false;
+  dialog.removeAttribute("data-closing");
+  state.dialogTriggers.set(dialog, trigger instanceof HTMLElement ? trigger : document.activeElement);
+  dialog.showModal();
   return true;
 }
 
-function openTaskDialog({ task = null, defaultStatus = "todo", trigger = document.activeElement } = {}) {
-  if (dom.taskDialog.open) return;
-  state.editingId = task?.id || null;
-  state.dialogTrigger = trigger instanceof HTMLElement ? trigger : document.activeElement;
-  populateTaskForm(dom, task, STATUSES.includes(defaultStatus) ? defaultStatus : "todo");
-  dom.taskDialog.showModal();
-  dom.fields.title.focus();
+function closeDialog(dialog, { restoreFocus = true } = {}) {
+  if (!dialog.open) return;
+  if (!restoreFocus) state.skipRestoreFocus.add(dialog);
+  closeTopLayer(dialog);
 }
 
-function openNewTask(defaultStatus = "todo", trigger = document.activeElement) {
+function handleDialogClose(dialog) {
+  const trigger = state.dialogTriggers.get(dialog);
+  const skip = state.skipRestoreFocus.has(dialog);
+  state.skipRestoreFocus.delete(dialog);
+  state.dialogTriggers.delete(dialog);
+
+  if (dialog === dom.taskDialog) {
+    state.editingId = null;
+    state.draftSubtasks = [];
+    clearFormErrors(dom);
+  }
+  if (dialog === dom.confirmDialog) {
+    state.confirm = null;
+  }
+
+  if (!skip && canRestoreFocus(trigger)) {
+    trigger.focus();
+  }
+
+  flushQueuedToast();
+}
+
+function attachDialogGuards(dialog) {
+  // Route Esc & native closedby light-dismiss through animated closeTopLayer()
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDialog(dialog);
+  });
+
+  dialog.addEventListener("close", () => handleDialogClose(dialog));
+
+  // Mandatory fallback when <dialog closedby="any"> is unsupported (e.g., Safari)
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const inside =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (inside) return;
+      closeDialog(dialog);
+    });
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Task dialog & subtask editor                                                */
+/* -------------------------------------------------------------------------- */
+
+function openNewTask(defaultStatus = "todo", trigger = document.activeElement, prefillTitle = "") {
   if (!ensureWritable()) return;
-  openTaskDialog({ task: null, defaultStatus, trigger });
+  state.editingId = null;
+  state.draftSubtasks = [];
+  populateTaskForm(dom, null, {
+    defaultStatus: STATUSES.includes(defaultStatus) ? defaultStatus : "todo",
+    prefillTitle,
+  });
+  renderSubtaskEditor(dom, state.draftSubtasks);
+  if (openDialog(dom.taskDialog, trigger)) {
+    dom.fields.title.focus();
+  }
 }
 
 function openEditTask(taskId, trigger = document.activeElement) {
   if (!ensureWritable()) return;
   const task = getTaskById(state.tasks, taskId);
   if (!task) {
-    showToast(dom, "Tugas tidak ditemukan.", "error");
+    showToast("Tugas tidak ditemukan.", { type: "error" });
     return;
   }
-  openTaskDialog({ task, defaultStatus: task.status, trigger });
+  state.editingId = task.id;
+  state.draftSubtasks = task.subtasks.map((item) => ({ ...item }));
+  populateTaskForm(dom, task, { defaultStatus: task.status });
+  renderSubtaskEditor(dom, state.draftSubtasks);
+  if (openDialog(dom.taskDialog, trigger)) {
+    dom.fields.title.focus();
+  }
 }
 
-function closeTaskDialog({ restoreFocus = true } = {}) {
-  if (!dom.taskDialog.open) return;
-  state.restoreDialogFocus = restoreFocus;
-  dom.taskDialog.close();
+function addDraftSubtask() {
+  const text = dom.subtaskDraftInput.value.trim();
+  if (!text) {
+    dom.subtaskDraftInput.focus();
+    return;
+  }
+  if (state.draftSubtasks.length >= LIMITS.subtasks) {
+    showToast(`Maksimal ${LIMITS.subtasks} langkah per tugas.`, { type: "error" });
+    return;
+  }
+  state.draftSubtasks.push({
+    id: createTaskId("sub"),
+    title: text.slice(0, LIMITS.subtaskTitle),
+    done: false,
+  });
+  dom.subtaskDraftInput.value = "";
+  renderSubtaskEditor(dom, state.draftSubtasks);
+  dom.subtaskDraftInput.focus();
 }
 
-function handleTaskDialogClose() {
-  const trigger = state.dialogTrigger;
-  const shouldRestore = state.restoreDialogFocus;
-  state.restoreDialogFocus = true;
-  state.dialogTrigger = null;
-  state.editingId = null;
-  clearFormErrors(dom);
-  if (shouldRestore && canRestoreFocus(trigger)) trigger.focus();
+function handleTaskSubmit(event) {
+  event.preventDefault();
+  if (!ensureWritable()) return;
+
+  // Commit pending subtask text if user typed one without pressing Tambah
+  const pendingSub = dom.subtaskDraftInput.value.trim();
+  if (pendingSub && state.draftSubtasks.length < LIMITS.subtasks) {
+    state.draftSubtasks.push({
+      id: createTaskId("sub"),
+      title: pendingSub.slice(0, LIMITS.subtaskTitle),
+      done: false,
+    });
+    dom.subtaskDraftInput.value = "";
+  }
+
+  const values = readTaskForm(dom, state.draftSubtasks);
+  const editingId = state.editingId;
+  const result = editingId ? updateTask(state.tasks, editingId, values) : addTask(state.tasks, values);
+
+  if (!result.task) {
+    showFormErrors(dom, result.errors);
+    return;
+  }
+
+  state.tasks = result.tasks;
+  const savedTask = result.task;
+  const trigger = state.dialogTriggers.get(dom.taskDialog);
+
+  // If newly added task would be hidden by active filters, clear filters so it's immediately visible
+  let filtersCleared = false;
+  if (!editingId && hasActiveFilters(state.filters)) {
+    const visibleCheck = getVisibleTasks([savedTask], state.filters);
+    if (visibleCheck.length === 0) {
+      state.filters = { query: "", priority: "all", label: "all", due: "all" };
+      filtersCleared = true;
+    }
+  }
+
+  highlightTask(savedTask.id);
+  closeDialog(dom.taskDialog, { restoreFocus: false });
+  renderAll();
+
+  if (editingId) {
+    if (!focusTaskTitle(dom.board, savedTask.id)) dom.newTaskButton.focus();
+  } else if (canRestoreFocus(trigger)) {
+    trigger.focus();
+  } else {
+    dom.newTaskButton.focus();
+  }
+
+  const msg = editingId
+    ? "Perubahan tugas disimpan."
+    : filtersCleared
+      ? "Tugas baru dibuat. Filter dibersihkan agar kartu terlihat."
+      : "Tugas baru dibuat.";
+  persist(msg);
 }
 
-function openConfirm({ type, taskId = null, trigger = document.activeElement, title, message, eyebrow, actionLabel, icon = "trash" }) {
-  if (dom.confirmDialog.open) return;
-  state.confirm = { type, taskId, trigger };
+/* -------------------------------------------------------------------------- */
+/* Confirmation dialog flows (Delete, Clear Done, Reset, Import)               */
+/* -------------------------------------------------------------------------- */
+
+function openConfirm({ type, payload = null, trigger = document.activeElement, eyebrow, title, message, actionLabel, icon = "trash" }) {
+  state.confirm = { type, payload };
   dom.confirmEyebrow.textContent = eyebrow;
   dom.confirmTitle.textContent = title;
   dom.confirmMessage.textContent = message;
   dom.confirmAction.textContent = actionLabel;
-  dom.confirmAction.className = "button button-danger";
   dom.confirmIcon?.setAttribute("href", `#icon-${icon}`);
-  dom.confirmDialog.showModal();
-  dom.confirmCancel.focus();
+  if (openDialog(dom.confirmDialog, trigger)) {
+    dom.confirmCancel.focus();
+  }
 }
 
 function requestTaskDelete(taskId, trigger = document.activeElement) {
@@ -266,12 +697,27 @@ function requestTaskDelete(taskId, trigger = document.activeElement) {
   if (!task) return;
   openConfirm({
     type: "delete",
-    taskId,
+    payload: { taskId },
     trigger,
     eyebrow: "Hapus tugas",
     title: "Hapus tugas ini?",
-    message: `"${task.title}" akan dihapus permanen dari papan. Tindakan ini tidak dapat dibatalkan.`,
+    message: `"${task.title}" akan dihapus dari papan. Anda tetap dapat mengurungkannya sesaat lewat notifikasi.`,
     actionLabel: "Hapus tugas",
+    icon: "trash",
+  });
+}
+
+function requestClearDone(trigger = dom.clearDoneButton) {
+  if (!ensureWritable()) return;
+  const doneCount = state.tasks.filter((task) => task.status === "done").length;
+  if (doneCount === 0) return;
+  openConfirm({
+    type: "clear-done",
+    trigger,
+    eyebrow: "Bersihkan Done",
+    title: `Hapus ${doneCount} tugas selesai?`,
+    message: "Semua kartu di kolom Done akan dihapus dari papan. Anda dapat mengurungkannya lewat notifikasi.",
+    actionLabel: "Bersihkan Done",
     icon: "trash",
   });
 }
@@ -282,54 +728,265 @@ function requestStorageReset(trigger = dom.storageResetButton) {
     trigger,
     eyebrow: "Data lokal",
     title: "Reset data lokal?",
-    message: "Data lama akan diganti dengan papan kosong. Tindakan ini tidak dapat dibatalkan.",
+    message: "Data lama yang rusak akan diganti dengan papan kosong. Tindakan ini tidak dapat dibatalkan.",
     actionLabel: "Reset data",
     icon: "alert",
   });
 }
 
-function resetFilters() {
-  state.filters = { query: "", priority: "all", label: "all" };
-  dom.priorityFilter.value = "all";
-  dom.labelFilter.value = "all";
-  renderAll();
-  dom.searchInput.focus();
+function requestImportConfirm(importedTasks, skipped, trigger = dom.importJsonButton) {
+  const skippedNote = skipped > 0 ? ` (${skipped} entri tidak valid dilewati)` : "";
+  openConfirm({
+    type: "import",
+    payload: { importedTasks },
+    trigger,
+    eyebrow: "Impor cadangan",
+    title: `Impor ${importedTasks.length} tugas?`,
+    message: `Papan saat ini (${state.tasks.length} tugas) akan diganti dengan ${importedTasks.length} tugas dari file JSON${skippedNote}.`,
+    actionLabel: "Ganti & impor",
+    icon: "upload",
+  });
 }
 
-function handleTaskSubmit(event) {
-  event.preventDefault();
-  if (!ensureWritable()) return;
+function handleConfirmAction() {
+  const pending = state.confirm;
+  if (!pending) return;
 
-  const values = readTaskForm(dom);
-  const editingId = state.editingId;
-  const result = editingId ? updateTask(state.tasks, editingId, values) : addTask(state.tasks, values);
+  state.confirm = null;
+  closeDialog(dom.confirmDialog, { restoreFocus: false });
+
+  if (pending.type === "delete") {
+    const taskId = pending.payload?.taskId;
+    const existing = getTaskById(state.tasks, taskId);
+    if (!existing) return;
+
+    const snapshot = state.tasks.map((item) => ({ ...item, subtasks: item.subtasks.map((s) => ({ ...s })) }));
+
+    if (dom.taskDialog.open) {
+      closeDialog(dom.taskDialog, { restoreFocus: false });
+    }
+
+    state.tasks = deleteTask(state.tasks, taskId);
+    renderAll();
+    persist(`"${existing.title}" dihapus.`, {
+      onUndo: () => {
+        state.tasks = snapshot;
+        highlightTask(existing.id);
+        renderAll();
+        persist(`"${existing.title}" dikembalikan.`);
+      },
+    });
+    dom.newTaskButton.focus();
+    return;
+  }
+
+  if (pending.type === "clear-done") {
+    const snapshot = state.tasks.map((item) => ({ ...item, subtasks: item.subtasks.map((s) => ({ ...s })) }));
+    const result = clearColumnTasks(state.tasks, "done");
+    if (!result.removed.length) return;
+
+    state.tasks = result.tasks;
+    renderAll();
+    persist(`${result.removed.length} tugas di kolom Done dibersihkan.`, {
+      onUndo: () => {
+        state.tasks = snapshot;
+        renderAll();
+        persist(`${result.removed.length} tugas Done dikembalikan.`);
+      },
+    });
+    dom.newTaskButton.focus();
+    return;
+  }
+
+  if (pending.type === "import") {
+    const importedTasks = pending.payload?.importedTasks || [];
+    const snapshot = state.tasks.map((item) => ({ ...item, subtasks: item.subtasks.map((s) => ({ ...s })) }));
+
+    if (dom.settingsDialog.open) {
+      closeDialog(dom.settingsDialog, { restoreFocus: false });
+    }
+
+    state.tasks = importedTasks;
+    state.storageLocked = false;
+    state.loadStatus = "ready";
+    state.filters = { query: "", priority: "all", label: "all", due: "all" };
+    renderAll();
+    persist(`${importedTasks.length} tugas berhasil diimpor.`, {
+      onUndo: () => {
+        state.tasks = snapshot;
+        renderAll();
+        persist("Impor dibatalkan. Data sebelumnya dikembalikan.");
+      },
+    });
+    dom.newTaskButton.focus();
+    return;
+  }
+
+  if (pending.type === "reset") {
+    const result = saveTasks([]);
+    if (!result.ok) {
+      setSaveStatus("error");
+      showStorageNotice(dom, result.message, state.storageLocked);
+      showToast(result.message, { type: "error", duration: 5200 });
+      return;
+    }
+
+    state.tasks = [];
+    state.storageLocked = false;
+    state.loadStatus = "ready";
+    state.filters = { query: "", priority: "all", label: "all", due: "all" };
+    hideStorageNotice(dom);
+    setSaveStatus("saved", new Date());
+    renderAll();
+    showToast("Data lokal direset. Papan sekarang kosong.");
+    dom.newTaskButton.focus();
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Inline quick-add per column                                                 */
+/* -------------------------------------------------------------------------- */
+
+function closeAllQuickAdd() {
+  document.querySelectorAll(".quick-add-form").forEach((form) => {
+    form.hidden = true;
+    form.reset();
+  });
+  document.querySelectorAll(".quick-add-trigger").forEach((trigger) => {
+    trigger.hidden = false;
+  });
+}
+
+function openQuickAdd(status) {
+  if (!ensureWritable()) return;
+  closeAllQuickAdd();
+  const column = dom.columns[status];
+  if (!column) return;
+  const trigger = column.querySelector(`[data-quick-open="${status}"]`);
+  const form = column.querySelector(`[data-quick-form="${status}"]`);
+  const input = form?.querySelector(".quick-add-input");
+  if (!trigger || !form || !input) return;
+
+  trigger.hidden = true;
+  form.hidden = false;
+  input.focus();
+}
+
+function handleQuickAddSubmit(form) {
+  if (!ensureWritable()) return;
+  const status = form.dataset.quickForm;
+  const input = form.querySelector(".quick-add-input");
+  const title = input?.value.trim() || "";
+  if (!title) {
+    input?.focus();
+    return;
+  }
+
+  const result = addTask(state.tasks, {
+    title,
+    description: "",
+    status,
+    priority: "medium",
+    label: "",
+    dueDate: "",
+    subtasks: [],
+  });
 
   if (!result.task) {
-    showFormErrors(dom, result.errors);
+    showToast(result.errors.title || "Gagal menambah tugas.", { type: "error" });
     return;
   }
 
   state.tasks = result.tasks;
-  const savedTaskId = result.task.id;
-  const trigger = state.dialogTrigger;
-  closeTaskDialog({ restoreFocus: false });
-  renderAll();
-
-  if (editingId) {
-    if (!focusTaskTitle(dom.board, savedTaskId)) dom.newTaskButton.focus();
-  } else if (canRestoreFocus(trigger)) {
-    trigger.focus();
-  } else {
-    dom.newTaskButton.focus();
+  if (hasActiveFilters(state.filters) && getVisibleTasks([result.task], state.filters).length === 0) {
+    state.filters = { query: "", priority: "all", label: "all", due: "all" };
   }
 
-  persist(editingId ? "Perubahan tugas disimpan." : "Tugas baru dibuat.");
+  highlightTask(result.task.id);
+  form.reset();
+  renderAll();
+  persist(`"${result.task.title}" ditambahkan ke ${STATUS_LABELS[status]}.`);
+  input?.focus();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Board interactions & Drag-and-Drop                                          */
+/* -------------------------------------------------------------------------- */
+
+function closeAllMenus(except = null) {
+  document.querySelectorAll("details.card-menu[open]").forEach((menu) => {
+    if (menu !== except) menu.open = false;
+  });
+}
+
+function moveTaskToStatus(taskId, toStatus) {
+  if (!ensureWritable() || !STATUSES.includes(toStatus)) return;
+  const result = moveTask(state.tasks, taskId, toStatus, null, "end");
+  if (!result.changed) return;
+
+  state.tasks = result.tasks;
+  highlightTask(taskId);
+  renderAll();
+  persist(`Tugas dipindahkan ke ${STATUS_LABELS[toStatus]}.`);
+  if (!focusTaskTitle(dom.board, taskId)) dom.newTaskButton.focus();
+}
+
+function reorderTaskInColumn(taskId, delta) {
+  if (!ensureWritable()) return;
+  if (hasActiveFilters(state.filters) || state.prefs.sortBy !== "manual") {
+    showToast("Pengurutan manual hanya aktif tanpa filter pada mode Urutan manual.", { type: "error" });
+    return;
+  }
+  const result = reorderTaskByOffset(state.tasks, taskId, delta);
+  if (!result.changed) return;
+
+  state.tasks = result.tasks;
+  highlightTask(taskId);
+  renderAll();
+  persist(delta < 0 ? "Kartu dinaikkan." : "Kartu diturunkan.");
+  focusTaskTitle(dom.board, taskId);
+}
+
+function duplicateBoardTask(taskId) {
+  if (!ensureWritable()) return;
+  const result = duplicateTask(state.tasks, taskId);
+  if (!result.task) return;
+
+  state.tasks = result.tasks;
+  highlightTask(result.task.id);
+  renderAll();
+  persist("Tugas diduplikat.");
+  focusTaskTitle(dom.board, result.task.id);
 }
 
 function handleBoardClick(event) {
   const addButton = event.target.closest("[data-add-status]");
   if (addButton) {
     openNewTask(addButton.dataset.addStatus, addButton);
+    return;
+  }
+
+  const quickOpen = event.target.closest("[data-quick-open]");
+  if (quickOpen) {
+    openQuickAdd(quickOpen.dataset.quickOpen);
+    return;
+  }
+
+  const quickCancel = event.target.closest("[data-quick-cancel]");
+  if (quickCancel) {
+    const status = quickCancel.dataset.quickCancel;
+    closeAllQuickAdd();
+    dom.columns[status]?.querySelector(`[data-quick-open="${status}"]`)?.focus();
+    return;
+  }
+
+  const quickExpand = event.target.closest("[data-quick-expand]");
+  if (quickExpand) {
+    const status = quickExpand.dataset.quickExpand;
+    const form = dom.columns[status]?.querySelector(`[data-quick-form="${status}"]`);
+    const draftTitle = form?.querySelector(".quick-add-input")?.value.trim() || "";
+    closeAllQuickAdd();
+    openNewTask(status, dom.columns[status]?.querySelector(`[data-add-status="${status}"]`), draftTitle);
     return;
   }
 
@@ -353,74 +1010,28 @@ function handleBoardClick(event) {
     return;
   }
 
+  if (action.dataset.action === "move-up") {
+    closeAllMenus();
+    reorderTaskInColumn(taskId, -1);
+    return;
+  }
+
+  if (action.dataset.action === "move-down") {
+    closeAllMenus();
+    reorderTaskInColumn(taskId, 1);
+    return;
+  }
+
+  if (action.dataset.action === "duplicate") {
+    closeAllMenus();
+    duplicateBoardTask(taskId);
+    return;
+  }
+
   if (action.dataset.action === "delete") {
     closeAllMenus();
     requestTaskDelete(taskId, trigger);
   }
-}
-
-function moveTaskToStatus(taskId, toStatus) {
-  if (!ensureWritable() || !STATUSES.includes(toStatus)) return;
-  const result = moveTask(state.tasks, taskId, toStatus, null, "end");
-  if (!result.changed) return;
-
-  state.tasks = result.tasks;
-  renderAll();
-  persist(`Tugas dipindahkan ke ${STATUS_LABELS[toStatus]}.`);
-  if (!focusTaskTitle(dom.board, taskId)) dom.newTaskButton.focus();
-}
-
-function handleConfirmAction() {
-  const pending = state.confirm;
-  if (!pending) return;
-
-  state.confirm = null;
-  state.restoreConfirmFocus = false;
-  dom.confirmDialog.close();
-
-  if (pending.type === "delete") {
-    if (!state.tasks.some((task) => task.id === pending.taskId)) return;
-
-    if (dom.taskDialog.open) {
-      state.restoreDialogFocus = false;
-      state.dialogTrigger = null;
-      dom.taskDialog.close();
-    }
-
-    state.tasks = deleteTask(state.tasks, pending.taskId);
-    renderAll();
-    persist("Tugas dihapus.");
-    dom.newTaskButton.focus();
-    return;
-  }
-
-  if (pending.type === "reset") {
-    const result = saveTasks([]);
-    if (!result.ok) {
-      setSaveStatus("error");
-      showStorageNotice(dom, result.message, state.storageLocked);
-      showToast(dom, result.message, "error", 5200);
-      return;
-    }
-
-    state.tasks = [];
-    state.storageLocked = false;
-    state.loadStatus = "ready";
-    state.filters = { query: "", priority: "all", label: "all" };
-    hideStorageNotice(dom);
-    setSaveStatus("saved", new Date());
-    renderAll();
-    showToast(dom, "Data lokal direset. Papan sekarang kosong.");
-    dom.newTaskButton.focus();
-  }
-}
-
-function handleConfirmClose() {
-  const pending = state.confirm;
-  const shouldRestore = state.restoreConfirmFocus;
-  state.restoreConfirmFocus = true;
-  state.confirm = null;
-  if (shouldRestore && canRestoreFocus(pending?.trigger)) pending.trigger.focus();
 }
 
 function clearDragFeedback() {
@@ -432,8 +1043,12 @@ function clearDragFeedback() {
   });
 }
 
+function canDragNow() {
+  return !state.storageLocked && !hasActiveFilters(state.filters) && state.prefs.sortBy === "manual";
+}
+
 function handleDragStart(event) {
-  if (state.storageLocked || hasActiveFilters(state.filters)) {
+  if (!canDragNow()) {
     event.preventDefault();
     return;
   }
@@ -479,7 +1094,7 @@ function handleDrop(event) {
 
   event.preventDefault();
 
-  if (state.storageLocked || hasActiveFilters(state.filters)) {
+  if (!canDragNow()) {
     state.drag = null;
     clearDragFeedback();
     return;
@@ -512,6 +1127,7 @@ function handleDrop(event) {
   if (!result.changed) return;
 
   state.tasks = result.tasks;
+  highlightTask(draggedId);
   renderAll();
   persist(
     sourceStatus === toStatus
@@ -526,43 +1142,317 @@ function handleDragEnd() {
   state.drag = null;
 }
 
-function closeAllMenus(except = null) {
-  document.querySelectorAll("details.card-menu[open]").forEach((menu) => {
-    if (menu !== except) menu.open = false;
+/* -------------------------------------------------------------------------- */
+/* Post-interaction validation ARIA sync (validate-input-after-interaction)    */
+/* -------------------------------------------------------------------------- */
+
+function initFormValidationSync(form) {
+  const supportsUserInvalid = window.CSS?.supports?.("selector(:user-invalid)");
+  const dirtyMap = new WeakMap();
+  const flagged = new WeakSet();
+  const announced = new WeakSet();
+  let errorAnnounceTimer = null;
+
+  const setFieldValidity = (el, isInvalid, shouldAnnounce = false) => {
+    const fieldName = el.name;
+    const errorNode = dom.fieldErrors[fieldName];
+    if (!errorNode) return;
+
+    if (isInvalid) {
+      if (!errorNode.textContent) {
+        errorNode.textContent =
+          fieldName === "title" ? "Judul tugas wajib diisi." : "Periksa kembali nilai kolom ini.";
+      }
+      el.setAttribute("aria-invalid", "true");
+      el.classList.add("user-invalid-fallback");
+      linkFieldError(el, true);
+      flagged.add(el);
+
+      if (shouldAnnounce && !announced.has(el)) {
+        announced.add(el);
+        window.clearTimeout(errorAnnounceTimer);
+        errorAnnounceTimer = window.setTimeout(() => {
+          announce(dom, errorNode.textContent);
+        }, 450);
+      }
+    } else if (flagged.has(el) || el.getAttribute("aria-invalid") === "true") {
+      errorNode.textContent = "";
+      el.setAttribute("aria-invalid", "false");
+      el.classList.remove("user-invalid-fallback");
+      linkFieldError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+    }
+  };
+
+  const syncControl = (el, shouldAnnounce = false) => {
+    if (!el.matches?.("input, select, textarea") || !el.dataset?.error) return;
+    if (supportsUserInvalid) {
+      const invalid = el.matches(":user-invalid") || (el.required && !el.value.trim() && flagged.has(el));
+      setFieldValidity(el, invalid, shouldAnnounce);
+    } else {
+      const info = dirtyMap.get(el);
+      if (info?.hasInteracted && info?.hasBlurred) {
+        const invalid = !el.validity.valid || (el.required && !el.value.trim());
+        setFieldValidity(el, invalid, shouldAnnounce);
+      }
+    }
+  };
+
+  form.addEventListener(
+    "blur",
+    (event) => {
+      const target = event.target;
+      if (!target.matches?.("input, select, textarea")) return;
+      if (!supportsUserInvalid) {
+        const info = dirtyMap.get(target) || { hasInteracted: false, hasBlurred: false };
+        info.hasBlurred = true;
+        dirtyMap.set(target, info);
+      }
+      syncControl(target, true);
+    },
+    true,
+  );
+
+  form.addEventListener("input", (event) => {
+    const target = event.target;
+    if (!target.matches?.("input, select, textarea")) return;
+    if (!supportsUserInvalid) {
+      const info = dirtyMap.get(target) || { hasInteracted: false, hasBlurred: false };
+      info.hasInteracted = true;
+      dirtyMap.set(target, info);
+    }
+    if (target.getAttribute("aria-invalid") === "true") {
+      const stillInvalid = !target.validity.valid || (target.required && !target.value.trim());
+      if (!stillInvalid) setFieldValidity(target, false);
+    }
+    dom.formError.hidden = true;
+    dom.formError.textContent = "";
+  });
+
+  form.addEventListener("reset", () => {
+    window.setTimeout(() => {
+      [...form.elements].forEach((el) => {
+        if (!el.matches?.("input, select, textarea")) return;
+        dirtyMap.delete(el);
+        flagged.delete(el);
+        announced.delete(el);
+        el.setAttribute("aria-invalid", "false");
+        el.classList.remove("user-invalid-fallback");
+        linkFieldError(el, false);
+      });
+    });
   });
 }
 
-function handleDocumentClick(event) {
-  if (!event.target.closest(".card-menu")) closeAllMenus();
+/* -------------------------------------------------------------------------- */
+/* Export / Import JSON                                                        */
+/* -------------------------------------------------------------------------- */
+
+function exportTasksAsJson() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tasks: state.tasks,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `kanban-board-${getTodayISO()}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast(`Cadangan ${state.tasks.length} tugas diunduh.`);
 }
 
-function handleMenuToggle(event) {
-  if (!(event.target instanceof HTMLDetailsElement) || !event.target.matches(".card-menu")) return;
-  if (event.target.open) closeAllMenus(event.target);
-}
-
-function handleDocumentKeydown(event) {
-  if (event.key !== "Escape") return;
-  const openMenu = document.querySelector("details.card-menu[open]");
-  if (openMenu) {
-    const trigger = openMenu.querySelector("summary");
-    openMenu.open = false;
-    trigger?.focus();
+async function handleImportFile(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const result = parseImportedTasks(parsed);
+    if (!result.ok) {
+      showToast(result.message, { type: "error", duration: 4800 });
+      return;
+    }
+    requestImportConfirm(result.tasks, result.skipped, dom.importJsonButton);
+  } catch {
+    showToast("File JSON tidak dapat dibaca. Pastikan format JSON valid.", { type: "error", duration: 4800 });
+  } finally {
+    dom.importJsonInput.value = "";
   }
 }
 
-function handleDialogBackdrop(event) {
-  if (event.target !== event.currentTarget) return;
-  if (event.currentTarget === dom.taskDialog) closeTaskDialog();
-  if (event.currentTarget === dom.confirmDialog) dom.confirmDialog.close();
+/* -------------------------------------------------------------------------- */
+/* Filters, Keyboard Shortcuts, Date Rollover & Cross-Tab Sync                 */
+/* -------------------------------------------------------------------------- */
+
+function resetFilters() {
+  state.filters = { query: "", priority: "all", label: "all", due: "all" };
+  renderAll();
+  dom.searchInput.focus();
 }
 
+function isEditableTarget(target) {
+  if (!(target instanceof HTMLElement)) return false;
+  return Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
+}
+
+function handleDocumentKeydown(event) {
+  if (event.isComposing || event.keyCode === 229) return;
+
+  if (event.key === "Escape") {
+    const openMenu = document.querySelector("details.card-menu[open]");
+    if (openMenu) {
+      const trigger = openMenu.querySelector("summary");
+      openMenu.open = false;
+      trigger?.focus();
+      return;
+    }
+
+    const activeQuick = document.querySelector(".quick-add-form:not([hidden])");
+    if (activeQuick) {
+      const status = activeQuick.dataset.quickForm;
+      closeAllQuickAdd();
+      dom.columns[status]?.querySelector(`[data-quick-open="${status}"]`)?.focus();
+      return;
+    }
+
+    if (document.activeElement === dom.searchInput && state.filters.query) {
+      state.filters.query = "";
+      dom.searchInput.value = "";
+      renderAll();
+      return;
+    }
+
+    return;
+  }
+
+  if (isAnyModalOpen() || event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
+    return;
+  }
+
+  if (event.key === "n" || event.key === "N") {
+    event.preventDefault();
+    openNewTask("todo", dom.newTaskButton);
+    return;
+  }
+
+  if (event.key === "/") {
+    event.preventDefault();
+    dom.searchInput.focus();
+    dom.searchInput.select();
+    return;
+  }
+
+  if (event.key === "?") {
+    event.preventDefault();
+    openDialog(dom.shortcutsDialog, dom.shortcutsButton);
+  }
+}
+
+function syncSettingsControls() {
+  applyTheme(state.theme);
+  STATUSES.forEach((status) => {
+    const input = dom.wipInputs[status];
+    if (input) input.value = String(state.prefs.wipLimits[status] || 0);
+  });
+}
+
+function checkDateRollover() {
+  const currentDay = getTodayISO();
+  if (currentDay !== state.lastDayISO) {
+    state.lastDayISO = currentDay;
+    setTodayLabel(dom.todayLabel);
+    renderAll();
+  }
+}
+
+function handleStorageSync(event) {
+  if (event.key === THEME_KEY) {
+    applyTheme(loadThemePreference());
+    return;
+  }
+
+  if (event.key === PREFS_KEY) {
+    state.prefs = loadPrefs();
+    syncSettingsControls();
+    renderAll();
+    return;
+  }
+
+  if (event.key === STORAGE_KEY) {
+    const loaded = loadTasks();
+    if (loaded.status === "ready" || loaded.status === "empty") {
+      state.tasks = loaded.tasks;
+      state.storageLocked = false;
+      hideStorageNotice(dom);
+      setSaveStatus("saved", new Date());
+      renderAll();
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Event bindings                                                              */
+/* -------------------------------------------------------------------------- */
+
 function bindEvents() {
+  [dom.taskDialog, dom.confirmDialog, dom.settingsDialog, dom.shortcutsDialog].forEach(attachDialogGuards);
+
+  document.querySelectorAll("[data-dialog-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = byId(btn.dataset.dialogClose);
+      if (target) closeDialog(target);
+    });
+  });
+
   dom.newTaskButton.addEventListener("click", () => openNewTask("todo", dom.newTaskButton));
   dom.emptyBoardCreate.addEventListener("click", () => openNewTask("todo", dom.emptyBoardCreate));
-  dom.emptyFilterClear.addEventListener("click", resetFilters);
-  dom.clearFilters.addEventListener("click", resetFilters);
+  dom.emptyBoardSamples.addEventListener("click", () => {
+    if (!ensureWritable()) return;
+    state.tasks = createSampleTasks();
+    renderAll();
+    persist("6 tugas contoh dimuat.");
+  });
 
+  dom.settingsButton.addEventListener("click", () => {
+    syncSettingsControls();
+    openDialog(dom.settingsDialog, dom.settingsButton);
+  });
+
+  dom.shortcutsButton.addEventListener("click", () => {
+    openDialog(dom.shortcutsDialog, dom.shortcutsButton);
+  });
+
+  dom.footerShortcutsBtn.addEventListener("click", () => {
+    openDialog(dom.shortcutsDialog, dom.footerShortcutsBtn);
+  });
+
+  dom.clearDoneButton.addEventListener("click", () => requestClearDone(dom.clearDoneButton));
+
+  dom.densityButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.prefs.density = btn.dataset.density === "compact" ? "compact" : "comfortable";
+      persistPrefs();
+      renderAll();
+    });
+  });
+
+  // Quick-filter metric tiles
+  dom.quickFilterDue.addEventListener("click", () => {
+    state.filters.due = state.filters.due === "soon" || state.filters.due === "overdue" ? "all" : "soon";
+    renderAll();
+  });
+
+  dom.quickFilterHigh.addEventListener("click", () => {
+    state.filters.priority = state.filters.priority === "high" ? "all" : "high";
+    renderAll();
+  });
+
+  // Filter bar controls
   dom.searchInput.addEventListener("input", () => {
     state.filters.query = dom.searchInput.value;
     renderAll();
@@ -585,44 +1475,201 @@ function bindEvents() {
     renderAll();
   });
 
+  dom.dueFilter.addEventListener("change", () => {
+    state.filters.due = dom.dueFilter.value;
+    renderAll();
+  });
+
+  dom.sortSelect.addEventListener("change", () => {
+    state.prefs.sortBy = dom.sortSelect.value;
+    persistPrefs();
+    renderAll();
+  });
+
+  dom.restoreManualSort.addEventListener("click", () => {
+    state.prefs.sortBy = "manual";
+    persistPrefs();
+    renderAll();
+  });
+
+  dom.activeFilterChips.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-remove-filter]");
+    if (!btn) return;
+    const key = btn.dataset.removeFilter;
+    if (key === "query") state.filters.query = "";
+    else if (key in state.filters) state.filters[key] = "all";
+    renderAll();
+  });
+
+  dom.emptyFilterClear.addEventListener("click", resetFilters);
+  dom.clearFilters.addEventListener("click", resetFilters);
+
+  // Board clicks, quick-add submit, and Drag-and-Drop
   dom.board.addEventListener("click", handleBoardClick);
+  dom.board.addEventListener("submit", (event) => {
+    const form = event.target.closest(".quick-add-form");
+    if (!form) return;
+    event.preventDefault();
+    handleQuickAddSubmit(form);
+  });
   dom.board.addEventListener("dragstart", handleDragStart);
   dom.board.addEventListener("dragover", handleDragOver);
   dom.board.addEventListener("drop", handleDrop);
   dom.board.addEventListener("dragend", handleDragEnd);
 
+  // Task dialog interactions
   dom.taskForm.addEventListener("submit", handleTaskSubmit);
-  dom.taskForm.addEventListener("input", (event) => {
-    const field = event.target.name;
-    if (!field || !dom.fieldErrors[field]) return;
-    dom.fieldErrors[field].textContent = "";
-    event.target.removeAttribute("aria-invalid");
-    dom.formError.hidden = true;
-    dom.formError.textContent = "";
+  dom.fields.title.addEventListener("input", () => renderCharCounters(dom));
+  dom.fields.description.addEventListener("input", () => renderCharCounters(dom));
+  dom.fields.dueDate.addEventListener("change", () => renderCharCounters(dom));
+
+  dom.taskForm.addEventListener("click", (event) => {
+    const duePreset = event.target.closest("[data-due-preset]");
+    if (duePreset) {
+      const value = duePreset.dataset.duePreset;
+      dom.fields.dueDate.value = value === "clear" ? "" : offsetDateISO(Number(value));
+      renderCharCounters(dom);
+      return;
+    }
+
+    const labelPick = event.target.closest("[data-label-pick]");
+    if (labelPick) {
+      dom.fields.label.value = labelPick.dataset.labelPick;
+      dom.fields.label.focus();
+      return;
+    }
+
+    const removeSub = event.target.closest("[data-subtask-remove]");
+    if (removeSub) {
+      const id = removeSub.dataset.subtaskRemove;
+      state.draftSubtasks = state.draftSubtasks.filter((item) => item.id !== id);
+      renderSubtaskEditor(dom, state.draftSubtasks);
+    }
+  });
+
+  dom.subtaskEditorList.addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-subtask-toggle]");
+    if (!checkbox) return;
+    const id = checkbox.dataset.subtaskToggle;
+    state.draftSubtasks = state.draftSubtasks.map((item) =>
+      item.id === id ? { ...item, done: checkbox.checked } : item,
+    );
+    renderSubtaskEditor(dom, state.draftSubtasks);
+  });
+
+  dom.addSubtaskButton.addEventListener("click", addDraftSubtask);
+  dom.subtaskDraftInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addDraftSubtask();
+    }
   });
 
   dom.deleteTaskButton.addEventListener("click", () => {
     if (state.editingId) requestTaskDelete(state.editingId, dom.deleteTaskButton);
   });
 
-  document.querySelectorAll("[data-dialog-close]").forEach((control) => {
-    control.addEventListener("click", () => closeTaskDialog());
-  });
+  initFormValidationSync(dom.taskForm);
 
-  dom.taskDialog.addEventListener("close", handleTaskDialogClose);
-  dom.taskDialog.addEventListener("click", handleDialogBackdrop);
-  dom.confirmDialog.addEventListener("close", handleConfirmClose);
-  dom.confirmDialog.addEventListener("click", handleDialogBackdrop);
-  dom.confirmCancel.addEventListener("click", () => dom.confirmDialog.close());
+  // Confirmation dialog buttons
+  dom.confirmCancel.addEventListener("click", () => closeDialog(dom.confirmDialog));
   dom.confirmAction.addEventListener("click", handleConfirmAction);
   dom.storageResetButton.addEventListener("click", () => requestStorageReset(dom.storageResetButton));
 
-  document.addEventListener("click", handleDocumentClick);
-  document.addEventListener("toggle", handleMenuToggle, true);
+  // Settings dialog controls
+  dom.themeRadioGrid.addEventListener("change", (event) => {
+    const radio = event.target.closest('input[name="theme"]');
+    if (!radio) return;
+    const next = radio.value;
+    saveThemePreference(next);
+    applyTheme(next);
+  });
+
+  STATUSES.forEach((status) => {
+    const input = dom.wipInputs[status];
+    input?.addEventListener("change", () => {
+      const raw = Number.parseInt(input.value, 10);
+      const safe = Number.isFinite(raw) ? Math.min(LIMITS.wipMax, Math.max(0, raw)) : 0;
+      input.value = String(safe);
+      state.prefs = normalizePrefs({
+        ...state.prefs,
+        wipLimits: {
+          ...state.prefs.wipLimits,
+          [status]: safe,
+        },
+      });
+      persistPrefs();
+      renderAll();
+    });
+  });
+
+  dom.exportJsonButton.addEventListener("click", exportTasksAsJson);
+  dom.importJsonButton.addEventListener("click", () => dom.importJsonInput.click());
+  dom.importJsonInput.addEventListener("change", () => {
+    const file = dom.importJsonInput.files?.[0];
+    if (file) handleImportFile(file);
+  });
+
+  // Toast pause on hover/focus & undo/dismiss handling
+  dom.toast.addEventListener("mouseenter", () => {
+    state.toastPaused = true;
+  });
+  dom.toast.addEventListener("mouseleave", () => {
+    state.toastPaused = false;
+  });
+  dom.toast.addEventListener("focusin", () => {
+    state.toastPaused = true;
+  });
+  dom.toast.addEventListener("focusout", () => {
+    state.toastPaused = false;
+  });
+
+  dom.toastUndo.addEventListener("click", () => {
+    const action = state.undoAction;
+    hideToastImmediate();
+    if (typeof action === "function") action();
+  });
+
+  dom.toastDismiss.addEventListener("click", (event) => {
+    if (!supportsPopover) {
+      event.preventDefault();
+      hideToastImmediate();
+    } else if (!supportsTopLayerExit()) {
+      event.preventDefault();
+      closeTopLayer(dom.toast);
+    }
+    dom.newTaskButton.focus();
+  });
+
+  // Global document listeners
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".card-menu")) closeAllMenus();
+  });
+
+  document.addEventListener(
+    "toggle",
+    (event) => {
+      if (!(event.target instanceof HTMLDetailsElement) || !event.target.matches(".card-menu")) return;
+      if (event.target.open) closeAllMenus(event.target);
+    },
+    true,
+  );
+
   document.addEventListener("keydown", handleDocumentKeydown);
+  colorSchemeMedia.addEventListener("change", updateSystemThemeLabel);
+  window.addEventListener("storage", handleStorageSync);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkDateRollover();
+  });
+  window.setInterval(checkDateRollover, 60_000);
 }
 
+/* -------------------------------------------------------------------------- */
+/* Initialize                                                                  */
+/* -------------------------------------------------------------------------- */
+
 function initialize() {
+  applyTheme(state.theme);
   setTodayLabel(dom.todayLabel);
 
   const loaded = loadTasks();
@@ -660,11 +1707,12 @@ function initialize() {
   }
 
   bindEvents();
+  syncSettingsControls();
   renderAll();
   renderSaveState(dom.saveState, state.saveStatus, state.lastSavedAt);
 
   if (state.sampleLoaded && state.saveStatus === "saved") {
-    showToast(dom, "Beberapa tugas contoh dimuat untuk membantu Anda memulai.", "success", 4200);
+    showToast("6 tugas contoh dimuat untuk membantu Anda memulai.", { duration: 4200 });
   }
 }
 

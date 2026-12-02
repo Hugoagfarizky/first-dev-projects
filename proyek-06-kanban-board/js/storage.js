@@ -1,6 +1,8 @@
-import { normalizeTask } from "./tasks.js";
+import { DEFAULT_PREFS, normalizePrefs, normalizeTask } from "./tasks.js";
 
 export const STORAGE_KEY = "kanbanBoard.tasks.v1";
+export const PREFS_KEY = "kanbanBoard.prefs.v1";
+export const THEME_KEY = "color-scheme";
 export const STORAGE_VERSION = 1;
 
 function errorMessage(error, fallback) {
@@ -138,5 +140,55 @@ export function clearTasks() {
       ok: false,
       message: errorMessage(error, "Data lokal tidak dapat dihapus."),
     };
+  }
+}
+
+export function loadPrefs() {
+  const { storage } = readStorage();
+  if (!storage) return normalizePrefs(DEFAULT_PREFS);
+
+  try {
+    const raw = storage.getItem(PREFS_KEY);
+    if (!raw) return normalizePrefs(DEFAULT_PREFS);
+    return normalizePrefs(JSON.parse(raw));
+  } catch {
+    return normalizePrefs(DEFAULT_PREFS);
+  }
+}
+
+export function savePrefs(prefs) {
+  const { storage } = readStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(PREFS_KEY, JSON.stringify(normalizePrefs(prefs)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadThemePreference() {
+  const { storage } = readStorage();
+  if (!storage) return "system";
+  try {
+    const value = storage.getItem(THEME_KEY);
+    return value === "light" || value === "dark" ? value : "system";
+  } catch {
+    return "system";
+  }
+}
+
+export function saveThemePreference(value) {
+  const { storage } = readStorage();
+  if (!storage) return false;
+  try {
+    if (value === "light" || value === "dark") {
+      storage.setItem(THEME_KEY, value);
+    } else {
+      storage.removeItem(THEME_KEY);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }

@@ -1,12 +1,24 @@
 import {
+  LIMITS,
+  NO_LABEL_FILTER,
   PRIORITY_LABELS,
   STATUSES,
   STATUS_LABELS,
   getColumnTasks,
+  getLabelTone,
   getTodayISO,
+  isTaskOverdue,
+  offsetDateISO,
 } from "./tasks.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+const DUE_FILTER_LABELS = Object.freeze({
+  overdue: "Terlambat",
+  soon: "Hari ini & besok",
+  week: "7 hari ke depan",
+  none: "Tanpa tenggat",
+});
 
 export function createIcon(name, className = "icon") {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -29,7 +41,7 @@ function element(tag, className, text) {
 function button(className, text) {
   const node = element("button", className);
   node.type = "button";
-  if (text) node.textContent = text;
+  if (text !== undefined) node.textContent = text;
   return node;
 }
 
@@ -38,21 +50,17 @@ function parseLocalDate(value) {
   return new Date(year, month - 1, day);
 }
 
-export function formatDueDate(value) {
+export function formatDueDate(value, now = new Date()) {
   if (!value) return "";
   const due = parseLocalDate(value);
-  const today = getTodayISO();
-  const tomorrowDate = new Date();
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrow = getTodayISO(tomorrowDate);
+  const today = getTodayISO(now);
+  const tomorrow = offsetDateISO(1, now);
+  const yesterday = offsetDateISO(-1, now);
 
   if (value === today) return "Hari ini";
   if (value === tomorrow) return "Besok";
+  if (value === yesterday) return "Kemarin";
   return due.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-}
-
-export function isTaskOverdue(task) {
-  return Boolean(task.dueDate) && task.dueDate < getTodayISO() && task.status !== "done";
 }
 
 export function formatDateTime(value) {
@@ -79,26 +87,42 @@ export function formatShortTime(date = new Date()) {
   }).format(date);
 }
 
-function createTaskCard(task, draggable) {
+export function linkFieldError(field, shown) {
+  if (!field) return;
+  const errorId = field.dataset?.error;
+  if (!errorId) return;
+  const ids = (field.getAttribute("aria-describedby") || "")
+    .split(/\s+/)
+    .filter((id) => id && id !== errorId);
+  if (shown) ids.push(errorId);
+  if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+  else field.removeAttribute("aria-describedby");
+}
+
+function createTaskCard(task, options) {
+  const { draggable, canReorder, isFirst, isLast, highlighted } = options;
   const card = element("article", "task-card");
   card.dataset.taskId = task.id;
   card.dataset.status = task.status;
+  card.dataset.priority = task.priority;
   card.setAttribute("role", "listitem");
   card.draggable = draggable;
+
   if (!draggable) {
-    card.title = "Hapus filter untuk mengubah urutan dengan drag-and-drop.";
+    card.title = "Gunakan urutan manual tanpa filter untuk drag-and-drop.";
   }
   if (task.status === "done") card.classList.add("is-complete");
+  if (highlighted) card.classList.add("is-highlighted");
 
   const top = element("div", "task-card-top");
-  const priority = element("span", `priority-pill priority-${task.priority}`);
+  const priority = element("span", `priority-badge priority-${task.priority}`);
   priority.append(element("span", "priority-dot"), document.createTextNode(PRIORITY_LABELS[task.priority]));
   top.append(priority);
 
   const menu = element("details", "card-menu");
   const summary = element("summary", "card-menu-trigger");
   summary.setAttribute("aria-label", `Aksi untuk ${task.title}`);
-  summary.append(createIcon("more"));
+  summary.append(createIcon("more", "icon icon-sm"));
   menu.append(summary);
 
   const panel = element("div", "card-menu-panel");
@@ -106,107 +130,248 @@ function createTaskCard(task, draggable) {
   panel.append(element("p", "card-menu-label", "Pindahkan ke"));
 
   STATUSES.filter((status) => status !== task.status).forEach((status) => {
-    const moveButton = button("card-menu-item");
-    moveButton.dataset.action = "move";
-    moveButton.dataset.status = status;
-    moveButton.append(createIcon("arrow-right"), document.createTextNode(STATUS_LABELS[status]));
-    panel.append(moveButton);
+    const moveBtn = button("card-menu-item");
+    moveBtn.dataset.action = "move";
+    moveBtn.dataset.status = status;
+    moveBtn.append(createIcon("arrow-right", "icon icon-sm"), document.createTextNode(STATUS_LABELS[status]));
+    panel.append(moveBtn);
   });
 
   panel.append(element("div", "card-menu-separator"));
+  panel.append(element("p", "card-menu-label", "Urutan kolom"));
 
-  const editButton = button("card-menu-item");
-  editButton.dataset.action = "edit";
-  editButton.append(createIcon("edit"), document.createTextNode("Edit detail"));
-  panel.append(editButton);
+  const upBtn = button("card-menu-item");
+  upBtn.dataset.action = "move-up";
+  upBtn.disabled = !canReorder || isFirst;
+  upBtn.append(createIcon("arrow-up", "icon icon-sm"), document.createTextNode("Naikkan"));
+  panel.append(upBtn);
 
-  const deleteButton = button("card-menu-item card-menu-danger");
-  deleteButton.dataset.action = "delete";
-  deleteButton.append(createIcon("trash"), document.createTextNode("Hapus tugas"));
-  panel.append(deleteButton);
+  const downBtn = button("card-menu-item");
+  downBtn.dataset.action = "move-down";
+  downBtn.disabled = !canReorder || isLast;
+  downBtn.append(createIcon("arrow-down", "icon icon-sm"), document.createTextNode("Turunkan"));
+  panel.append(downBtn);
+
+  panel.append(element("div", "card-menu-separator"));
+
+  const editBtn = button("card-menu-item");
+  editBtn.dataset.action = "edit";
+  editBtn.append(createIcon("edit", "icon icon-sm"), document.createTextNode("Edit detail"));
+  panel.append(editBtn);
+
+  const dupBtn = button("card-menu-item");
+  dupBtn.dataset.action = "duplicate";
+  dupBtn.append(createIcon("copy", "icon icon-sm"), document.createTextNode("Duplikat tugas"));
+  panel.append(dupBtn);
+
+  const deleteBtn = button("card-menu-item card-menu-danger");
+  deleteBtn.dataset.action = "delete";
+  deleteBtn.append(createIcon("trash", "icon icon-sm"), document.createTextNode("Hapus tugas"));
+  panel.append(deleteBtn);
 
   menu.append(panel);
   top.append(menu);
   card.append(top);
 
   const heading = element("h4", "task-card-title");
-  const titleButton = button("task-title-button", task.title);
-  titleButton.dataset.action = "edit";
-  heading.append(titleButton);
+  const titleBtn = button("task-title-button", task.title);
+  titleBtn.dataset.action = "edit";
+  heading.append(titleBtn);
   card.append(heading);
 
   if (task.description) {
     card.append(element("p", "task-description", task.description));
   }
 
+  if (task.subtasks?.length) {
+    const doneCount = task.subtasks.filter((item) => item.done).length;
+    const totalCount = task.subtasks.length;
+    const pct = Math.round((doneCount / totalCount) * 100);
+
+    const subRow = element("div", "task-subtasks-row");
+    const subSummary = element("div", "subtask-summary");
+    if (doneCount === totalCount) subSummary.classList.add("is-all-done");
+
+    const left = element("span", "subtask-summary-left");
+    left.append(createIcon("checklist", "icon icon-sm"), document.createTextNode(`${doneCount}/${totalCount} langkah`));
+    subSummary.append(left, element("span", "", `${pct}%`));
+
+    const bar = element("div", "subtask-bar");
+    bar.setAttribute("aria-hidden", "true");
+    const fill = element("span", "subtask-bar-fill");
+    fill.style.width = `${pct}%`;
+    bar.append(fill);
+
+    subRow.append(subSummary, bar);
+    card.append(subRow);
+  }
+
   if (task.label || task.dueDate) {
     const meta = element("div", "task-meta");
     if (task.label) {
-      const label = element("span", "task-label");
-      label.append(createIcon("tag"), document.createTextNode(task.label));
-      meta.append(label);
+      const labelEl = element("span", "task-label");
+      labelEl.dataset.tone = getLabelTone(task.label);
+      labelEl.append(createIcon("tag", "icon icon-sm"), document.createTextNode(task.label));
+      meta.append(labelEl);
     }
+
     if (task.dueDate) {
-      const due = element("span", "task-due");
-      due.title = `Tenggat: ${task.dueDate}`;
-      due.append(createIcon("calendar"), document.createTextNode(formatDueDate(task.dueDate)));
-      if (isTaskOverdue(task)) {
-        due.classList.add("is-overdue");
-        due.title = `Tenggat terlewat: ${task.dueDate}`;
-      }
-      meta.append(due);
+      const todayISO = getTodayISO();
+      const overdue = isTaskOverdue(task, todayISO);
+      const isToday = task.dueDate === todayISO && task.status !== "done";
+      const dueEl = element("span", "task-due");
+      const formatted = formatDueDate(task.dueDate);
+      const text = overdue ? `Terlambat · ${formatted}` : formatted;
+
+      dueEl.title = overdue ? `Tenggat terlewat: ${task.dueDate}` : `Tenggat: ${task.dueDate}`;
+      dueEl.append(createIcon(overdue ? "alert" : "calendar", "icon icon-sm"), document.createTextNode(text));
+      if (overdue) dueEl.classList.add("is-overdue");
+      else if (isToday) dueEl.classList.add("is-today");
+      meta.append(dueEl);
     }
+
     card.append(meta);
   }
 
   return card;
 }
 
-export function renderBoard(dom, tasks, visibleTasks, filtersActive) {
+export function renderBoard(dom, tasks, visibleTasks, options) {
+  const { filtersActive, sortBy, wipLimits, highlightedTaskId, density } = options;
+  const canReorder = !filtersActive && sortBy === "manual";
+  dom.board.dataset.density = density === "compact" ? "compact" : "comfortable";
+
   STATUSES.forEach((status) => {
-    const visibleColumn = getColumnTasks(visibleTasks, status);
-    const actualColumn = getColumnTasks(tasks, status);
+    const visibleColumn = getColumnTasks(visibleTasks, status, sortBy);
+    const actualColumn = getColumnTasks(tasks, status, "manual");
     const list = dom.lists[status];
     const empty = dom.empties[status];
     const count = dom.counts[status];
+    const columnEl = dom.columns[status];
+    const wipBanner = dom.wipBanners[status];
+    const limit = wipLimits?.[status] || 0;
+    const isExceeded = limit > 0 && actualColumn.length > limit;
 
-    list.replaceChildren(...visibleColumn.map((task) => createTaskCard(task, !filtersActive)));
-    count.textContent = String(visibleColumn.length);
+    list.replaceChildren(
+      ...visibleColumn.map((task, idx) =>
+        createTaskCard(task, {
+          draggable: canReorder,
+          canReorder,
+          isFirst: idx === 0,
+          isLast: idx === visibleColumn.length - 1,
+          highlighted: task.id === highlightedTaskId,
+        }),
+      ),
+    );
+
+    const countText = limit > 0 ? `${visibleColumn.length} / ${limit}` : String(visibleColumn.length);
+    count.textContent = countText;
     count.setAttribute(
       "aria-label",
       filtersActive
         ? `${visibleColumn.length} dari ${actualColumn.length} tugas ditampilkan`
-        : `${actualColumn.length} tugas`,
+        : limit > 0
+          ? `${actualColumn.length} dari batas WIP ${limit} tugas`
+          : `${actualColumn.length} tugas`,
     );
-    count.title = filtersActive ? `${visibleColumn.length} dari ${actualColumn.length} tugas ditampilkan` : "";
+    count.title = filtersActive
+      ? `${visibleColumn.length} dari ${actualColumn.length} tugas ditampilkan`
+      : limit > 0
+        ? `Batas WIP: ${limit} tugas`
+        : "";
+
+    columnEl.classList.toggle("is-wip-exceeded", isExceeded);
+    if (wipBanner) {
+      wipBanner.hidden = !isExceeded;
+      wipBanner.textContent = isExceeded
+        ? `Melebihi batas WIP (${actualColumn.length}/${limit}). Selesaikan atau pindahkan kartu dulu.`
+        : "";
+    }
 
     empty.hidden = visibleColumn.length > 0;
     const text = empty.querySelector("p");
     if (text) {
-      if (filtersActive) {
-        text.textContent = "Tidak ada kartu yang cocok dengan filter.";
-      } else {
-        text.textContent = "Belum ada tugas di kolom ini. Tarik kartu ke sini atau buat tugas baru.";
-      }
+      text.textContent = filtersActive
+        ? "Tidak ada kartu yang cocok dengan filter."
+        : "Belum ada tugas di kolom ini.";
     }
   });
+
+  if (dom.clearDoneButton) {
+    const doneCount = tasks.filter((task) => task.status === "done").length;
+    dom.clearDoneButton.hidden = doneCount === 0;
+  }
 }
 
-export function renderStats(dom, stats) {
+export function renderStats(dom, stats, wipLimits, filters) {
   dom.statTotal.textContent = String(stats.total);
   dom.statTodo.textContent = String(stats.todo);
   dom.statProgress.textContent = String(stats.inProgress);
   dom.statDone.textContent = String(stats.done);
+  dom.statDueSoon.textContent = String(stats.dueSoon);
+  dom.statHigh.textContent = String(stats.highPriority);
   dom.statPercent.textContent = `${stats.completion}%`;
+  dom.completionRatio.textContent = `${stats.done} / ${stats.total} selesai`;
+
+  const wipProgress = wipLimits?.["in-progress"] || 0;
+  dom.statProgressCaption.textContent =
+    wipProgress > 0 ? `batas WIP ${wipProgress}` : "sedang dikerjakan";
+
+  const wipTodo = wipLimits?.todo || 0;
+  dom.statTodoCaption.textContent = wipTodo > 0 ? `batas WIP ${wipTodo}` : "belum dimulai";
+
+  dom.statOverdueCaption.textContent =
+    stats.overdue > 0 ? `${stats.overdue} terlambat` : "tidak ada terlambat";
+  dom.quickFilterDue.classList.toggle("has-overdue", stats.overdue > 0);
+  dom.quickFilterDue.setAttribute("aria-pressed", String(filters.due === "soon" || filters.due === "overdue"));
+
+  dom.quickFilterHigh.classList.toggle("has-high", stats.highPriority > 0);
+  dom.quickFilterHigh.setAttribute("aria-pressed", String(filters.priority === "high"));
+
+  const donePct = stats.total === 0 ? 0 : (stats.done / stats.total) * 100;
+  const activePct = stats.total === 0 ? 0 : (stats.inProgress / stats.total) * 100;
   dom.completionBar.setAttribute("aria-valuenow", String(stats.completion));
-  dom.completionFill.style.width = `${stats.completion}%`;
+  dom.completionFill.style.width = `${donePct}%`;
+  dom.progressActiveFill.style.width = `${activePct}%`;
+}
+
+export function renderActiveFilterChips(dom, filters) {
+  const chips = [];
+
+  if (filters.query.trim()) {
+    chips.push({ key: "query", label: `Cari: "${filters.query.trim()}"` });
+  }
+  if (filters.priority !== "all") {
+    chips.push({ key: "priority", label: `Prioritas: ${PRIORITY_LABELS[filters.priority]}` });
+  }
+  if (filters.label !== "all") {
+    const labelText = filters.label === NO_LABEL_FILTER ? "Tanpa label" : filters.label;
+    chips.push({ key: "label", label: `Label: ${labelText}` });
+  }
+  if (filters.due !== "all") {
+    chips.push({ key: "due", label: `Tenggat: ${DUE_FILTER_LABELS[filters.due] || filters.due}` });
+  }
+
+  dom.activeFilterChips.hidden = chips.length === 0;
+  dom.activeFilterChips.replaceChildren(
+    ...chips.map((chip) => {
+      const wrap = element("span", "filter-chip");
+      wrap.append(document.createTextNode(chip.label));
+      const removeBtn = button("");
+      removeBtn.dataset.removeFilter = chip.key;
+      removeBtn.setAttribute("aria-label", `Hapus filter ${chip.label}`);
+      removeBtn.append(createIcon("x", "icon icon-sm"));
+      wrap.append(removeBtn);
+      return wrap;
+    }),
+  );
 }
 
 export function renderLabelOptions(select, labels, selected) {
   const previous = selected || "all";
   const options = [
     new Option("Semua label", "all"),
-    new Option("Tanpa label", "__none__"),
+    new Option("Tanpa label", NO_LABEL_FILTER),
     ...labels.map((label) => new Option(label, label)),
   ];
   select.replaceChildren(...options);
@@ -219,22 +384,64 @@ export function renderLabelSuggestions(datalist, labels) {
   datalist.replaceChildren(...labels.map((label) => new Option(label, label)));
 }
 
-export function renderSaveState(element, status = "saved", savedAt = null) {
+export function renderLabelQuickPicks(container, labels) {
+  container.hidden = labels.length === 0;
+  container.replaceChildren(
+    ...labels.slice(0, 8).map((label) => {
+      const chip = button("preset-chip", label);
+      chip.dataset.labelPick = label;
+      return chip;
+    }),
+  );
+}
+
+export function renderSubtaskEditor(dom, subtasks) {
+  const doneCount = subtasks.filter((item) => item.done).length;
+  dom.subtaskProgressLabel.textContent = subtasks.length
+    ? `${doneCount}/${subtasks.length} selesai`
+    : "0 langkah";
+
+  dom.subtaskEditorList.replaceChildren(
+    ...subtasks.map((item) => {
+      const li = element("li", "subtask-editor-item");
+      if (item.done) li.classList.add("is-done");
+      li.dataset.subtaskId = item.id;
+
+      const label = element("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.done;
+      checkbox.dataset.subtaskToggle = item.id;
+
+      label.append(checkbox, element("span", "", item.title));
+
+      const removeBtn = button("subtask-remove-btn");
+      removeBtn.dataset.subtaskRemove = item.id;
+      removeBtn.setAttribute("aria-label", `Hapus langkah ${item.title}`);
+      removeBtn.append(createIcon("x", "icon icon-sm"));
+
+      li.append(label, removeBtn);
+      return li;
+    }),
+  );
+}
+
+export function renderSaveState(el, status = "saved", savedAt = null) {
   const labels = {
     saved: savedAt ? `Tersimpan · ${formatShortTime(savedAt)}` : "Tersimpan lokal",
     warning: "Perlu perhatian",
     error: "Gagal menyimpan",
-    unavailable: "Penyimpanan tidak tersedia",
+    unavailable: "Penyimpanan diblokir",
   };
-  element.dataset.state = status;
-  element.replaceChildren(
+  el.dataset.state = status;
+  el.replaceChildren(
     createIcon(["warning", "error", "unavailable"].includes(status) ? "alert" : "save", "icon icon-sm"),
     document.createTextNode(labels[status] || labels.saved),
   );
 }
 
-export function setTodayLabel(element) {
-  element.textContent = formatLongDate();
+export function setTodayLabel(el, date = new Date()) {
+  el.textContent = formatLongDate(date);
 }
 
 export function showStorageNotice(dom, message, canReset = false) {
@@ -248,7 +455,23 @@ export function hideStorageNotice(dom) {
   dom.storageBannerMessage.textContent = "";
 }
 
-export function populateTaskForm(dom, task, defaultStatus = "todo") {
+export function renderCharCounters(dom) {
+  dom.titleCounter.textContent = `${dom.fields.title.value.length}/${LIMITS.title}`;
+  dom.descriptionCounter.textContent = `${dom.fields.description.value.length}/${LIMITS.description}`;
+  dom.clearDuePreset.hidden = !dom.fields.dueDate.value;
+}
+
+export function getSelectedPriority(dom) {
+  const checked = dom.priorityGroup.querySelector('input[name="priority"]:checked');
+  return checked ? checked.value : "medium";
+}
+
+export function setSelectedPriority(dom, value) {
+  const radio = dom.priorityGroup.querySelector(`input[name="priority"][value="${value}"]`);
+  if (radio) radio.checked = true;
+}
+
+export function populateTaskForm(dom, task, { defaultStatus = "todo", prefillTitle = "" } = {}) {
   dom.taskForm.reset();
   clearFormErrors(dom);
 
@@ -257,11 +480,11 @@ export function populateTaskForm(dom, task, defaultStatus = "todo") {
     dom.fields.title.value = task.title;
     dom.fields.description.value = task.description;
     dom.fields.status.value = task.status;
-    dom.fields.priority.value = task.priority;
+    setSelectedPriority(dom, task.priority);
     dom.fields.label.value = task.label;
     dom.fields.dueDate.value = task.dueDate;
     dom.taskDialogTitle.textContent = "Edit tugas";
-    dom.taskDialogSubtitle.textContent = "Perbarui detail, status, atau prioritas tugas ini.";
+    dom.taskDialogSubtitle.textContent = "Perbarui detail, checklist, status, atau prioritas tugas ini.";
     dom.taskMeta.hidden = false;
     dom.createdAtText.textContent = formatDateTime(task.createdAt);
     dom.updatedAtText.textContent = formatDateTime(task.updatedAt);
@@ -269,33 +492,43 @@ export function populateTaskForm(dom, task, defaultStatus = "todo") {
     dom.submitTaskButton.textContent = "Simpan perubahan";
   } else {
     dom.taskId.value = "";
+    dom.fields.title.value = prefillTitle;
     dom.fields.status.value = defaultStatus;
-    dom.fields.priority.value = "medium";
+    setSelectedPriority(dom, "medium");
     dom.taskDialogTitle.textContent = "Tugas baru";
-    dom.taskDialogSubtitle.textContent = "Tambahkan detail yang cukup agar pekerjaan mudah dilanjutkan.";
+    dom.taskDialogSubtitle.textContent = "Tambahkan konteks, prioritas, dan daftar langkah agar pekerjaan mudah dilanjutkan.";
     dom.taskMeta.hidden = true;
     dom.createdAtText.textContent = "-";
     dom.updatedAtText.textContent = "-";
     dom.deleteTaskButton.hidden = true;
     dom.submitTaskButton.textContent = "Buat tugas";
   }
+
+  dom.subtaskDraftInput.value = "";
+  renderCharCounters(dom);
 }
 
-export function readTaskForm(dom) {
+export function readTaskForm(dom, draftSubtasks = []) {
   return {
     title: dom.fields.title.value,
     description: dom.fields.description.value,
     status: dom.fields.status.value,
-    priority: dom.fields.priority.value,
+    priority: getSelectedPriority(dom),
     label: dom.fields.label.value,
     dueDate: dom.fields.dueDate.value,
+    subtasks: draftSubtasks,
   };
 }
 
 export function clearFormErrors(dom) {
   Object.entries(dom.fieldErrors).forEach(([field, errorNode]) => {
     errorNode.textContent = "";
-    if (dom.fields[field]) dom.fields[field].removeAttribute("aria-invalid");
+    const input = dom.fields[field];
+    if (input) {
+      input.setAttribute("aria-invalid", "false");
+      input.classList.remove("user-invalid-fallback");
+      linkFieldError(input, false);
+    }
   });
   dom.formError.textContent = "";
   dom.formError.hidden = true;
@@ -313,36 +546,38 @@ export function showFormErrors(dom, errors) {
 
     if (dom.fieldErrors[field]) {
       dom.fieldErrors[field].textContent = message;
-      dom.fields[field]?.setAttribute("aria-invalid", "true");
+      const input = dom.fields[field];
+      if (input) {
+        input.setAttribute("aria-invalid", "true");
+        input.classList.add("user-invalid-fallback");
+        linkFieldError(input, true);
+      }
     }
   });
 
-  const firstField = ["title", "description", "status", "priority", "label", "dueDate"].find(
-    (field) => errors[field],
-  );
+  const firstField = ["title", "description", "status", "label", "dueDate"].find((field) => errors[field]);
   if (firstField && dom.fields[firstField]) dom.fields[firstField].focus();
   else if (errors.form) dom.formError.focus?.();
 }
 
-let toastTimer = null;
-
-export function showToast(dom, message, type = "success", duration = 3200) {
-  if (toastTimer) window.clearTimeout(toastTimer);
-  dom.toast.dataset.type = type;
-  dom.toastMessage.textContent = message;
-  const iconName = type === "error" ? "alert" : "check";
-  dom.toastIcon.replaceChildren(createIcon(iconName, "icon icon-sm"));
-  dom.toast.hidden = false;
-  toastTimer = window.setTimeout(() => {
-    dom.toast.hidden = true;
-    dom.toastMessage.textContent = "";
-  }, duration);
+export function announce(dom, message) {
+  if (!message) return;
+  if (typeof document.ariaNotify === "function") {
+    try {
+      document.ariaNotify(message);
+      return;
+    } catch {
+      // Fallback to live region
+    }
+  }
+  dom.srAnnouncer.textContent = "";
+  window.setTimeout(() => {
+    dom.srAnnouncer.textContent = message;
+  }, 40);
 }
 
 export function focusTaskTitle(board, taskId) {
-  const card = [...board.querySelectorAll(".task-card")].find(
-    (item) => item.dataset.taskId === taskId,
-  );
+  const card = [...board.querySelectorAll(".task-card")].find((item) => item.dataset.taskId === taskId);
   const target = card?.querySelector(".task-title-button");
   if (!target) return false;
   target.focus();
