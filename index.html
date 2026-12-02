@@ -3,112 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>First Dev Projects (20 projects)</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#f59e0b; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
-    .wrap { max-width: 1100px; margin: 0 auto; }
-    h1 { font-size: 2rem; margin: 0 0 .5rem; }
-    p.sub { color: var(--muted); margin: 0 0 2rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card h2 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--accent); }
-    .card p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.45; }
-    a.back { color: var(--muted); text-decoration: none; display: inline-block; margin-bottom: 1.5rem; }
-    a.back:hover { color: var(--accent); }
-    .count { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
-  </style>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Visual showcase of 20 progressive web development projects: vanilla JavaScript apps, REST APIs, offline-first PWAs, Canvas games, audio visualizers, and developer tools." />
+  <title>First Dev Projects — 20 Web Apps Showcase</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='14' y='14' width='15' height='15' rx='3' fill='%23ffffff'/%3E%3Crect x='35' y='14' width='15' height='15' rx='3' fill='%2360a5fa'/%3E%3Crect x='14' y='35' width='15' height='15' rx='3' fill='%2360a5fa' opacity='.65'/%3E%3Crect x='35' y='35' width='15' height='15' rx='3' fill='%23ffffff' opacity='.85'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("firstdev-showcase-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./showcase.css" />
+  <script type="module" src="./showcase.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
-    <h1>First Dev Projects</h1>
-    <p class="sub">Collection of 20 vibecoding projects: from static pages, browser apps, API integration, full-stack Express + SQLite, PWA offline-first, Canvas arcade game, audio visualizer, CSV analyzer, Kanban, image/diagram editors, trading simulator, to GitHub repo visualizer.</p>
-    <p class="count">Total: 20 projects. Click one to open it.</p>
-    <div class="grid">
-      <a class="card" href="./proyek-01-halo/">
-        <h2>1. Halo, Vibecoding!</h2>
-        <p>Simple web page with HTML, CSS, and JavaScript</p>
+  <a class="skip-link" href="#main-content">Skip to projects</a>
+
+  <header class="site-header">
+    <div class="shell header-bar">
+      <a class="repo-crumb" href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">
+        <span>Hugoagfarizky</span>
+        <span aria-hidden="true">/</span>
+        <strong>first-dev-projects</strong>
       </a>
-      <a class="card" href="./proyek-02-taskflow/">
-        <h2>2. TaskFlow</h2>
-        <p>Task management application</p>
-      </a>
-      <a class="card" href="./proyek-03-expense-tracker/">
-        <h2>3. Expense Tracker</h2>
-        <p>Expense tracking</p>
-      </a>
-      <a class="card" href="./proyek-04-weather-dashboard/">
-        <h2>4. Weather Dashboard (Cuaca Kita)</h2>
-        <p>Weather dashboard using Open-Meteo</p>
-      </a>
-      <a class="card" href="./proyek-05-movie-explorer/">
-        <h2>5. Movie Explorer</h2>
-        <p>Movie exploration using TMDB</p>
-      </a>
-      <a class="card" href="./proyek-06-kanban-board/">
-        <h2>6. Kanban Board</h2>
-        <p>Kanban task board</p>
-      </a>
-      <a class="card" href="./proyek-07-habit-tracker/">
-        <h2>7. Ritme — Habit Tracker</h2>
-        <p>Habit tracking</p>
-      </a>
-      <a class="card" href="./proyek-08-personal-finance/">
-        <h2>8. Neraca — Personal Finance Dashboard</h2>
-        <p>Personal finance dashboard</p>
-      </a>
-      <a class="card" href="./proyek-09-taskflow-api/public/">
-        <h2>9. TaskFlow API</h2>
-        <p>REST API using Node.js, Express, and SQLite (UI preview; requires local backend for API calls)</p>
-      </a>
-      <a class="card" href="./proyek-10-pocket-notes/">
-        <h2>10. Pocket Notes — PWA</h2>
-        <p>Offline-first notes app using IndexedDB, Service Worker, and Web App Manifest</p>
-      </a>
-      <a class="card" href="./proyek-11-astro-dodge/">
-        <h2>11. Astro Dodge</h2>
-        <p>2D arcade game with HTML5 Canvas, game loop, keyboard/touch controls, collision detection, and scoring</p>
-      </a>
-      <a class="card" href="./proyek-12-soundwave-studio/">
-        <h2>12. Soundwave Studio</h2>
-        <p>Local audio player and real-time visualization using Web Audio API, AnalyserNode, and Canvas</p>
-      </a>
-      <a class="card" href="./proyek-13-datalens-csv-analyzer/">
-        <h2>13. DataLens: CSV Data Explorer</h2>
-        <p>Local CSV import and analysis with vanilla JS/HTML/CSS: statistics, tables, SVG charts, search-result export, validation, accessibility, and best-effort formula mitigation</p>
-      </a>
-      <a class="card" href="./proyek-14-flowboard-kanban/">
-        <h2>14. Flowboard: Kanban Task Manager</h2>
-        <p>Four-column Kanban app with task CRUD, priority, tags, deadlines, drag-and-drop and card ordering, search/filter, undo/redo with 50-action limit, versioned local storage, and JSON import/export</p>
-      </a>
-      <a class="card" href="./proyek-15-pixelforge-image-studio/">
-        <h2>15. PixelForge: Local Image Studio</h2>
-        <p>Local image editor with Canvas: PNG/JPEG/WebP import, filters, rotate/flip, undo/redo, Before/After, file/dimension/pixel validation, and PNG/JPEG export</p>
-      </a>
-      <a class="card" href="./proyek-16-diagramforge-visual-diagram-builder/">
-        <h2>16. DiagramForge: Visual Diagram Builder</h2>
-        <p>SVG-based flowchart diagram editor: nodes, connectors, drag, undo/redo, zoom/pan, autosave, and SVG/PNG/JSON export</p>
-      </a>
-      <a class="card" href="./proyek-17-tradelab-stock-trading-simulator/">
-        <h2>17. TradeLab: Stock Trading Simulator</h2>
-        <p>Browser-based stock trading simulator: deterministic synthetic price data, sector search/filter, stock detail, 30-day chart, buy/sell, portfolio, transaction history, watchlist, and autosave</p>
-      </a>
-      <a class="card" href="./proyek-18-devpanel-api-workbench/">
-        <h2>18. DevPanel API Workbench</h2>
-        <p>Browser developer tool to build and validate HTTP requests: method/URL/timeout/query/header/body validation, Fetch HTTP client, history, collections, JSON import/export, and dark workspace UI</p>
-      </a>
-      <a class="card" href="./proyek-19-loglens-log-file-analyzer/">
-        <h2>19. LogLens: Local Log File Analyzer</h2>
-        <p>Local log reader and analyzer: streaming, search, level/time filters, statistics, pagination, .log export, plus Unicode/export/timestamp/UX hardening</p>
-      </a>
-      <a class="card" href="./proyek-20-gitscope-git-repository-visualizer/">
-        <h2>20. GitScope: Git Repository Visualizer</h2>
-        <p>Public GitHub repository visualizer built with HTML, CSS, JavaScript ES Modules, and GitHub REST API: metadata, branches, commit history, commit graph, branch comparison, and diff</p>
-      </a>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path id="theme-icon" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
+          </svg>
+          <span id="theme-label">Dark</span>
+        </button>
+        <a class="repo-link" href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8"></path>
+          </svg>
+        </a>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main class="shell" id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">First Dev Projects</h1>
+        <p>Twenty progressive web apps built from scratch with HTML, CSS, JavaScript, Canvas, Web Audio, PWA, and REST APIs. Click any card to launch the live app.</p>
+      </div>
+      <div class="hero-stats" aria-label="Collection summary">
+        <span><strong>20</strong> projects</span>
+        <span><strong>4</strong> tracks</span>
+        <span><strong>0</strong> frameworks</span>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filter and search projects">
+      <div class="filter-group" role="group" aria-label="Filter by category">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+          All <span class="filter-count">20</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="productivity" aria-pressed="false">
+          Productivity <span class="filter-count">5</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="finance-data" aria-pressed="false">
+          Finance &amp; Data <span class="filter-count">5</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="creative-media" aria-pressed="false">
+          Creative &amp; Media <span class="filter-count">5</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="api-web" aria-pressed="false">
+          API &amp; Web <span class="filter-count">5</span>
+        </button>
+      </div>
+
+      <div class="search-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input class="search-input" id="project-search" type="search" placeholder="Search projects or stack…" aria-label="Search projects" autocomplete="off" />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+        <p class="results-count" id="results-count" role="status" aria-live="polite">20 projects</p>
+      </div>
+    </section>
+
+    <section class="projects-grid" id="projects-grid" aria-label="Project gallery">
+      <article class="project-card" data-category="creative-media" data-search="01 halo vibecoding hugo.dev creative media html css javascript interactive portfolio">
+        <img src="./assets/previews/proyek-01-halo.webp" alt="Preview of Halo, Vibecoding landing page interface" width="800" height="500" fetchpriority="high" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">01</span>
+            <span class="project-cat">Creative &amp; Media</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-01-halo/">Halo, Vibecoding!</a></h2>
+        </header>
+        <p>Interactive developer landing page with an orbital widget, tactile micro-interactions, and clean zero-dependency HTML, CSS, and JavaScript.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-01-halo" target="_blank" rel="noopener noreferrer" aria-label="View source code for Halo, Vibecoding!">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="productivity" data-search="02 taskflow productivity todo task workspace localstorage">
+        <img src="./assets/previews/proyek-02-taskflow.webp" alt="Preview of TaskFlow personal task workspace" width="800" height="500" fetchpriority="high" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">02</span>
+            <span class="project-cat">Productivity</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-02-taskflow/">TaskFlow</a></h2>
+        </header>
+        <p>Personal task workspace featuring status filters, priority indicators, inline editing, and persistent browser storage.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Vanilla JS</li>
+            <li>localStorage</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-02-taskflow" target="_blank" rel="noopener noreferrer" aria-label="View source code for TaskFlow">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="finance-data" data-search="03 expense tracker finance data cash flow ledger budget">
+        <img src="./assets/previews/proyek-03-expense-tracker.webp" alt="Preview of Expense Tracker cash-flow ledger" width="800" height="500" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">03</span>
+            <span class="project-cat">Finance &amp; Data</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-03-expense-tracker/">Expense Tracker</a></h2>
+        </header>
+        <p>Personal cash-flow ledger for tracking income and expenses by category, reviewing monthly balances, and inspecting breakdowns.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Vanilla JS</li>
+            <li>localStorage</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-03-expense-tracker" target="_blank" rel="noopener noreferrer" aria-label="View source code for Expense Tracker">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="api-web" data-search="04 cuaca kita weather dashboard api web open-meteo forecast">
+        <img src="./assets/previews/proyek-04-weather-dashboard.webp" alt="Preview of Cuaca Kita weather dashboard" width="800" height="500" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">04</span>
+            <span class="project-cat">API &amp; Web</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-04-weather-dashboard/">Cuaca Kita — Weather Dashboard</a></h2>
+        </header>
+        <p>Daily weather dashboard powered by the Open-Meteo API with city search, geolocation lookup, hourly trends, and 7-day forecasts.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Open-Meteo API</li>
+            <li>Geolocation</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-04-weather-dashboard" target="_blank" rel="noopener noreferrer" aria-label="View source code for Cuaca Kita Weather Dashboard">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="api-web" data-search="05 movie explorer tmdb api web cinema catalog search watchlist">
+        <img src="./assets/previews/proyek-05-movie-explorer.webp" alt="Preview of Movie Explorer cinema catalog" width="800" height="500" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">05</span>
+            <span class="project-cat">API &amp; Web</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-05-movie-explorer/">Movie Explorer</a></h2>
+        </header>
+        <p>TMDB-powered movie discovery catalog with featured spotlights, genre browsing, live search, detail views, and a saved collection.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>TMDB API</li>
+            <li>ES Modules</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-05-movie-explorer" target="_blank" rel="noopener noreferrer" aria-label="View source code for Movie Explorer">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="productivity" data-search="06 kanban board productivity tasks wip subtasks drag drop">
+        <img src="./assets/previews/proyek-06-kanban-board.webp" alt="Preview of Kanban Board task workspace" width="800" height="500" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">06</span>
+            <span class="project-cat">Productivity</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-06-kanban-board/">Kanban Board</a></h2>
+        </header>
+        <p>Focused Kanban workspace with KPI progress tracking, WIP limits, inline subtasks, priority signals, and smooth card transitions.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>ES Modules</li>
+            <li>View Transitions</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-06-kanban-board" target="_blank" rel="noopener noreferrer" aria-label="View source code for Kanban Board">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="productivity" data-search="07 ritme habit tracker productivity heatmap streaks sessions">
+        <img src="./assets/previews/proyek-07-habit-tracker.webp" alt="Preview of Ritme Habit Tracker dashboard" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">07</span>
+            <span class="project-cat">Productivity</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-07-habit-tracker/">Ritme — Habit Tracker</a></h2>
+        </header>
+        <p>Daily habit tracker featuring an activity heatmap, quick-add workflows, focus sessions, undo toast notifications, and JSON backups.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>ES Modules</li>
+            <li>localStorage</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-07-habit-tracker" target="_blank" rel="noopener noreferrer" aria-label="View source code for Ritme Habit Tracker">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="finance-data" data-search="08 neraca personal finance dashboard budget cash flow svg charts">
+        <img src="./assets/previews/proyek-08-personal-finance.webp" alt="Preview of Neraca Personal Finance Dashboard" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">08</span>
+            <span class="project-cat">Finance &amp; Data</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-08-personal-finance/">Neraca — Personal Finance</a></h2>
+        </header>
+        <p>Personal finance ledger with monthly comparisons, 6-month cash-flow charts, category budgets, filterable transactions, and CSV export.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>ES Modules</li>
+            <li>SVG Charts</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-08-personal-finance" target="_blank" rel="noopener noreferrer" aria-label="View source code for Neraca Personal Finance">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="api-web" data-search="09 taskflow api express sqlite node rest fullstack">
+        <img src="./assets/previews/proyek-09-taskflow-api.webp" alt="Preview of TaskFlow API frontend workspace" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">09</span>
+            <span class="project-cat">API &amp; Web</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-09-taskflow-api/public/">TaskFlow API</a></h2>
+        </header>
+        <p>Full-stack task manager backed by Express 5 and SQLite. Opens in UI preview mode on static hosting; run locally for persistence.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Express 5</li>
+            <li>SQLite</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-09-taskflow-api" target="_blank" rel="noopener noreferrer" aria-label="View source code for TaskFlow API">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="productivity" data-search="10 pocket notes pwa offline indexeddb service worker">
+        <img src="./assets/previews/proyek-10-pocket-notes.webp" alt="Preview of Pocket Notes offline-first PWA" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">10</span>
+            <span class="project-cat">Productivity</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-10-pocket-notes/">Pocket Notes — PWA</a></h2>
+        </header>
+        <p>Offline-first notes application built with IndexedDB, a Service Worker app-shell cache, pinning, search, and Web App Manifest.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>PWA</li>
+            <li>IndexedDB</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-10-pocket-notes" target="_blank" rel="noopener noreferrer" aria-label="View source code for Pocket Notes PWA">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="creative-media" data-search="11 astro dodge canvas 2d arcade game">
+        <img src="./assets/previews/proyek-11-astro-dodge.webp" alt="Preview of Astro Dodge HTML5 Canvas arcade game" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">11</span>
+            <span class="project-cat">Creative &amp; Media</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-11-astro-dodge/">Astro Dodge</a></h2>
+        </header>
+        <p>2D arcade survival game powered by HTML5 Canvas with fixed-timestep physics, keyboard and touch controls, and high-score tracking.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>HTML5 Canvas</li>
+            <li>Game Loop</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-11-astro-dodge" target="_blank" rel="noopener noreferrer" aria-label="View source code for Astro Dodge">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="creative-media" data-search="12 soundwave studio web audio api visualizer player canvas">
+        <img src="./assets/previews/proyek-12-soundwave-studio.webp" alt="Preview of Soundwave Studio audio visualizer" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">12</span>
+            <span class="project-cat">Creative &amp; Media</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-12-soundwave-studio/">Soundwave Studio</a></h2>
+        </header>
+        <p>Local browser audio player with real-time frequency and waveform visualization driven by Web Audio API AnalyserNode and Canvas.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Web Audio API</li>
+            <li>Canvas</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-12-soundwave-studio" target="_blank" rel="noopener noreferrer" aria-label="View source code for Soundwave Studio">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="finance-data" data-search="13 datalens csv data explorer analyzer statistics svg charts">
+        <img src="./assets/previews/proyek-13-datalens-csv-analyzer.webp" alt="Preview of DataLens CSV Data Explorer" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">13</span>
+            <span class="project-cat">Finance &amp; Data</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-13-datalens-csv-analyzer/">DataLens — CSV Explorer</a></h2>
+        </header>
+        <p>In-browser CSV explorer with column profiling, summary statistics, interactive SVG charts, search filtering, and sanitized CSV export.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>CSV Parser</li>
+            <li>SVG Charts</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-13-datalens-csv-analyzer" target="_blank" rel="noopener noreferrer" aria-label="View source code for DataLens CSV Explorer">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="productivity" data-search="14 flowboard kanban task manager undo redo drag drop json">
+        <img src="./assets/previews/proyek-14-flowboard-kanban.webp" alt="Preview of Flowboard Kanban Task Manager" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">14</span>
+            <span class="project-cat">Productivity</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-14-flowboard-kanban/">Flowboard — Kanban Manager</a></h2>
+        </header>
+        <p>Four-column Kanban manager supporting drag-and-drop card ordering, 50-step undo/redo history, versioned storage, and JSON backup.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Drag &amp; Drop</li>
+            <li>Undo/Redo</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-14-flowboard-kanban" target="_blank" rel="noopener noreferrer" aria-label="View source code for Flowboard Kanban Manager">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="creative-media" data-search="15 pixelforge local image studio canvas filters editor export">
+        <img src="./assets/previews/proyek-15-pixelforge-image-studio.webp" alt="Preview of PixelForge Local Image Studio" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">15</span>
+            <span class="project-cat">Creative &amp; Media</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-15-pixelforge-image-studio/">PixelForge — Image Studio</a></h2>
+        </header>
+        <p>Local Canvas image editor with non-destructive filters, rotate and flip transforms, Before/After compare, undo/redo, and PNG/JPEG export.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Canvas API</li>
+            <li>Image Processing</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-15-pixelforge-image-studio" target="_blank" rel="noopener noreferrer" aria-label="View source code for PixelForge Image Studio">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="creative-media" data-search="16 diagramforge visual diagram builder svg flowchart nodes">
+        <img src="./assets/previews/proyek-16-diagramforge-visual-diagram-builder.webp" alt="Preview of DiagramForge Visual Diagram Builder" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">16</span>
+            <span class="project-cat">Creative &amp; Media</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-16-diagramforge-visual-diagram-builder/">DiagramForge — Diagram Builder</a></h2>
+        </header>
+        <p>SVG flowchart editor with draggable nodes, orthogonal connectors, zoom and pan, autosave, undo/redo, and SVG/PNG/JSON export.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>SVG</li>
+            <li>Canvas Export</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-16-diagramforge-visual-diagram-builder" target="_blank" rel="noopener noreferrer" aria-label="View source code for DiagramForge Diagram Builder">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="finance-data" data-search="17 tradelab stock trading simulator portfolio chart watchlist">
+        <img src="./assets/previews/proyek-17-tradelab-stock-trading-simulator.webp" alt="Preview of TradeLab Stock Trading Simulator" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">17</span>
+            <span class="project-cat">Finance &amp; Data</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-17-tradelab-stock-trading-simulator/">TradeLab — Stock Simulator</a></h2>
+        </header>
+        <p>Deterministic stock market simulator with 30-day price charts, sector filtering, buy/sell execution, portfolio valuation, and watchlists.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Market Sim</li>
+            <li>SVG Charts</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-17-tradelab-stock-trading-simulator" target="_blank" rel="noopener noreferrer" aria-label="View source code for TradeLab Stock Simulator">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="api-web" data-search="18 devpanel api workbench http client fetch requests collections">
+        <img src="./assets/previews/proyek-18-devpanel-api-workbench.webp" alt="Preview of DevPanel API Workbench" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">18</span>
+            <span class="project-cat">API &amp; Web</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-18-devpanel-api-workbench/">DevPanel — API Workbench</a></h2>
+        </header>
+        <p>Browser HTTP request workbench with method, header, query, and body validation, Fetch execution, request history, and saved collections.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Fetch API</li>
+            <li>JSON Tools</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-18-devpanel-api-workbench" target="_blank" rel="noopener noreferrer" aria-label="View source code for DevPanel API Workbench">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="finance-data" data-search="19 loglens local log file analyzer streaming filters statistics">
+        <img src="./assets/previews/proyek-19-loglens-log-file-analyzer.webp" alt="Preview of LogLens Local Log File Analyzer" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">19</span>
+            <span class="project-cat">Finance &amp; Data</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-19-loglens-log-file-analyzer/">LogLens — Log File Analyzer</a></h2>
+        </header>
+        <p>Streaming local log analyzer supporting level and time-range filters, keyword search, error statistics, pagination, and .log export.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>Streams API</li>
+            <li>Text Parsing</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-19-loglens-log-file-analyzer" target="_blank" rel="noopener noreferrer" aria-label="View source code for LogLens Log File Analyzer">Source ↗</a>
+        </footer>
+      </article>
+
+      <article class="project-card" data-category="api-web" data-search="20 gitscope git repository visualizer github rest api commits branches diff">
+        <img src="./assets/previews/proyek-20-gitscope-git-repository-visualizer.webp" alt="Preview of GitScope Git Repository Visualizer" width="800" height="500" loading="lazy" decoding="async" />
+        <header>
+          <div class="card-meta">
+            <span class="project-num">20</span>
+            <span class="project-cat">API &amp; Web</span>
+          </div>
+          <h2><a class="card-link" href="./proyek-20-gitscope-git-repository-visualizer/">GitScope — Git Visualizer</a></h2>
+        </header>
+        <p>GitHub repository explorer displaying commit timelines, ancestry graphs, branch comparisons, and file diffs via the GitHub REST API.</p>
+        <footer>
+          <ul class="stack-list">
+            <li>GitHub API</li>
+            <li>ES Modules</li>
+          </ul>
+          <a class="source-link" href="https://github.com/Hugoagfarizky/first-dev-projects/tree/main/proyek-20-gitscope-git-repository-visualizer" target="_blank" rel="noopener noreferrer" aria-label="View source code for GitScope Git Visualizer">Source ↗</a>
+        </footer>
+      </article>
+    </section>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <h2>No matching projects</h2>
+      <p>Try clearing the search query or switching back to all categories.</p>
+      <button class="reset-btn" id="reset-filters" type="button">Reset filters</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>First Dev Projects — 20 browser-first apps running locally without tracking.</span>
+      <div class="footer-links">
+        <a href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/Hugoagfarizky/first-dev-projects/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
