@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Cuaca Kita adalah dashboard cuaca aktual dan prakiraan tujuh hari dengan data Open-Meteo." />
+  <meta name="description" content="Cuaca Kita adalah dashboard cuaca aktual, grafik suhu dan hujan 24 jam, indeks UV, jalur matahari, serta prakiraan tujuh hari dengan data Open-Meteo." />
   <meta name="theme-color" content="#f3f0e7" />
   <title>Cuaca Kita — Dashboard cuaca harian</title>
   <link
     rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23175c4f'/%3E%3Ccircle cx='26' cy='25' r='9' fill='%23f4c35f'/%3E%3Cpath d='M20 46h25a8 8 0 0 0 1-15.9A11 11 0 0 0 25 32a7 7 0 0 0-5 14Z' fill='%23fffaf0'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b695a'/%3E%3Cstop offset='100%25' stop-color='%230e4238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='39' cy='23' r='9.5' fill='%23f4c35f'/%3E%3Cpath d='M16 44.5h28a7.5 7.5 0 0 0 .8-14.9A11 11 0 0 0 23.6 31a6.8 6.8 0 0 0-7.6 13.5Z' fill='%23fffaf0'/%3E%3Cpath d='M18 51.5c6-2.5 22-2.5 28 0' fill='none' stroke='%239ad4c4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="style.css" />
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3" />
+  <script src="script.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
@@ -26,7 +26,26 @@
     <div class="shell header-inner">
       <a class="brand" href="#main-content" aria-label="Cuaca Kita — kembali ke atas">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><use href="#icon-partly-day"></use></svg>
+          <svg class="brand-logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="brand-bg-grad" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e7262" />
+                <stop offset="100%" stop-color="#0f443a" />
+              </linearGradient>
+              <radialGradient id="brand-sun-grad" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffe093" />
+                <stop offset="100%" stop-color="#e3a638" />
+              </radialGradient>
+            </defs>
+            <rect width="64" height="64" rx="18" fill="url(#brand-bg-grad)" />
+            <rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="rgba(255,250,240,0.18)" stroke-width="1.5" />
+            <circle cx="39.5" cy="23.5" r="10.2" fill="url(#brand-sun-grad)" />
+            <g stroke="#f6cf77" stroke-width="2.1" stroke-linecap="round" opacity="0.72">
+              <path d="M39.5 8.5v2.6M53 23.5h-2.6M49 14l-1.9 1.9" />
+            </g>
+            <path d="M16.5 44h27.5a7.4 7.4 0 0 0 .8-14.7A10.8 10.8 0 0 0 23.9 30.8 6.7 6.7 0 0 0 16.5 44Z" fill="#fffaf0" />
+            <path d="M18 51.2c6.5-2.6 21.5-2.6 28 0" fill="none" stroke="#8fd0bf" stroke-width="2.6" stroke-linecap="round" opacity="0.92" />
+          </svg>
         </span>
         <span class="brand-copy">
           <strong>Cuaca Kita</strong>
@@ -35,6 +54,29 @@
       </a>
 
       <div class="header-actions">
+        <div class="unit-switch" role="group" aria-label="Satuan suhu dan angin">
+          <button
+            id="unit-c-button"
+            class="unit-option is-active"
+            type="button"
+            data-unit="C"
+            aria-pressed="true"
+            title="Metrik (°C, km/jam)"
+          >
+            °C
+          </button>
+          <button
+            id="unit-f-button"
+            class="unit-option"
+            type="button"
+            data-unit="F"
+            aria-pressed="false"
+            title="Imperial (°F, mph)"
+          >
+            °F
+          </button>
+        </div>
+
         <button
           id="my-location-button"
           class="button button-light"
@@ -44,14 +86,27 @@
           <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pin"></use></svg>
           <span>Lokasi saya</span>
         </button>
+
+        <button
+          id="refresh-weather-button"
+          class="button button-light button-icon-only"
+          type="button"
+          aria-label="Muat ulang data cuaca kota saat ini"
+          title="Muat ulang cuaca"
+        >
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+          <span class="btn-label-desktop">Muat ulang</span>
+        </button>
+
         <button
           id="reset-location-button"
           class="button button-outline"
           type="button"
           aria-label="Kembali ke lokasi awal, Jakarta"
+          title="Reset ke Jakarta"
         >
-          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-refresh"></use></svg>
-          <span>Kembali ke awal</span>
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"></use></svg>
+          <span>Jakarta</span>
         </button>
       </div>
     </div>
@@ -59,18 +114,19 @@
 
   <main id="main-content" class="shell main-content">
     <section class="intro" aria-labelledby="page-title">
-      <div class="intro-copy">
-        <p class="eyebrow">Prakiraan dari Open-Meteo</p>
-        <h1 id="page-title">Cuaca hari ini,<br /><span>tanpa tebak-tebakan.</span></h1>
+      <div class="intro-bar">
+        <div class="intro-copy">
+          <p class="eyebrow">Prakiraan dari Open-Meteo</p>
+          <h1 id="page-title">Cuaca hari ini, <span>tanpa tebak-tebakan.</span></h1>
+        </div>
         <p class="intro-lead">
-          Suhu, angin, kelembapan, dan prakiraan tujuh hari dalam satu tampilan yang tenang.
-          Cari kota mana pun untuk mulai membaca langitnya.
+          Kondisi aktual, tren 24 jam, dan prakiraan tujuh hari dalam satu tampilan yang tenang.
         </p>
       </div>
 
       <div class="search-card">
         <form id="search-form" novalidate>
-          <label for="city-input">Cari kota atau lokasi</label>
+          <label class="visually-hidden" for="city-input">Cari kota atau lokasi</label>
           <div class="search-row">
             <div class="search-input-wrap">
               <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"></use></svg>
@@ -78,26 +134,50 @@
                 id="city-input"
                 name="city"
                 type="search"
-                placeholder="Contoh: Bandung, Tokyo, London"
+                placeholder="Cari kota atau lokasi (ketik untuk saran otomatis)..."
                 autocomplete="off"
                 maxlength="80"
-                aria-describedby="search-hint search-error"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="search-results-list"
+                aria-describedby="search-error"
               />
+              <span id="suggest-spinner" class="input-spinner" hidden aria-hidden="true"></span>
             </div>
             <button id="search-button" class="button button-primary" type="submit">Cari cuaca</button>
           </div>
-          <p id="search-hint" class="field-hint">
-            Gunakan nama kota dalam bahasa Indonesia atau Inggris. Hasil pencarian berasal dari Open-Meteo.
-          </p>
           <p id="search-error" class="field-error" role="alert" hidden></p>
         </form>
 
         <div id="search-results" class="search-results" hidden aria-labelledby="search-results-title">
           <div class="results-head">
-            <p id="search-results-title">Pilih lokasi yang sesuai</p>
-            <span id="search-results-count" class="results-count"></span>
+            <div class="results-head-copy">
+              <p id="search-results-title">Pilih lokasi yang sesuai</p>
+              <span id="search-results-count" class="results-count"></span>
+            </div>
+            <button
+              id="close-results-button"
+              class="results-close-btn"
+              type="button"
+              aria-label="Tutup daftar hasil pencarian"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg>
+              <span>Tutup</span>
+            </button>
           </div>
-          <ul id="search-results-list" class="results-list"></ul>
+          <ul id="search-results-list" class="results-list" role="listbox" aria-label="Saran lokasi"></ul>
+        </div>
+
+        <div class="saved-bar" aria-label="Kota tersimpan">
+          <span class="saved-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star-filled"></use></svg>
+            <span>Tersimpan</span>
+          </span>
+          <ul id="saved-cities-list" class="saved-list"></ul>
+          <p id="saved-empty" class="saved-empty" hidden>
+            Belum ada kota favorit. Klik <strong>Simpan</strong> di kartu cuaca untuk menambahkan.
+          </p>
         </div>
       </div>
     </section>
@@ -136,19 +216,38 @@
               <h2 id="location-name">Jakarta</h2>
               <p id="location-region" class="location-region">DKI Jakarta, Indonesia</p>
             </div>
-            <p id="day-badge" class="day-badge">Siang</p>
+            <div class="current-head-actions">
+              <button
+                id="save-city-button"
+                class="save-city-btn"
+                type="button"
+                aria-pressed="false"
+                aria-label="Simpan kota ke daftar favorit"
+              >
+                <svg class="save-star-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#icon-star"></use>
+                </svg>
+                <span id="save-city-label">Simpan</span>
+              </button>
+              <p id="day-badge" class="day-badge">Siang</p>
+            </div>
           </div>
 
           <div class="current-body">
             <div id="current-icon" class="current-icon" aria-hidden="true"></div>
             <div class="current-reading">
               <p class="current-temperature">
-                <span id="current-temperature">--</span><span class="temperature-unit">°C</span>
+                <span id="current-temperature">--</span><span id="temperature-unit" class="temperature-unit">°C</span>
               </p>
               <p id="current-description" class="current-description">Memuat kondisi...</p>
               <p id="observation-time" class="observation-time">Waktu pengamatan belum tersedia.</p>
             </div>
           </div>
+
+          <p id="weather-insight" class="weather-insight">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"></use></svg>
+            <span id="weather-insight-text">Menganalisis kondisi cuaca dan tren beberapa jam ke depan...</span>
+          </p>
 
           <dl class="hero-facts">
             <div>
@@ -172,7 +271,32 @@
             <h2 id="details-title">Detail hari ini</h2>
           </div>
 
+          <div class="sun-arc-card" aria-label="Jalur matahari hari ini">
+            <div class="sun-arc-head">
+              <span class="sun-arc-title">Jalur matahari</span>
+              <span id="sun-arc-status" class="sun-arc-status">--</span>
+            </div>
+            <div id="sun-arc-visual" class="sun-arc-visual" aria-hidden="true"></div>
+            <div class="sun-arc-times">
+              <span class="sun-time-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sunrise"></use></svg>
+                <span>Terbit <strong id="sunrise">--</strong></span>
+              </span>
+              <span class="sun-time-item sun-time-end">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sunset"></use></svg>
+                <span>Terbenam <strong id="sunset">--</strong></span>
+              </span>
+            </div>
+          </div>
+
           <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun-uv"></use></svg>
+                Indeks UV
+              </dt>
+              <dd id="uv-index">--</dd>
+            </div>
             <div class="detail-item">
               <dt>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-droplet"></use></svg>
@@ -182,17 +306,17 @@
             </div>
             <div class="detail-item">
               <dt>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sunrise"></use></svg>
-                Matahari terbit
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gauge"></use></svg>
+                Tekanan udara
               </dt>
-              <dd id="sunrise">--</dd>
+              <dd id="pressure">--</dd>
             </div>
             <div class="detail-item">
               <dt>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sunset"></use></svg>
-                Matahari terbenam
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cloud-cover"></use></svg>
+                Tutupan awan
               </dt>
-              <dd id="sunset">--</dd>
+              <dd id="cloud-cover">--</dd>
             </div>
             <div class="detail-item detail-timezone">
               <dt>
@@ -213,8 +337,43 @@
             <p class="eyebrow">Per jam</p>
             <h2 id="hourly-title">Prakiraan 24 jam</h2>
           </div>
-          <p class="panel-sub">Waktu setempat · geser untuk melihat semua</p>
+          <div class="hourly-head-controls">
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item">
+                <span class="legend-swatch legend-temp"></span>
+                Suhu
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-rain"></span>
+                Peluang hujan
+              </span>
+            </div>
+            <div class="scroll-controls" aria-label="Geser prakiraan per jam">
+              <button
+                id="hourly-prev-button"
+                class="icon-circle-btn"
+                type="button"
+                aria-label="Geser prakiraan per jam ke kiri"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+              </button>
+              <button
+                id="hourly-next-button"
+                class="icon-circle-btn"
+                type="button"
+                aria-label="Geser prakiraan per jam ke kanan"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              </button>
+            </div>
+          </div>
         </div>
+
+        <div class="hourly-chart-block">
+          <div id="chart-readout" class="chart-readout" aria-live="polite"></div>
+          <div id="hourly-chart" class="hourly-chart"></div>
+        </div>
+
         <ul
           id="hourly-list"
           class="hourly-list"
@@ -229,9 +388,9 @@
             <p class="eyebrow">Seminggu ke depan</p>
             <h2 id="daily-title">Prakiraan 7 hari</h2>
           </div>
-          <p class="panel-sub">Suhu minimum dan maksimum · peluang hujan</p>
+          <p class="panel-sub">Klik hari untuk melihat detail UV, angin, &amp; curah hujan</p>
         </div>
-        <ul id="daily-list" class="daily-list"></ul>
+        <div id="daily-list" class="daily-list"></div>
       </section>
 
       <p class="source-note">
@@ -325,6 +484,9 @@
     <symbol id="icon-refresh" viewBox="0 0 24 24">
       <path d="M20 11a8 8 0 0 0-14.8-4M4 5v5h5M4 13a8 8 0 0 0 14.8 4M20 19v-5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.3h-4.6v5.3H5.5A1.5 1.5 0 0 1 4 19v-8.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    </symbol>
     <symbol id="icon-search" viewBox="0 0 24 24">
       <circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8" />
       <path d="m15.6 15.6 4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -340,6 +502,24 @@
       <path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 3v3M5.6 7.6l2.1 2.1M18.4 7.6l-2.1 2.1M2 13h2M20 13h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       <path d="m9 7 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </symbol>
+    <symbol id="icon-sun-uv" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="icon-gauge" viewBox="0 0 24 24">
+      <path d="M4.5 15.5a8 8 0 1 1 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <path d="m12 14 3.6-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="12" cy="14.5" r="1.4" fill="currentColor" />
+    </symbol>
+    <symbol id="icon-cloud-cover" viewBox="0 0 24 24">
+      <path d="M6.8 17.5h10.8a3.9 3.9 0 0 0 .4-7.7A5.4 5.4 0 0 0 7.6 10.6a3.5 3.5 0 0 0-.8 6.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24">
+      <path d="M12 3.2 13.9 9l5.8 1.9-5.8 1.9L12 18.6l-1.9-5.8-5.8-1.9L10.1 9 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-wind" viewBox="0 0 24 24">
+      <path d="M3 9h11.5a2.5 2.5 0 1 0-2.5-2.5M3 13.5h15a2.5 2.5 0 1 1-2.5 2.5M3 18h8.5a2 2 0 1 1-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
     <symbol id="icon-clock" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8" />
       <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -348,6 +528,21 @@
       <path d="m12 3 9 17H3L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
       <path d="M12 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       <circle cx="12" cy="17" r="1" fill="currentColor" />
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="m12 3.4 2.65 5.38 5.95.86-4.3 4.2 1.02 5.92L12 16.96l-5.32 2.8 1.02-5.92-4.3-4.2 5.95-.86L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-star-filled" viewBox="0 0 24 24">
+      <path d="m12 3.4 2.65 5.38 5.95.86-4.3 4.2 1.02 5.92L12 16.96l-5.32 2.8 1.02-5.92-4.3-4.2 5.95-.86L12 3.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+      <path d="m14.5 6.5-5.5 5.5 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="m9.5 6.5 5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </symbol>
   </svg>
 </body>
