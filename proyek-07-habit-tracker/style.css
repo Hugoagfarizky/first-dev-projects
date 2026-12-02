@@ -24,37 +24,33 @@
   --accent-ink: #ffffff;
   --selection-bg: #dbe4ff;
 
-  /* Architectural Grid & Soft Auras */
-  --grid-line: rgba(25, 26, 29, 0.055);
+  /* Architectural Grid & Pure Blue Spectrum Auras */
+  --grid-line: rgba(25, 26, 29, 0.05);
   --aura-primary: rgba(31, 79, 224, 0.12);
-  --aura-secondary: rgba(14, 165, 233, 0.09);
-  --aura-warm: rgba(245, 158, 11, 0.075);
+  --aura-secondary: rgba(56, 189, 248, 0.1);
+  --aura-deep: rgba(23, 52, 156, 0.06);
 
-  /* Pillar & Habit Tones */
-  --tone-cobalt: #1f4fe0;
-  --tone-cobalt-soft: #ebf0ff;
-  --tone-indigo: #4338ca;
-  --tone-indigo-soft: #eef2ff;
-  --tone-violet: #7c3aed;
-  --tone-violet-soft: #f3ecff;
-  --tone-teal: #0f766e;
-  --tone-teal-soft: #e6f7f5;
-  --tone-amber: #b45309;
-  --tone-amber-soft: #fef3e2;
-  --tone-sky: #0369a1;
-  --tone-sky-soft: #e7f4fd;
-  --tone-rose: #be185d;
-  --tone-rose-soft: #fce7f3;
+  /* Light-to-Deep Blue Tonal Ladder */
+  --blue-100: #e8f3fe;
+  --blue-200: #dbeafe;
+  --blue-300: #93c5fd;
+  --blue-400: #38bdf8;
+  --blue-500: #0284c7;
+  --blue-600: #1f4fe0;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #172554;
+  --slate-blue: #64748b;
   --danger: #c82333;
   --danger-strong: #a21a28;
   --danger-soft: #fef0f1;
 
-  /* Cobalt Consistency Heatmap */
-  --heat-0: #eeece4;
-  --heat-1: #d5e1ff;
-  --heat-2: #92b2ff;
-  --heat-3: #4b79f0;
-  --heat-4: #1f4fe0;
+  /* Light-to-Deep Blue Consistency Heatmap */
+  --heat-0: #edf0f5;
+  --heat-1: #cfe2ff;
+  --heat-2: #8ab4ff;
+  --heat-3: #3b6ef5;
+  --heat-4: #17349c;
 
   /* Elevation & Depth */
   --shadow-xs: 0 1px 2px rgba(25, 26, 29, 0.04);
@@ -127,7 +123,7 @@ body {
   background-image:
     radial-gradient(ellipse 56% 52% at 80% 18%, var(--aura-primary), transparent 72%),
     radial-gradient(ellipse 44% 46% at 14% 14%, var(--aura-secondary), transparent 70%),
-    radial-gradient(ellipse 38% 36% at 52% 66%, var(--aura-warm), transparent 72%),
+    radial-gradient(ellipse 38% 36% at 52% 66%, var(--aura-deep), transparent 72%),
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: auto, auto, auto, 44px 44px, 44px 44px;
@@ -614,12 +610,12 @@ a {
 }
 
 .save-state[data-state="warning"] {
-  border-color: rgba(180, 83, 9, 0.35);
-  color: var(--tone-amber);
+  border-color: rgba(30, 64, 175, 0.32);
+  color: var(--blue-800);
 }
 
 .save-state[data-state="warning"] .save-dot {
-  background: var(--tone-amber);
+  background: var(--blue-800);
 }
 
 .save-state[data-state="error"],
@@ -797,7 +793,7 @@ h1:focus {
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--tone-sky), var(--tone-violet));
+  background: linear-gradient(90deg, var(--blue-900), var(--accent), var(--blue-400));
 }
 
 .daily-ring-card.is-complete {
@@ -895,7 +891,7 @@ h1:focus {
   width: var(--progress, 0%);
   height: 100%;
   border-radius: var(--radius-xs);
-  background: linear-gradient(90deg, var(--accent), var(--tone-sky));
+  background: linear-gradient(90deg, var(--blue-800), var(--accent), var(--blue-400));
   transition: width var(--transition-slow);
 }
 
@@ -937,23 +933,23 @@ h1:focus {
 }
 
 .metric-icon-green {
-  background: var(--tone-cobalt-soft);
-  color: var(--tone-cobalt);
+  background: var(--blue-100);
+  color: var(--blue-500);
 }
 
 .metric-icon-teal {
-  background: var(--tone-teal-soft);
-  color: var(--tone-teal);
+  background: var(--accent-soft);
+  color: var(--blue-600);
 }
 
 .metric-icon-amber {
-  background: var(--tone-amber-soft);
-  color: var(--tone-amber);
+  background: #e4ecff;
+  color: var(--blue-800);
 }
 
 .metric-icon-plum {
-  background: var(--tone-violet-soft);
-  color: var(--tone-violet);
+  background: #e1e7f6;
+  color: var(--blue-900);
 }
 
 .metric-body {
@@ -1327,9 +1323,9 @@ h1:focus {
 }
 
 .streak-chip.is-active {
-  border-color: rgba(180, 83, 9, 0.28);
-  background: var(--tone-amber-soft);
-  color: var(--tone-amber);
+  border-color: rgba(31, 79, 224, 0.24);
+  background: var(--accent-soft);
+  color: var(--blue-800);
 }
 
 .streak-chip svg {
@@ -2190,7 +2186,7 @@ h1:focus {
 }
 
 .calendar-day.has-archived .day-dot {
-  background: var(--tone-amber);
+  background: var(--slate-blue);
 }
 
 .day-count {
@@ -2254,7 +2250,7 @@ h1:focus {
 }
 
 .legend-archived {
-  background: var(--tone-amber);
+  background: var(--slate-blue);
 }
 
 /* Day Panel */
@@ -2467,14 +2463,14 @@ h1:focus {
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--tone-sky), var(--tone-violet));
+  background: linear-gradient(90deg, var(--blue-900), var(--accent), var(--blue-400));
 }
 
 .best-streak-number {
   display: inline-flex;
   align-items: baseline;
   gap: 0.5rem;
-  color: var(--tone-amber);
+  color: var(--accent);
 }
 
 .best-streak-number svg {

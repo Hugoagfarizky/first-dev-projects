@@ -4,14 +4,14 @@ Ritme is a local-first habit tracker workbench that runs entirely in the browser
 
 ## Features
 
-- **Modern Studio Editorial Theme (Project 01 Aesthetic)**: Strictly light alabaster canvas (`#faf9f5`) with a subtle `44px` architectural blueprint grid and soft luminous cobalt aura, pure white (`#ffffff`) elevated cards, Electric Studio Cobalt (`#1f4fe0`) primary accent, bold geometric sans-serif headings paired with underlined italic serif emphasis, monospace metadata/KPI numerals (`tabular-nums`), sliding underline navigation, and `2px` cobalt-sky-violet top accent rails on signature stage panels.
+- **Modern Monochrome Blue Studio Theme (Project 01 Aesthetic)**: Strictly light alabaster canvas (`#faf9f5`) with a subtle `44px` architectural blueprint grid and pure blue spectrum aura, pure white (`#ffffff`) elevated cards, a cohesive light-to-deep blue tonal ladder (Sky `#0284c7` → Cobalt `#1f4fe0` → Deep Navy `#172554`), bold geometric sans-serif headings paired with underlined italic serif emphasis, monospace metadata/KPI numerals (`tabular-nums`), sliding underline navigation, and `2px` navy-cobalt-sky top accent rails on signature stage panels.
 - **Dashboard with SVG Completion Ring & Quick-Add**:
   - Animated SVG daily progress ring, Bento KPI summary strip (active habits, completed today, running streak, 7-day consistency), and interactive 7-day rhythm bar chart (click any day to jump directly to that date in the Calendar).
   - Inline **Tambah cepat** bar (`Enter` to create a daily habit with session picker, or **Detail** to open the full modal with the draft title preserved).
   - Curated 1-click **starter templates** in the empty state while still starting clean with zero pre-populated sample data.
   - Session filters (*Semua*, *Belum*, *Pagi*, *Siang*, *Malam*) and sorting (*Sesi waktu*, *Belum selesai dulu*, *Streak tertinggi*, *Nama A–Z*).
 - **Daily or Weekly Habits with Sessions & 7-Day Card Strips**:
-  - Create, edit, archive, reactivate, and delete habits with category, time-of-day session (*Kapan saja*, *Pagi*, *Siang*, *Sore & Malam*), 6 studio accent colors (*Kobalt*, *Teal*, *Langit*, *Amber*, *Mawar*, *Violet* — with legacy `pine` preserved for backward compatibility), optional description (`0/280`), and daily or weekly schedules with quick presets (*Sen–Jum*, *Sab–Min*, *Sen, Rab, Jum*).
+  - Create, edit, archive, reactivate, and delete habits with category, time-of-day session (*Kapan saja*, *Pagi*, *Siang*, *Sore & Malam*), 6 light-to-deep blue accent shades (*Langit*, *Biru Laut*, *Kobalt*, *Safir*, *Biru Tua*, *Dongker* — backward-compatible with all legacy `v1` color IDs), optional description (`0/280`), and daily or weekly schedules with quick presets (*Sen–Jum*, *Sab–Min*, *Sen, Rab, Jum*).
   - Each habit card includes an interactive **7-day mini check-in strip** for direct toggling without leaving the Habits view, plus a 30-day consistency bar and current streak indicator.
 - **Search, Multi-Facet Filtering & Sorting**:
   - Semantic `<search>` bar (`/`) matching both habit names and descriptions (`Esc` to clear, IME-safe).

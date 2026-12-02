@@ -1307,7 +1307,7 @@ export function populateHabitForm(form, habit, draft = null) {
   form.category.value = habit?.category || "health";
   form.time.value = habit?.timeOfDay ?? draft?.timeOfDay ?? "anytime";
   const formColor =
-    habit?.color === "pine" ? "teal" : habit?.color || "cobalt";
+    habit?.color === "pine" ? "cobalt" : habit?.color || "cobalt";
   setRadio(form, "color", formColor);
   setRadio(form, "frequency", habit?.frequency.type || "daily");
   const selectedDays = new Set(habit?.frequency.days || []);

@@ -35,13 +35,13 @@ export const FREQUENCY_LABELS = Object.freeze({
 });
 
 export const COLOR_OPTIONS = Object.freeze([
+  { id: "sky", label: "Langit", hex: "#0284c7", soft: "#e6f4fe" },
+  { id: "teal", label: "Biru Laut", hex: "#0369a1", soft: "#e4f1fb" },
   { id: "cobalt", label: "Kobalt", hex: "#1f4fe0", soft: "#ebf0ff" },
-  { id: "teal", label: "Teal", hex: "#0f766e", soft: "#e6f7f5" },
-  { id: "sky", label: "Langit", hex: "#0369a1", soft: "#e7f4fd" },
-  { id: "amber", label: "Amber", hex: "#b45309", soft: "#fef3e2" },
-  { id: "rose", label: "Mawar", hex: "#be185d", soft: "#fce7f3" },
-  { id: "plum", label: "Violet", hex: "#7c3aed", soft: "#f3ecff" },
-  { id: "pine", label: "Pinus", hex: "#0f766e", soft: "#e6f7f5" },
+  { id: "amber", label: "Safir", hex: "#1d4ed8", soft: "#e6eeff" },
+  { id: "rose", label: "Biru Tua", hex: "#1e40af", soft: "#e3e9fb" },
+  { id: "plum", label: "Dongker", hex: "#172554", soft: "#e1e6f4" },
+  { id: "pine", label: "Kobalt", hex: "#1f4fe0", soft: "#ebf0ff" },
 ]);
 export const COLOR_MAP = Object.freeze(
   Object.fromEntries(COLOR_OPTIONS.map((color) => [color.id, color])),
@@ -62,7 +62,7 @@ export const STARTER_TEMPLATES = Object.freeze([
     name: "Minum 8 gelas air",
     description: "Jaga hidrasi tubuh secara bertahap sepanjang hari.",
     category: "health",
-    color: "teal",
+    color: "sky",
     timeOfDay: "anytime",
     frequency: { type: "daily", days: [] },
   },
@@ -71,7 +71,7 @@ export const STARTER_TEMPLATES = Object.freeze([
     name: "Membaca 15 menit",
     description: "Luangkan waktu membaca buku tanpa gangguan layar.",
     category: "learning",
-    color: "plum",
+    color: "rose",
     timeOfDay: "evening",
     frequency: { type: "daily", days: [] },
   },
@@ -80,7 +80,7 @@ export const STARTER_TEMPLATES = Object.freeze([
     name: "Tulis 3 prioritas kerja",
     description: "Tetapkan tiga fokus utama sebelum membuka pesan.",
     category: "productivity",
-    color: "amber",
+    color: "plum",
     timeOfDay: "morning",
     frequency: { type: "weekly", days: [1, 2, 3, 4, 5] },
   },
