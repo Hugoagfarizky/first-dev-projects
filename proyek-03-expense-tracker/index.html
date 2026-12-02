@@ -1,298 +1,561 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense Tracker — Catatan keuangan pribadi</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
+  </script>
+  <title>Expense Tracker — Personal cash-flow ledger</title>
   <meta
     name="description"
-    content="Expense Tracker adalah aplikasi pencatatan pemasukan dan pengeluaran pribadi yang menyimpan data secara lokal di browser."
+    content="Expense Tracker is a calm, local-first personal income and expense workspace built with semantic HTML, modern CSS, and vanilla JavaScript."
   />
   <link
     rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23173e2c'/%3E%3Cpath d='M28 36h44M28 50h30M28 64h38' fill='none' stroke='%23f7f4eb' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='72' cy='66' r='9' fill='%23d9a441'/%3E%3C/svg%3E"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='22' y1='18' x2='52' y2='110' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230F5132'/%3E%3Cstop offset='100%25' stop-color='%2315803D'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='30' y1='18' x2='114' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2316A34A'/%3E%3Cstop offset='100%25' stop-color='%2334D399'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='24' y1='56' x2='96' y2='76' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23D97706'/%3E%3Cstop offset='100%25' stop-color='%23FBBF24'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='16' y1='90' x2='104' y2='110' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2315803D'/%3E%3Cstop offset='100%25' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='34,20 56,20 42,108 20,108' fill='url(%23a)'/%3E%3Cpolygon points='34,20 112,20 109,40 31,40' fill='url(%23b)'/%3E%3Cpolygon points='28,55 96,55 93,75 25,75' fill='url(%23c)'/%3E%3Cpolygon points='20,88 104,88 101,108 17,108' fill='url(%23d)'/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#main-content" aria-label="Expense Tracker — kembali ke atas">
-        Expense<span class="brand-accent">Tracker</span><span class="brand-dot">.</span>
-      </a>
+  <div class="app-shell">
+    <aside class="sidebar bento-sidebar" aria-label="Ledger navigation">
+      <div class="sidebar-top">
+        <a class="brand" href="#main-content" aria-label="Expense Tracker — back to top">
+          <!-- Slanted layered-blade E ledger mark (sibling of TaskFlow, Vaulty & Kairo) -->
+          <svg
+            class="brand-logo"
+            viewBox="0 0 128 128"
+            width="34"
+            height="34"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="et-stem" x1="22" y1="20" x2="52" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F5132" />
+                <stop offset="100%" stop-color="#15803D" />
+              </linearGradient>
+              <linearGradient id="et-top-blade" x1="30" y1="20" x2="112" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15803D" />
+                <stop offset="55%" stop-color="#16A34A" />
+                <stop offset="100%" stop-color="#34D399" />
+              </linearGradient>
+              <linearGradient id="et-mid-blade" x1="25" y1="55" x2="96" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#D97706" />
+                <stop offset="100%" stop-color="#FBBF24" />
+              </linearGradient>
+              <linearGradient id="et-low-blade" x1="17" y1="88" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15803D" />
+                <stop offset="100%" stop-color="#10B981" />
+              </linearGradient>
+              <linearGradient id="et-fold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#052E16" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#052E16" stop-opacity="0.04" />
+              </linearGradient>
+            </defs>
+            <polygon points="34,20 56,20 42,108 20,108" fill="url(#et-stem)" />
+            <polygon points="32,40 53,40 50,56 29,56" fill="url(#et-fold)" />
+            <polygon points="26,75 47,75 44,90 23,90" fill="url(#et-fold)" />
+            <polygon points="34,20 112,20 109,40 31,40" fill="url(#et-top-blade)" />
+            <polygon points="28,55 96,55 93,75 25,75" fill="url(#et-mid-blade)" />
+            <polygon points="20,88 104,88 101,108 17,108" fill="url(#et-low-blade)" />
+          </svg>
+          <span class="brand-wordmark">
+            <span class="brand-name">ExpenseTracker</span>
+            <span class="brand-tag">Personal Ledger</span>
+          </span>
+        </a>
 
-      <nav class="top-nav" aria-label="Navigasi utama">
-        <a href="#ringkasan">Ringkasan</a>
-        <a href="#riwayat">Riwayat</a>
+        <button id="theme-toggle-mobile" class="theme-toggle theme-toggle-mobile" type="button">
+          <span class="theme-option theme-option-dark">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-option-light">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="Ledger views">
+        <button class="nav-item is-active" type="button" data-view="all" aria-current="page">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+            </svg>
+            <span>All Activity</span>
+          </span>
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="income">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <path d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Income</span>
+          </span>
+          <span class="nav-count" id="count-income">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="expense">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <path d="M12 5v14m0 0-5.5-5.5M12 19l5.5-5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Expenses</span>
+          </span>
+          <span class="nav-count" id="count-expense">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="month">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+              <path d="M8 3v4M16 3v4M3.5 10h17" stroke-linecap="round" />
+            </svg>
+            <span>This Month</span>
+          </span>
+          <span class="nav-count" id="count-month">0</span>
+        </button>
       </nav>
 
-      <div class="header-actions">
-        <p class="today-label" id="today-label">Hari ini</p>
-        <button class="button button-primary" id="new-transaction-button" type="button">
-          <span aria-hidden="true">+</span> Catat Transaksi
-        </button>
+      <div class="sidebar-bottom">
+        <div class="sidebar-meta">
+          <p class="shortcut-line">
+            <kbd class="keycap">N</kbd> log entry
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <kbd class="keycap">/</kbd> search
+          </p>
+          <p class="storage-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Local storage · Offline</span>
+          </p>
+        </div>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <main class="main" id="main-content">
-    <section class="intro" aria-labelledby="page-title">
-      <div class="intro-copy">
-        <p class="eyebrow">Keuangan pribadi</p>
-        <h1 id="page-title">Uang Anda,<br /><em>lebih terlihat.</em></h1>
-      </div>
-      <p class="intro-note">
-        Catat pemasukan dan pengeluaran, pahami ke mana uang pergi, dan lihat
-        kondisi keuangan Anda dalam satu tempat yang tenang.
-      </p>
-    </section>
-
-    <div class="storage-banner" id="storage-banner" role="alert" hidden>
-      <div>
-        <strong>Penyimpanan bermasalah</strong>
-        <p id="storage-message"></p>
-      </div>
-    </div>
-
-    <div class="sample-banner" id="sample-banner" role="region" aria-label="Informasi data contoh" hidden>
-      <div>
-        <strong>Data contoh</strong>
-        <p>Beberapa transaksi contoh disiapkan agar Anda bisa melihat cara kerja Expense Tracker. Hapus kapan saja saat siap memakai data sendiri.</p>
-      </div>
-      <button class="button button-quiet button-small" id="remove-samples" type="button">
-        Hapus Data Contoh
-      </button>
-    </div>
-
-    <section class="summary-grid" id="ringkasan" aria-label="Ringkasan keuangan">
-      <article class="summary-card balance-card">
-        <div class="card-top">
-          <span class="card-label">Saldo bersih</span>
-          <span class="balance-status" id="balance-status">Seimbang</span>
-        </div>
-        <p class="balance-value" id="stat-balance">Rp0</p>
-        <div class="balance-breakdown">
-          <span>Masuk <strong id="balance-income">Rp0</strong></span>
-          <span>Keluar <strong id="balance-expense">Rp0</strong></span>
-        </div>
-        <p class="balance-note">Pemasukan dikurangi pengeluaran.</p>
-      </article>
-
-      <article class="summary-card income-card">
-        <div class="card-top">
-          <span class="card-label">Total pemasukan</span>
-          <span class="stat-icon stat-icon-income" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 4v16M6 10l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </div>
-        <p class="stat-value" id="stat-income">Rp0</p>
-        <p class="stat-meta"><span id="stat-income-count">0 transaksi</span> · sepanjang waktu</p>
-      </article>
-
-      <article class="summary-card expense-card">
-        <div class="card-top">
-          <span class="card-label">Total pengeluaran</span>
-          <span class="stat-icon stat-icon-expense" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 4v16M6 14l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </div>
-        <p class="stat-value" id="stat-expense">Rp0</p>
-        <p class="stat-meta"><span id="stat-expense-count">0 transaksi</span> · sepanjang waktu</p>
-      </article>
-    </section>
-
-    <section class="analytics-grid" aria-label="Analisis keuangan">
-      <article class="panel chart-panel">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">Analisis</p>
-            <h2>Pengeluaran per kategori</h2>
-          </div>
-          <span class="panel-pill">Semua waktu</span>
-        </div>
-
-        <div class="chart-content">
-          <div class="donut-wrap">
-            <svg
-              class="donut"
-              id="expense-chart"
-              viewBox="0 0 120 120"
-              role="img"
-              aria-labelledby="chart-title"
-            >
-              <title id="chart-title">Pengeluaran per kategori</title>
-              <circle class="donut-track" cx="60" cy="60" r="46"></circle>
-              <g id="donut-segments"></g>
-            </svg>
-            <div class="donut-center">
-              <span>Total keluar</span>
-              <strong id="chart-total">Rp0</strong>
-            </div>
+    <main class="main" id="main-content" tabindex="-1">
+      <div class="main-inner">
+        <header class="topbar">
+          <div class="topbar-heading">
+            <h1 id="view-title">All Activity</h1>
+            <p class="topbar-subtitle">
+              <span id="today-label">Today</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="topbar-status">0 entries logged</span>
+            </p>
           </div>
 
-          <div class="chart-details">
-            <ul class="chart-legend" id="chart-legend"></ul>
-            <p class="chart-summary" id="chart-summary">Belum ada pengeluaran untuk divisualisasikan.</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="panel recent-panel">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">Terbaru</p>
-            <h2>Transaksi terakhir</h2>
-          </div>
-          <a class="text-link" href="#riwayat">Lihat riwayat</a>
-        </div>
-        <ul class="recent-list" id="recent-list"></ul>
-        <p class="recent-empty" id="recent-empty">Belum ada transaksi. Mulai dengan mencatat pemasukan atau pengeluaran pertama Anda.</p>
-      </article>
-    </section>
-
-    <section class="history-section" id="riwayat" aria-labelledby="history-title">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Catatan</p>
-          <h2 id="history-title">Riwayat transaksi</h2>
-          <p class="history-summary" id="history-summary" role="status" aria-live="polite">0 transaksi</p>
-        </div>
-        <button class="button button-danger-quiet" id="clear-all-button" type="button" hidden>
-          Hapus semua
-        </button>
-      </div>
-
-      <div class="filters" role="search" aria-label="Filter transaksi">
-        <div class="filters-grid">
-          <div class="filter-field filter-search">
-            <label for="search-input">Pencarian</label>
-            <div class="search-control">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
+          <div class="topbar-controls">
+            <search class="search-box">
+              <label class="visually-hidden" for="search-input">Search transactions by description or category</label>
+              <svg
+                class="search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" stroke-linecap="round" />
               </svg>
               <input
                 id="search-input"
                 type="search"
-                placeholder="Cari deskripsi transaksi..."
+                placeholder="Search transactions..."
                 autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
                 spellcheck="false"
+                enterkeyhint="search"
               />
+              <kbd class="keycap search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+              <button
+                class="search-clear"
+                id="clear-search"
+                type="button"
+                aria-label="Clear search"
+                hidden
+              >&times;</button>
+            </search>
+
+            <button class="button button-primary button-pill" id="new-transaction-button" type="button">
+              <span class="button-plus" aria-hidden="true">+</span>
+              <span>Log Entry</span>
+            </button>
+
+            <button id="theme-toggle" class="theme-toggle theme-toggle-desktop" type="button">
+              <span class="theme-option theme-option-dark">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span class="visually-hidden">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-light">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                <span class="visually-hidden">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <section class="bento-overview" id="overview" aria-label="Financial summary">
+          <article class="bento-hero balance-hero">
+            <div class="balance-hero-top">
+              <span class="hero-kicker">Net balance</span>
+              <div class="hero-pills">
+                <span class="balance-status" id="balance-status">Balanced</span>
+                <span class="savings-pill" id="savings-rate" hidden>0% saved</span>
+              </div>
+            </div>
+
+            <p class="balance-value" id="stat-balance">Rp0</p>
+
+            <div class="cashflow-bar" aria-hidden="true">
+              <span class="cashflow-in" id="cashflow-in-bar"></span>
+              <span class="cashflow-out" id="cashflow-out-bar"></span>
+            </div>
+
+            <div class="balance-breakdown">
+              <span>In <strong id="balance-income">Rp0</strong></span>
+              <span>Out <strong id="balance-expense">Rp0</strong></span>
+            </div>
+          </article>
+
+          <div class="metrics-grid">
+            <button class="bento-card metric-tile" type="button" data-stat-view="income" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label">Total income</span>
+                <span class="metric-dot dot-income" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value value-income" id="stat-income">Rp0</span>
+              <span class="metric-note" id="stat-income-meta">0 entries</span>
+            </button>
+
+            <button class="bento-card metric-tile" type="button" data-stat-view="expense" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label">Total expenses</span>
+                <span class="metric-dot dot-expense" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value value-expense" id="stat-expense">Rp0</span>
+              <span class="metric-note" id="stat-expense-meta">0 entries</span>
+            </button>
+
+            <button class="bento-card metric-tile" type="button" data-stat-view="month" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label" id="month-tile-label">This month</span>
+                <span class="metric-dot dot-amber" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value" id="stat-month-net">Rp0</span>
+              <span class="metric-note" id="stat-month-meta">0 entries</span>
+            </button>
+          </div>
+        </section>
+
+        <form class="bento-card quick-add" id="quick-add-form" novalidate aria-label="Quick log transaction">
+          <div class="quick-type-toggle" role="group" aria-label="Quick transaction type">
+            <button
+              class="quick-type-btn is-active"
+              type="button"
+              data-quick-type="expense"
+              aria-pressed="true"
+            >
+              Out
+            </button>
+            <button
+              class="quick-type-btn"
+              type="button"
+              data-quick-type="income"
+              aria-pressed="false"
+            >
+              In
+            </button>
+          </div>
+
+          <div class="quick-amount-wrap">
+            <span class="quick-currency" aria-hidden="true">Rp</span>
+            <label class="visually-hidden" for="quick-amount">Quick amount</label>
+            <input
+              id="quick-amount"
+              name="amount"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="Amount"
+              aria-invalid="false"
+              data-error="quick-error"
+            />
+          </div>
+
+          <div class="select-shell quick-select-shell">
+            <label class="visually-hidden" for="quick-category">Quick category</label>
+            <select id="quick-category" name="category" aria-label="Quick category"></select>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="quick-desc-wrap">
+            <label class="visually-hidden" for="quick-description">Quick description</label>
+            <input
+              id="quick-description"
+              name="description"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="Note (e.g. lunch, coffee, freelance)..."
+              aria-invalid="false"
+              data-error="quick-error"
+            />
+          </div>
+
+          <button class="button button-primary button-pill button-compact" type="submit">Add</button>
+
+          <p class="quick-error" id="quick-error" hidden></p>
+        </form>
+
+        <div class="banner banner-danger" id="storage-banner" role="alert" hidden>
+          <div class="banner-copy">
+            <strong>Storage issue</strong>
+            <p id="storage-message"></p>
+          </div>
+        </div>
+
+        <div class="banner banner-info" id="sample-banner" hidden>
+          <p class="banner-inline">
+            <strong>Sample entries</strong> — preloaded so you can explore the ledger. Remove anytime to start fresh.
+          </p>
+          <button class="button button-quiet button-pill button-small" id="remove-samples" type="button">
+            Remove samples
+          </button>
+        </div>
+
+        <section class="analytics-grid" aria-label="Spending insights and recent activity">
+          <article class="bento-card panel chart-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Breakdown</p>
+                <h2>Expenses by category</h2>
+              </div>
+              <div class="scope-switch" role="group" aria-label="Chart time range">
+                <button class="scope-btn is-active" type="button" data-chart-scope="all" aria-pressed="true">
+                  All time
+                </button>
+                <button class="scope-btn" type="button" data-chart-scope="month" aria-pressed="false">
+                  This month
+                </button>
+              </div>
+            </div>
+
+            <div class="chart-content">
+              <div class="donut-wrap">
+                <svg
+                  class="donut"
+                  id="expense-chart"
+                  viewBox="0 0 120 120"
+                  role="img"
+                  aria-labelledby="chart-title"
+                >
+                  <title id="chart-title">Expenses by category</title>
+                  <circle class="donut-track" cx="60" cy="60" r="46"></circle>
+                  <g id="donut-segments"></g>
+                </svg>
+                <div class="donut-center">
+                  <span>Spent</span>
+                  <strong id="chart-total">Rp0</strong>
+                </div>
+              </div>
+
+              <div class="chart-details">
+                <ul class="chart-legend" id="chart-legend" role="list"></ul>
+                <p class="chart-summary" id="chart-summary">No expenses yet to visualize.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card panel recent-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Latest</p>
+                <h2>Recent activity</h2>
+              </div>
+              <a class="text-link" href="#history">Full ledger</a>
+            </div>
+            <ul class="recent-list" id="recent-list" role="list"></ul>
+            <p class="recent-empty" id="recent-empty">
+              No transactions yet. Log your first income or expense to populate the ledger.
+            </p>
+          </article>
+        </section>
+
+        <section class="bento-card workspace-sheet" id="history" aria-labelledby="history-title">
+          <div class="sheet-header">
+            <div class="sheet-heading">
+              <h2 id="history-title">Transaction history</h2>
+              <p class="history-summary" id="history-summary" role="status" aria-live="polite">0 transactions</p>
+            </div>
+
+            <div class="sheet-actions">
+              <span class="filtered-net" id="filtered-net" hidden></span>
+              <button class="button button-quiet button-pill button-small" id="export-csv-button" type="button" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Export CSV</span>
+              </button>
+              <button class="button button-danger-quiet button-pill button-small" id="clear-all-button" type="button" hidden>
+                Clear all
+              </button>
             </div>
           </div>
 
-          <div class="filter-field">
-            <label for="filter-type">Jenis</label>
-            <select id="filter-type">
-              <option value="all">Semua jenis</option>
-              <option value="income">Pemasukan</option>
-              <option value="expense">Pengeluaran</option>
-            </select>
+          <div class="filters-bar" role="region" aria-label="Filter and sort transactions">
+            <div class="filter-field">
+              <label for="filter-type">Type</label>
+              <div class="select-shell">
+                <select id="filter-type" name="filterType">
+                  <option value="all">All types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-category">Category</label>
+              <div class="select-shell">
+                <select id="filter-category" name="filterCategory">
+                  <option value="all">All categories</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-from">From</label>
+              <input id="filter-from" type="date" />
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-to">To</label>
+              <input id="filter-to" type="date" />
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-sort">Sort by</label>
+              <div class="select-shell">
+                <select id="filter-sort" name="filterSort">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="highest">Highest amount</option>
+                  <option value="lowest">Lowest amount</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-reset-wrap">
+              <button class="button button-quiet button-pill button-small" id="clear-filters" type="button" disabled>
+                Reset
+              </button>
+            </div>
           </div>
 
-          <div class="filter-field">
-            <label for="filter-category">Kategori</label>
-            <select id="filter-category">
-              <option value="all">Semua kategori</option>
-            </select>
+          <p class="filter-error" id="filter-error" role="alert" hidden></p>
+
+          <div class="tx-table" id="transaction-table">
+            <div class="tx-head" aria-hidden="true">
+              <span>Date</span>
+              <span>Description</span>
+              <span>Category</span>
+              <span>Type</span>
+              <span class="tx-head-amount">Amount</span>
+              <span class="tx-head-actions">Actions</span>
+            </div>
+            <ul class="tx-list" id="transaction-list" role="list" aria-labelledby="history-title"></ul>
           </div>
 
-          <div class="filter-field">
-            <label for="filter-from">Dari tanggal</label>
-            <input id="filter-from" type="date" />
-          </div>
-
-          <div class="filter-field">
-            <label for="filter-to">Sampai tanggal</label>
-            <input id="filter-to" type="date" />
-          </div>
-
-          <div class="filter-field">
-            <label for="filter-sort">Urutan</label>
-            <select id="filter-sort">
-              <option value="newest">Tanggal terbaru</option>
-              <option value="oldest">Tanggal terlama</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="filters-foot">
-          <p class="filter-error" id="filter-error" role="alert"></p>
-          <button class="button button-quiet button-small" id="clear-filters" type="button">
-            Hapus Filter
-          </button>
-        </div>
+          <section class="empty-state" id="history-empty" aria-labelledby="empty-title" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" />
+                <path d="M4 9.5h16M8 14h4.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3 id="empty-title">No transactions yet</h3>
+            <p id="empty-message">Log your first income or expense to start tracking your cash flow.</p>
+            <button class="button button-primary button-pill" id="empty-action" type="button" data-mode="create">
+              Log Entry
+            </button>
+          </section>
+        </section>
       </div>
+    </main>
+  </div>
 
-      <div class="tx-table" id="transaction-table">
-        <div class="tx-head" aria-hidden="true">
-          <span>Tanggal</span>
-          <span>Deskripsi</span>
-          <span>Kategori</span>
-          <span>Jenis</span>
-          <span class="tx-head-amount">Nominal</span>
-          <span class="tx-head-actions">Aksi</span>
-        </div>
-        <ul class="tx-list" id="transaction-list" aria-labelledby="history-title"></ul>
-      </div>
-
-      <div class="empty-state" id="history-empty" hidden>
-        <div class="empty-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z"></path>
-            <path d="M4 9h16M8 13h4" stroke-linecap="round"></path>
-          </svg>
-        </div>
-        <h3 id="empty-title">Belum ada transaksi</h3>
-        <p id="empty-message">Catat pemasukan atau pengeluaran pertama Anda untuk mulai melihat ringkasan keuangan.</p>
-        <button class="button button-primary" id="empty-action" type="button" data-mode="create">
-          Catat Transaksi
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <p>Expense Tracker · Data tersimpan lokal di browser Anda.</p>
-    <p>Dibuat untuk latihan vibecoding. Tanpa akun, backend, atau layanan finansial.</p>
-  </footer>
-
-  <dialog class="modal" id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+  <dialog class="modal" id="transaction-dialog" closedby="any" aria-labelledby="transaction-dialog-title">
     <form class="modal-card" id="transaction-form" novalidate>
       <div class="modal-head">
         <div>
-          <p class="eyebrow">Transaksi</p>
-          <h2 id="transaction-dialog-title">Transaksi Baru</h2>
+          <p class="modal-kicker">Ledger entry</p>
+          <h1 id="transaction-dialog-title">New Transaction</h1>
         </div>
-        <button class="icon-button" id="close-transaction-dialog" type="button" aria-label="Tutup dialog">
+        <button class="icon-button" id="close-transaction-dialog" type="button" aria-label="Close dialog">
           &times;
         </button>
       </div>
 
-      <fieldset class="type-fieldset" aria-describedby="transaction-type-error">
-        <legend>Jenis transaksi</legend>
+      <fieldset class="type-fieldset" data-error="transaction-type-error">
+        <legend>Transaction type</legend>
         <div class="type-switch">
           <label class="type-option" for="type-expense">
-            <input id="type-expense" type="radio" name="type" value="expense" checked />
-            <span>Pengeluaran</span>
+            <input id="type-expense" type="radio" name="type" value="expense" checked data-error="transaction-type-error" />
+            <span>Expense</span>
           </label>
           <label class="type-option" for="type-income">
-            <input id="type-income" type="radio" name="type" value="income" />
-            <span>Pemasukan</span>
+            <input id="type-income" type="radio" name="type" value="income" data-error="transaction-type-error" />
+            <span>Income</span>
           </label>
         </div>
-        <p class="field-error" id="transaction-type-error" role="alert"></p>
+        <p class="field-error" id="transaction-type-error"></p>
       </fieldset>
 
       <div class="form-grid">
         <div class="field">
-          <label for="amount">Nominal <span class="required" aria-hidden="true">*</span></label>
+          <label for="amount">Amount <span class="required" aria-hidden="true">*</span></label>
           <div class="amount-control">
             <span aria-hidden="true">Rp</span>
             <input
@@ -301,66 +564,114 @@
               type="text"
               inputmode="numeric"
               autocomplete="off"
+              enterkeyhint="done"
+              required
+              autofocus
               placeholder="0"
-              aria-describedby="amount-error"
+              aria-invalid="false"
+              data-error="amount-error"
             />
           </div>
-          <p class="field-error" id="amount-error" role="alert"></p>
+          <div class="preset-row" role="group" aria-label="Quick amount presets">
+            <button class="preset-chip" type="button" data-amount-preset="25000">25k</button>
+            <button class="preset-chip" type="button" data-amount-preset="50000">50k</button>
+            <button class="preset-chip" type="button" data-amount-preset="100000">100k</button>
+            <button class="preset-chip" type="button" data-amount-preset="500000">500k</button>
+          </div>
+          <p class="field-error" id="amount-error"></p>
         </div>
 
         <div class="field">
-          <label for="category">Kategori</label>
-          <select id="category" name="category" aria-describedby="category-error"></select>
-          <p class="field-error" id="category-error" role="alert"></p>
+          <label for="category">Category</label>
+          <div class="select-shell">
+            <select id="category" name="category" aria-invalid="false" data-error="category-error"></select>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <p class="field-error" id="category-error"></p>
         </div>
 
         <div class="field">
-          <label for="transaction-date">Tanggal</label>
-          <input id="transaction-date" name="date" type="date" aria-describedby="date-error" />
-          <p class="field-error" id="date-error" role="alert"></p>
+          <label for="transaction-date">Date</label>
+          <input
+            id="transaction-date"
+            name="date"
+            type="date"
+            required
+            aria-invalid="false"
+            data-error="date-error"
+          />
+          <div class="preset-row" role="group" aria-label="Quick date presets">
+            <button class="preset-chip" type="button" data-date-preset="today" aria-pressed="false">Today</button>
+            <button class="preset-chip" type="button" data-date-preset="yesterday" aria-pressed="false">Yesterday</button>
+            <button class="preset-chip" type="button" data-date-preset="week-ago" aria-pressed="false">7 days ago</button>
+          </div>
+          <p class="field-error" id="date-error"></p>
         </div>
 
         <div class="field">
-          <label for="description">Deskripsi <span class="optional">(opsional)</span></label>
+          <div class="field-label-row">
+            <label for="description">Description <span class="optional">(optional)</span></label>
+            <span class="field-counter"><span id="desc-count">0</span>/120</span>
+          </div>
           <input
             id="description"
             name="description"
             type="text"
             maxlength="120"
             autocomplete="off"
-            placeholder="Misalnya: makan siang bersama tim"
-            aria-describedby="description-hint description-error"
+            enterkeyhint="done"
+            placeholder="e.g. Grocery run, team lunch"
+            aria-invalid="false"
+            data-error="description-error"
           />
-          <p class="field-hint" id="description-hint">Maksimal 120 karakter.</p>
-          <p class="field-error" id="description-error" role="alert"></p>
+          <p class="field-error" id="description-error"></p>
         </div>
       </div>
 
-      <p class="form-note">Data hanya tersimpan di browser ini dan tidak dikirim ke mana pun.</p>
+      <p class="form-note">Stored locally in this browser only — never uploaded anywhere.</p>
 
       <div class="modal-actions">
-        <button class="button button-quiet" id="cancel-transaction" type="button">Batal</button>
-        <button class="button button-primary" id="save-transaction" type="submit">Simpan Transaksi</button>
+        <button class="button button-quiet button-pill" id="cancel-transaction" type="button">Cancel</button>
+        <button class="button button-primary button-pill" id="save-transaction" type="submit">Save Entry</button>
       </div>
     </form>
   </dialog>
 
-  <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <dialog class="modal" id="confirm-dialog" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <div class="modal-card modal-card-small">
-      <p class="eyebrow">Konfirmasi</p>
-      <h2 id="confirm-title">Hapus transaksi?</h2>
+      <p class="modal-kicker">Confirmation</p>
+      <h1 id="confirm-title">Delete this entry?</h1>
       <p class="modal-text" id="confirm-message"></p>
       <div class="modal-actions">
-        <button class="button button-quiet" id="cancel-confirm" type="button">Batal</button>
-        <button class="button button-danger" id="confirm-action" type="button">Hapus Transaksi</button>
+        <button class="button button-quiet button-pill" id="cancel-confirm" type="button" autofocus>Cancel</button>
+        <button class="button button-danger button-pill" id="confirm-action" type="button">Delete Entry</button>
       </div>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="toast-region" role="region" aria-label="Notifications">
+    <p class="visually-hidden">Screen reader announcements</p>
+    <p class="visually-hidden" id="live-announcer" role="status" aria-live="polite"></p>
+    <div class="toast" id="toast" popover="manual">
+      <span class="toast-message" id="toast-message"></span>
+      <div class="toast-actions">
+        <button class="toast-undo" id="toast-undo" type="button" hidden>Undo</button>
+        <button
+          class="toast-dismiss"
+          id="toast-dismiss"
+          type="button"
+          popovertarget="toast"
+          popovertargetaction="hide"
+          aria-label="Dismiss notification"
+        >&times;</button>
+      </div>
+    </div>
+  </div>
 
   <noscript>
-    <p class="noscript">Expense Tracker memerlukan JavaScript untuk mencatat, mengubah, dan menyimpan transaksi.</p>
+    <p class="noscript">Expense Tracker requires JavaScript to log, filter, and store transactions locally.</p>
   </noscript>
 
   <script src="script.js" defer></script>
