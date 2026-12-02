@@ -111,7 +111,7 @@ function toSafeTransitionName(id) {
 }
 
 function createTaskCard(task, options) {
-  const { draggable, canReorder, isFirst, isLast, highlighted } = options;
+  const { draggable, canReorder, isFirst, isLast, highlighted, subtasksOpen } = options;
   const card = element("article", "task-card");
   card.dataset.taskId = task.id;
   card.dataset.status = task.status;
@@ -213,13 +213,29 @@ function createTaskCard(task, options) {
     const totalCount = task.subtasks.length;
     const pct = Math.round((doneCount / totalCount) * 100);
 
-    const subRow = element("div", "task-subtasks-row");
+    const subDetails = element("details", "card-subtasks");
+    subDetails.dataset.subtasksFor = task.id;
+    if (subtasksOpen) subDetails.open = true;
+
+    const subTrigger = element("summary", "card-subtasks-trigger");
+    subTrigger.setAttribute("aria-label", `Daftar langkah untuk ${task.title}: ${doneCount} dari ${totalCount} selesai`);
+
     const subSummary = element("div", "subtask-summary");
     if (doneCount === totalCount) subSummary.classList.add("is-all-done");
 
     const left = element("span", "subtask-summary-left");
-    left.append(createIcon("checklist", "icon icon-sm"), document.createTextNode(`${doneCount}/${totalCount} langkah`));
-    subSummary.append(left, element("span", "", `${pct}%`));
+    left.append(
+      createIcon("checklist", "icon icon-sm"),
+      document.createTextNode(`${doneCount}/${totalCount} langkah`),
+    );
+
+    const right = element("span", "subtask-summary-right");
+    right.append(
+      element("span", "", `${pct}%`),
+      createIcon("chevron-down", "icon icon-xs subtask-chevron"),
+    );
+
+    subSummary.append(left, right);
 
     const bar = element("div", "subtask-bar");
     bar.setAttribute("aria-hidden", "true");
@@ -227,8 +243,28 @@ function createTaskCard(task, options) {
     fill.style.width = `${pct}%`;
     bar.append(fill);
 
-    subRow.append(subSummary, bar);
-    card.append(subRow);
+    subTrigger.append(subSummary, bar);
+    subDetails.append(subTrigger);
+
+    const checklist = element("ul", "card-subtask-list");
+    task.subtasks.forEach((item) => {
+      const li = element("li", "card-subtask-item");
+      if (item.done) li.classList.add("is-done");
+
+      const lbl = element("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.done;
+      cb.dataset.cardSubtaskToggle = item.id;
+      cb.dataset.taskId = task.id;
+
+      lbl.append(cb, element("span", "", item.title));
+      li.append(lbl);
+      checklist.append(li);
+    });
+
+    subDetails.append(checklist);
+    card.append(subDetails);
   }
 
   if (task.label || task.dueDate) {
@@ -236,7 +272,11 @@ function createTaskCard(task, options) {
     if (task.label) {
       const labelEl = element("span", "task-label");
       labelEl.dataset.tone = getLabelTone(task.label);
-      labelEl.append(createIcon("tag", "icon icon-xs"), document.createTextNode(task.label));
+      labelEl.title = task.label;
+      labelEl.append(
+        createIcon("tag", "icon icon-xs"),
+        element("span", "task-label-text", task.label),
+      );
       meta.append(labelEl);
     }
 
@@ -262,7 +302,7 @@ function createTaskCard(task, options) {
 }
 
 export function renderBoard(dom, tasks, visibleTasks, options) {
-  const { filtersActive, sortBy, wipLimits, highlightedTaskId, density } = options;
+  const { filtersActive, sortBy, wipLimits, highlightedTaskId, density, expandedSubtasks } = options;
   const canReorder = !filtersActive && sortBy === "manual";
   dom.board.dataset.density = density === "compact" ? "compact" : "comfortable";
 
@@ -285,6 +325,7 @@ export function renderBoard(dom, tasks, visibleTasks, options) {
           isFirst: idx === 0,
           isLast: idx === visibleColumn.length - 1,
           highlighted: task.id === highlightedTaskId,
+          subtasksOpen: Boolean(expandedSubtasks?.has(task.id)),
         }),
       ),
     );

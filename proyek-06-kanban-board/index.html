@@ -15,7 +15,7 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="is-bootstrapping">
+<body>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -179,7 +179,6 @@
   <main class="shell" id="main-content">
     <section class="workspace-head" aria-labelledby="page-title">
       <div class="workspace-title-block">
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Papan kerja aktif</p>
         <h1 id="page-title">Alur kerja yang <span>terukur dan jelas.</span></h1>
       </div>
 
@@ -320,20 +319,22 @@
       <h2 class="visually-hidden" id="filter-heading">Cari, filter, dan urutkan tugas</h2>
 
       <div class="filter-row-main">
-        <div class="search-field">
-          <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-          <label class="visually-hidden" for="search-input">Cari judul, deskripsi, label, atau subtugas</label>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Cari judul, deskripsi, label, atau subtugas..."
-            autocomplete="off"
-            spellcheck="false"
-          />
-          <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
-          <button class="search-clear" id="clear-search" type="button" aria-label="Hapus pencarian" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-          </button>
+        <div class="filter-control search-control">
+          <label for="search-input">Pencarian</label>
+          <div class="search-field">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Cari judul, deskripsi, label, atau subtugas..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+            <button class="search-clear" id="clear-search" type="button" aria-label="Hapus pencarian" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+          </div>
         </div>
 
         <div class="filter-control">
@@ -631,7 +632,6 @@
     <form id="task-form" novalidate>
       <div class="dialog-header">
         <div>
-          <p class="eyebrow">Detail tugas</p>
           <h2 id="task-dialog-title">Tugas baru</h2>
           <p class="dialog-subtitle" id="task-dialog-subtitle">Tambahkan konteks, prioritas, dan daftar langkah agar pekerjaan mudah dilanjutkan.</p>
         </div>
@@ -820,11 +820,12 @@
     aria-describedby="confirm-message"
   >
     <div class="confirm-inner">
-      <span class="confirm-icon" aria-hidden="true">
-        <svg class="icon"><use href="#icon-trash"></use></svg>
-      </span>
-      <p class="eyebrow" id="confirm-eyebrow">Konfirmasi</p>
-      <h2 id="confirm-title">Hapus tugas?</h2>
+      <div class="confirm-head">
+        <span class="confirm-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-trash"></use></svg>
+        </span>
+        <h2 id="confirm-title">Hapus tugas?</h2>
+      </div>
       <p id="confirm-message">Tindakan ini tidak dapat dibatalkan.</p>
       <div class="confirm-actions">
         <button class="button button-secondary" id="confirm-cancel" type="button">Batal</button>
@@ -843,7 +844,6 @@
   >
     <div class="dialog-header">
       <div>
-        <p class="eyebrow">Preferensi ruang kerja</p>
         <h2 id="settings-dialog-title">Pengaturan papan</h2>
         <p class="dialog-subtitle" id="settings-dialog-subtitle">Atur batas WIP per kolom dan cadangan data lokal.</p>
       </div>
@@ -903,7 +903,6 @@
   >
     <div class="dialog-header">
       <div>
-        <p class="eyebrow">Navigasi cepat</p>
         <h2 id="shortcuts-dialog-title">Pintasan papan ketik</h2>
       </div>
       <button class="icon-button dialog-close" type="button" data-dialog-close="shortcuts-dialog" aria-label="Tutup daftar pintasan">

@@ -19,6 +19,7 @@ import {
   offsetDateISO,
   parseImportedTasks,
   reorderTaskByOffset,
+  toggleTaskSubtask,
   updateTask,
 } from "./tasks.js";
 import {
@@ -147,7 +148,6 @@ const dom = {
   subtaskEditorList: byId("subtask-editor-list"),
   subtaskProgressLabel: byId("subtask-progress-label"),
   confirmDialog: byId("confirm-dialog"),
-  confirmEyebrow: byId("confirm-eyebrow"),
   confirmTitle: byId("confirm-title"),
   confirmMessage: byId("confirm-message"),
   confirmAction: byId("confirm-action"),
@@ -207,6 +207,7 @@ const state = {
   toastTimer: null,
   toastPaused: false,
   queuedToast: null,
+  expandedSubtasks: new Set(),
   lastDayISO: getTodayISO(),
 };
 
@@ -214,26 +215,13 @@ const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
 const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function withViewTransition(updateDom) {
-  if (
-    typeof document.startViewTransition === "function" &&
-    !reducedMotionMedia.matches &&
-    !document.body.classList.contains("is-bootstrapping")
-  ) {
+  if (typeof document.startViewTransition === "function" && !reducedMotionMedia.matches) {
     document.startViewTransition(() => {
       updateDom();
     });
   } else {
     updateDom();
   }
-}
-
-function applySiblingIndexFallback() {
-  if (window.CSS?.supports?.("animation-delay: calc(sibling-index() * 0.05s)")) return;
-  document.querySelectorAll(".stats-panel, .board, .task-list").forEach((container) => {
-    [...container.children].forEach((child, index) => {
-      child.style.setProperty("--sibling-index", String(index + 1));
-    });
-  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -451,6 +439,7 @@ function renderAll() {
     wipLimits: state.prefs.wipLimits,
     highlightedTaskId: state.highlightedTaskId,
     density: state.prefs.density,
+    expandedSubtasks: state.expandedSubtasks,
   });
   renderLabelSuggestions(dom.labelSuggestions, labels);
   renderLabelQuickPicks(dom.labelQuickPicks, labels);
@@ -675,9 +664,8 @@ function handleTaskSubmit(event) {
 /* Confirmation dialog flows (Delete, Clear Done, Reset, Import)               */
 /* -------------------------------------------------------------------------- */
 
-function openConfirm({ type, payload = null, trigger = document.activeElement, eyebrow, title, message, actionLabel, icon = "trash" }) {
+function openConfirm({ type, payload = null, trigger = document.activeElement, title, message, actionLabel, icon = "trash" }) {
   state.confirm = { type, payload };
-  dom.confirmEyebrow.textContent = eyebrow;
   dom.confirmTitle.textContent = title;
   dom.confirmMessage.textContent = message;
   dom.confirmAction.textContent = actionLabel;
@@ -1500,8 +1488,27 @@ function bindEvents() {
   dom.emptyFilterClear.addEventListener("click", resetFilters);
   dom.clearFilters.addEventListener("click", resetFilters);
 
-  // Board clicks, quick-add submit, and Drag-and-Drop
+  // Board clicks, inline subtask toggles, quick-add submit, and Drag-and-Drop
   dom.board.addEventListener("click", handleBoardClick);
+  dom.board.addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-card-subtask-toggle]");
+    if (!checkbox) return;
+    if (!ensureWritable()) {
+      checkbox.checked = !checkbox.checked;
+      return;
+    }
+    const taskId = checkbox.dataset.taskId;
+    const subtaskId = checkbox.dataset.cardSubtaskToggle;
+    const result = toggleTaskSubtask(state.tasks, taskId, subtaskId);
+    if (!result.changed) return;
+    state.tasks = result.tasks;
+    renderAll();
+    persist();
+    const restored = dom.board.querySelector(
+      `[data-card-subtask-toggle="${CSS.escape(subtaskId)}"][data-task-id="${CSS.escape(taskId)}"]`,
+    );
+    restored?.focus();
+  });
   dom.board.addEventListener("submit", (event) => {
     const form = event.target.closest(".quick-add-form");
     if (!form) return;
@@ -1637,8 +1644,24 @@ function bindEvents() {
   document.addEventListener(
     "toggle",
     (event) => {
-      if (!(event.target instanceof HTMLDetailsElement) || !event.target.matches(".card-menu")) return;
-      if (event.target.open) closeAllMenus(event.target);
+      if (!(event.target instanceof HTMLDetailsElement)) return;
+      if (event.target.matches(".card-menu")) {
+        if (event.target.open) {
+          closeAllMenus(event.target);
+          const rect = event.target.getBoundingClientRect();
+          const spaceBelow = window.innerHeight - rect.bottom;
+          event.target.classList.toggle("opens-up", spaceBelow < 270);
+        } else {
+          event.target.classList.remove("opens-up");
+        }
+        return;
+      }
+      if (event.target.matches(".card-subtasks")) {
+        const taskId = event.target.dataset.subtasksFor;
+        if (!taskId) return;
+        if (event.target.open) state.expandedSubtasks.add(taskId);
+        else state.expandedSubtasks.delete(taskId);
+      }
     },
     true,
   );
@@ -1695,12 +1718,7 @@ function initialize() {
   bindEvents();
   syncSettingsControls();
   renderAll();
-  applySiblingIndexFallback();
   renderSaveState(dom.saveState, state.saveStatus, state.lastSavedAt);
-
-  window.setTimeout(() => {
-    document.body.classList.remove("is-bootstrapping");
-  }, 850);
 
   if (state.sampleLoaded && state.saveStatus === "saved") {
     showToast("6 tugas contoh dimuat untuk membantu Anda memulai.", { duration: 4200 });
