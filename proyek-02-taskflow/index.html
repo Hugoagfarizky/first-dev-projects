@@ -1,156 +1,198 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskFlow — Pengelola tugas pribadi</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
+  </script>
+  <title>TaskFlow — Personal task workspace</title>
   <meta
     name="description"
-    content="TaskFlow adalah aplikasi pengelola tugas pribadi yang menyimpan data secara lokal di browser, dibangun dengan HTML semantik, CSS modern, dan JavaScript vanilla."
+    content="TaskFlow is a modern, local-first personal task workspace built with semantic HTML, modern CSS, and vanilla JavaScript."
   />
   <link
     rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f4fe0'/%3E%3Cpath d='M28 52l14 14 30-30' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='26' y1='40' x2='58' y2='108' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='62' y1='40' x2='94' y2='108' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230D9488'/%3E%3Cstop offset='100%25' stop-color='%2314B8A6'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='14' y1='18' x2='116' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2314B8A6'/%3E%3Cstop offset='100%25' stop-color='%232DD4BF'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='66' y1='60' x2='109' y2='80' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%235EEAD4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='36,40 58,40 48,108 26,108' fill='url(%23a)'/%3E%3Cpolygon points='72,40 94,40 84,108 62,108' fill='url(%23b)'/%3E%3Cpolygon points='36,40 58,40 55,58 33,58' fill='%23042F2E' fill-opacity='0.34'/%3E%3Cpolygon points='72,40 94,40 91,58 69,58' fill='%23042F2E' fill-opacity='0.34'/%3E%3Cpolygon points='14,18 116,18 113,40 11,40' fill='url(%23c)'/%3E%3Cpolygon points='69,60 109,60 106,80 66,80' fill='url(%23d)'/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <div class="app-shell">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <a class="brand" href="#main-content" aria-label="TaskFlow — kembali ke atas">
-          Task<span class="brand-accent">Flow</span><span class="brand-dot">.</span>
+    <aside class="sidebar bento-sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <a class="brand" href="#main-content" aria-label="TaskFlow — back to top">
+          <!-- Slanted layered-blade T+F geometric mark (sibling of Vaulty & Kairo) -->
+          <svg
+            class="brand-logo"
+            viewBox="0 0 128 128"
+            width="34"
+            height="34"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="tf-stem-t" x1="26" y1="40" x2="58" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F766E" />
+                <stop offset="100%" stop-color="#0D9488" />
+              </linearGradient>
+              <linearGradient id="tf-stem-f" x1="62" y1="40" x2="94" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0D9488" />
+                <stop offset="100%" stop-color="#14B8A6" />
+              </linearGradient>
+              <linearGradient id="tf-top-blade" x1="14" y1="18" x2="116" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0D9488" />
+                <stop offset="55%" stop-color="#14B8A6" />
+                <stop offset="100%" stop-color="#2DD4BF" />
+              </linearGradient>
+              <linearGradient id="tf-mid-blade" x1="66" y1="60" x2="109" y2="80" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF" />
+                <stop offset="100%" stop-color="#5EEAD4" />
+              </linearGradient>
+              <linearGradient id="tf-fold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#042F2E" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#042F2E" stop-opacity="0.04" />
+              </linearGradient>
+            </defs>
+            <!-- Slanted T architectural stem -->
+            <polygon points="36,40 58,40 48,108 26,108" fill="url(#tf-stem-t)" />
+            <!-- Parallel slanted F stem -->
+            <polygon points="72,40 94,40 84,108 62,108" fill="url(#tf-stem-f)" />
+            <!-- Layered fold shadows beneath unified top crossbar -->
+            <polygon points="36,40 58,40 55,58 33,58" fill="url(#tf-fold)" />
+            <polygon points="72,40 94,40 91,58 69,58" fill="url(#tf-fold)" />
+            <!-- Unified slanted top blade uniting T and F -->
+            <polygon points="14,18 116,18 113,40 11,40" fill="url(#tf-top-blade)" />
+            <!-- Fold shadow & luminous front F middle blade -->
+            <polygon points="69,62 91,62 88,82 66,82" fill="url(#tf-fold)" />
+            <polygon points="69,60 109,60 106,80 66,80" fill="url(#tf-mid-blade)" />
+          </svg>
+          <span class="brand-wordmark">
+            <span class="brand-name">TaskFlow</span>
+            <span class="brand-tag">Task Workspace</span>
+          </span>
         </a>
-        <p class="brand-sub">Pengelola tugas pribadi</p>
+
+        <button id="theme-toggle-mobile" class="theme-toggle theme-toggle-mobile" type="button">
+          <span class="theme-option theme-option-dark">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-option-light">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
       </div>
 
-      <nav class="side-nav" aria-label="Filter tugas">
+      <nav class="side-nav" aria-label="Task filters">
         <button class="nav-item is-active" type="button" data-filter="all" aria-current="page">
-          <span>Semua Tugas</span>
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+            </svg>
+            <span>All Tasks</span>
+          </span>
           <span class="nav-count" id="count-all">0</span>
         </button>
+
         <button class="nav-item" type="button" data-filter="active">
-          <span>Aktif</span>
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l2.8 1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Active</span>
+          </span>
           <span class="nav-count" id="count-active">0</span>
         </button>
-        <button class="nav-item" type="button" data-filter="completed">
-          <span>Selesai</span>
-          <span class="nav-count" id="count-completed">0</span>
+
+        <button class="nav-item" type="button" data-filter="due">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+              <path d="M8 3v4M16 3v4M3.5 10h17" stroke-linecap="round" />
+            </svg>
+            <span>Due Soon</span>
+          </span>
+          <span class="nav-count" id="count-due">0</span>
         </button>
+
         <button class="nav-item" type="button" data-filter="high">
-          <span>Prioritas Tinggi</span>
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <path d="M6 21V4m0 1h11l-2.2 3.5L17 12H6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>High Priority</span>
+          </span>
           <span class="nav-count" id="count-high">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-filter="completed">
+          <span class="nav-label">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="m8.5 12.2 2.4 2.4 4.8-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Completed</span>
+          </span>
+          <span class="nav-count" id="count-completed">0</span>
         </button>
       </nav>
 
-      <div class="sidebar-foot">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Data tersimpan lokal. Tanpa akun.</span>
+      <div class="sidebar-bottom">
+        <div class="sidebar-meta">
+          <p class="shortcut-line">
+            <kbd class="keycap">N</kbd> new task
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <kbd class="keycap">/</kbd> search
+          </p>
+          <p class="storage-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Local storage · Offline</span>
+          </p>
+        </div>
       </div>
     </aside>
 
-    <main class="main" id="main-content">
+    <main class="main" id="main-content" tabindex="-1">
       <div class="main-inner">
         <header class="topbar">
-          <div class="topbar-copy">
-            <p class="eyebrow" id="today-label">Hari ini</p>
-            <h1>Hari Anda, <span class="accent-word">lebih tertata</span>.</h1>
-            <p class="subtitle">
-              Tempat sederhana untuk mencatat hal-hal penting. Tambahkan tugas,
-              tentukan prioritas, lalu selesaikan satu per satu.
+          <div class="topbar-heading">
+            <h1 id="list-title">All Tasks</h1>
+            <p class="topbar-subtitle">
+              <span id="today-label">Today</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="topbar-status">0 tasks open</span>
             </p>
           </div>
-          <button class="button button-primary" id="new-task-button" type="button">
-            <span aria-hidden="true">+</span> Tambah Tugas
-          </button>
-        </header>
 
-        <section class="stats" aria-label="Ringkasan tugas">
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Total Tugas</span>
-              <span class="stat-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round" />
-                </svg>
-              </span>
-            </div>
-            <p class="stat-value" id="stat-total">0</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Aktif</span>
-              <span class="stat-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <circle cx="12" cy="12" r="8" />
-                  <path d="M12 8v4l3 2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <p class="stat-value" id="stat-active">0</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Selesai</span>
-              <span class="stat-icon stat-icon-success" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <circle cx="12" cy="12" r="8" />
-                  <path d="m8.5 12 2.5 2.5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <p class="stat-value" id="stat-completed">0</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Prioritas Tinggi</span>
-              <span class="stat-icon stat-icon-high" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M6 21V4m0 1h10l-2 3 2 3H6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <p class="stat-value" id="stat-high">0</p>
-          </article>
-        </section>
-
-        <div class="banner banner-danger" id="storage-banner" role="alert" hidden>
-          <div class="banner-copy">
-            <strong>Masalah Penyimpanan</strong>
-            <p id="storage-message"></p>
-          </div>
-        </div>
-
-        <div class="banner banner-info" id="sample-banner" hidden>
-          <div class="banner-copy">
-            <strong>Tugas Contoh</strong>
-            <p>Contoh ini menunjukkan cara kerja TaskFlow. Hapus kapan saja saat Anda siap memakai daftar sendiri.</p>
-          </div>
-          <button class="button button-ghost button-small" id="remove-samples" type="button">
-            Hapus Contoh
-          </button>
-        </div>
-
-        <section class="workspace" aria-labelledby="list-title">
-          <div class="list-header">
-            <div class="list-heading">
-              <h2 id="list-title">Semua Tugas</h2>
-              <p class="list-summary" id="list-summary" role="status" aria-live="polite">0 tugas</p>
-            </div>
-
-            <div class="search-box" role="search">
-              <label class="sr-only" for="search-input">Cari tugas berdasarkan judul</label>
+          <div class="topbar-controls">
+            <search class="search-box">
+              <label class="visually-hidden" for="search-input">Search tasks by title or notes</label>
               <svg
                 class="search-icon"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.8"
+                stroke-width="1.9"
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="7" />
@@ -159,33 +201,207 @@
               <input
                 id="search-input"
                 type="search"
-                placeholder="Cari berdasarkan judul..."
+                placeholder="Search tasks..."
                 autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
                 spellcheck="false"
+                enterkeyhint="search"
               />
+              <kbd class="keycap search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
               <button
                 class="search-clear"
                 id="clear-search"
                 type="button"
-                aria-label="Hapus pencarian"
+                aria-label="Clear search"
                 hidden
               >&times;</button>
+            </search>
+
+            <button class="button button-primary button-pill" id="new-task-button" type="button">
+              <span class="button-plus" aria-hidden="true">+</span>
+              <span>New Task</span>
+            </button>
+
+            <button id="theme-toggle" class="theme-toggle theme-toggle-desktop" type="button">
+              <span class="theme-option theme-option-dark">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span class="visually-hidden">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-light">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                <span class="visually-hidden">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <section class="bento-overview" aria-label="Task summary">
+          <!-- Kairo-inspired signature charcoal progress card with circular progress ring -->
+          <div class="bento-hero progress-hero">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg class="ring-svg" viewBox="0 0 64 64" width="60" height="60">
+                <circle class="ring-track" cx="32" cy="32" r="26" />
+                <circle class="ring-value" id="progress-ring" cx="32" cy="32" r="26" />
+              </svg>
+              <span class="ring-label" id="progress-percent">0%</span>
+            </div>
+
+            <div class="progress-hero-copy">
+              <span class="hero-kicker">Completion</span>
+              <p class="hero-caption" id="progress-caption">0 of 0 completed</p>
+              <progress class="visually-hidden" id="progress-bar" max="100" value="0">0%</progress>
+              <button
+                class="hero-clear-btn"
+                id="clear-completed-button"
+                type="button"
+                hidden
+              >
+                Clear completed
+              </button>
             </div>
           </div>
 
-          <div class="task-list" id="task-list"></div>
+          <div class="metrics-grid">
+            <button class="bento-card metric-tile is-selected" type="button" data-stat-filter="all" aria-pressed="true">
+              <span class="metric-top">
+                <span class="metric-label">Total</span>
+                <span class="metric-dot dot-neutral" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value" id="stat-total">0</span>
+              <span class="metric-note" id="stat-total-note">0 open</span>
+            </button>
+
+            <button class="bento-card metric-tile" type="button" data-stat-filter="active" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label">Active</span>
+                <span class="metric-dot dot-brand" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value" id="stat-active">0</span>
+              <span class="metric-note" id="stat-active-note">0 due soon</span>
+            </button>
+
+            <button class="bento-card metric-tile" type="button" data-stat-filter="completed" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label">Done</span>
+                <span class="metric-dot dot-success" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value" id="stat-completed">0</span>
+              <span class="metric-note" id="stat-completed-note">0%</span>
+            </button>
+
+            <button class="bento-card metric-tile" type="button" data-stat-filter="high" aria-pressed="false">
+              <span class="metric-top">
+                <span class="metric-label">High priority</span>
+                <span class="metric-dot dot-high" aria-hidden="true"></span>
+              </span>
+              <span class="metric-value" id="stat-high">0</span>
+              <span class="metric-note" id="stat-high-note">0 open</span>
+            </button>
+          </div>
+        </section>
+
+        <form class="bento-card quick-add" id="quick-add-form" novalidate aria-label="Quick add task">
+          <div class="quick-add-main">
+            <span class="quick-add-plus" aria-hidden="true">+</span>
+            <label class="visually-hidden" for="quick-title">Quick task title</label>
+            <input
+              id="quick-title"
+              name="title"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="Quickly add a task and press Enter..."
+              aria-describedby="quick-error"
+            />
+          </div>
+
+          <div class="quick-add-controls">
+            <div class="select-shell">
+              <label class="visually-hidden" for="quick-priority">Quick task priority</label>
+              <select id="quick-priority" name="priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <label class="visually-hidden" for="quick-due">Quick task due date</label>
+            <input id="quick-due" name="dueDate" type="date" />
+
+            <button class="button button-primary button-pill button-compact" type="submit">Add</button>
+          </div>
+
+          <p class="quick-error" id="quick-error" role="alert" hidden></p>
+        </form>
+
+        <div class="banner banner-danger" id="storage-banner" role="alert" hidden>
+          <div class="banner-copy">
+            <strong>Storage unavailable</strong>
+            <p id="storage-message"></p>
+          </div>
+        </div>
+
+        <div class="banner banner-info" id="sample-banner" hidden>
+          <p class="banner-inline">
+            <strong>Sample tasks</strong> — remove them anytime to start with your own list.
+          </p>
+          <button class="button button-quiet button-pill button-small" id="remove-samples" type="button">
+            Remove samples
+          </button>
+        </div>
+
+        <section class="bento-card workspace-sheet" aria-label="Task list">
+          <div class="sheet-toolbar">
+            <p class="list-summary" id="list-summary" role="status" aria-live="polite">0 tasks</p>
+
+            <div class="sort-box">
+              <label class="visually-hidden" for="sort-select">Sort tasks</label>
+              <svg
+                class="sort-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.85"
+                aria-hidden="true"
+              >
+                <path d="M4 7h12M4 12h9M4 17h6M18 6v12m0 0-3-3m3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <select id="sort-select">
+                <option value="smart">Smart order</option>
+                <option value="due">Due date</option>
+                <option value="priority">Priority</option>
+                <option value="newest">Newest first</option>
+                <option value="title">Title (A–Z)</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <ul class="task-list" id="task-list" role="list"></ul>
 
           <section class="empty-state" id="empty-state" aria-labelledby="empty-title" hidden>
             <div class="empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                <rect x="4" y="4" width="16" height="16" rx="4" />
+                <rect x="4" y="4" width="16" height="16" rx="5" />
                 <path d="m8.5 12 2.3 2.3 4.7-4.8" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-            <h3 id="empty-title">Belum ada tugas</h3>
-            <p id="empty-message">Tambahkan tugas pertama Anda agar hari ini lebih terarah.</p>
-            <button class="button button-primary" id="empty-action" type="button" data-mode="create">
-              Buat Tugas
+            <h2 id="empty-title">No tasks yet</h2>
+            <p id="empty-message">Add your first task to start organizing your day.</p>
+            <button class="button button-primary button-pill" id="empty-action" type="button" data-mode="create">
+              Create Task
             </button>
           </section>
         </section>
@@ -193,83 +409,150 @@
     </main>
   </div>
 
-  <dialog class="modal" id="task-dialog" aria-labelledby="task-dialog-title">
+  <dialog class="modal" id="task-dialog" closedby="any" aria-labelledby="task-dialog-title">
     <form class="modal-card" id="task-form" novalidate>
       <div class="modal-head">
         <div>
-          <p class="eyebrow">Detail Tugas</p>
-          <h2 id="task-dialog-title">Tugas Baru</h2>
+          <p class="modal-kicker">Task details</p>
+          <h1 id="task-dialog-title">New Task</h1>
         </div>
-        <button class="icon-button" id="close-task-dialog" type="button" aria-label="Tutup dialog">
+        <button class="icon-button" id="close-task-dialog" type="button" aria-label="Close dialog">
           &times;
         </button>
       </div>
 
       <div class="field">
-        <label for="task-title">Judul <span class="required" aria-hidden="true">*</span></label>
+        <div class="field-label-row">
+          <label for="task-title">Title <span class="required" aria-hidden="true">*</span></label>
+          <span class="field-counter" id="title-count-hint"><span id="title-count">0</span>/120</span>
+        </div>
         <input
           id="task-title"
           name="title"
           type="text"
           maxlength="120"
           autocomplete="off"
-          placeholder="Apa yang perlu diselesaikan?"
+          enterkeyhint="done"
+          required
+          autofocus
+          placeholder="What needs to get done?"
           aria-describedby="title-error"
         />
         <p class="field-error" id="title-error" role="alert"></p>
       </div>
 
       <div class="field">
-        <label for="task-description">Deskripsi <span class="optional">(opsional)</span></label>
+        <div class="field-label-row">
+          <label for="task-description">Notes <span class="optional">(optional)</span></label>
+          <span class="field-counter"><span id="desc-count">0</span>/500</span>
+        </div>
         <textarea
           id="task-description"
           name="description"
           rows="3"
           maxlength="500"
-          placeholder="Tambahkan konteks singkat..."
+          placeholder="Add brief context or next steps..."
         ></textarea>
-        <p class="field-hint"><span id="desc-count">0</span>/500 karakter</p>
       </div>
 
-      <div class="field-row">
-        <div class="field">
-          <label for="task-priority">Prioritas</label>
-          <select id="task-priority" name="priority">
-            <option value="low">Rendah</option>
-            <option value="medium" selected>Sedang</option>
-            <option value="high">Tinggi</option>
-          </select>
+      <fieldset class="field priority-fieldset">
+        <legend>Priority</legend>
+        <div class="priority-segmented">
+          <div class="priority-choice">
+            <input
+              id="task-priority-low"
+              class="visually-hidden"
+              type="radio"
+              name="priority"
+              value="low"
+            />
+            <label for="task-priority-low" class="priority-option">
+              <span class="priority-dot priority-dot-low" aria-hidden="true"></span>
+              <span>Low</span>
+            </label>
+          </div>
+          <div class="priority-choice">
+            <input
+              id="task-priority-medium"
+              class="visually-hidden"
+              type="radio"
+              name="priority"
+              value="medium"
+              checked
+            />
+            <label for="task-priority-medium" class="priority-option">
+              <span class="priority-dot priority-dot-medium" aria-hidden="true"></span>
+              <span>Medium</span>
+            </label>
+          </div>
+          <div class="priority-choice">
+            <input
+              id="task-priority-high"
+              class="visually-hidden"
+              type="radio"
+              name="priority"
+              value="high"
+            />
+            <label for="task-priority-high" class="priority-option">
+              <span class="priority-dot priority-dot-high" aria-hidden="true"></span>
+              <span>High</span>
+            </label>
+          </div>
         </div>
+      </fieldset>
 
-        <div class="field">
-          <label for="task-due">Tenggat <span class="optional">(opsional)</span></label>
-          <input id="task-due" name="dueDate" type="date" />
-        </div>
+      <div class="field">
+        <label for="task-due">Due Date <span class="optional">(optional)</span></label>
+        <input id="task-due" name="dueDate" type="date" />
+      </div>
+
+      <div class="date-presets" role="group" aria-label="Quick due date presets">
+        <button class="preset-chip" type="button" data-due-preset="today" aria-pressed="false">Today</button>
+        <button class="preset-chip" type="button" data-due-preset="tomorrow" aria-pressed="false">Tomorrow</button>
+        <button class="preset-chip" type="button" data-due-preset="next-week" aria-pressed="false">Next week</button>
+        <button class="preset-chip preset-chip-clear" type="button" data-due-preset="clear" hidden>Clear date</button>
       </div>
 
       <div class="modal-actions">
-        <button class="button button-ghost" id="cancel-task" type="button">Batal</button>
-        <button class="button button-primary" id="save-task" type="submit">Tambah Tugas</button>
+        <button class="button button-quiet button-pill" id="cancel-task" type="button">Cancel</button>
+        <button class="button button-primary button-pill" id="save-task" type="submit">Add Task</button>
       </div>
     </form>
   </dialog>
 
-  <dialog class="modal" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+  <dialog class="modal" id="delete-dialog" closedby="any" aria-labelledby="delete-title" aria-describedby="delete-message">
     <div class="modal-card modal-card-small">
-      <p class="eyebrow">Konfirmasi</p>
-      <h2 id="delete-title">Hapus tugas ini?</h2>
+      <p class="modal-kicker">Confirmation</p>
+      <h1 id="delete-title">Delete this task?</h1>
       <p class="modal-text" id="delete-message"></p>
       <div class="modal-actions">
-        <button class="button button-ghost" id="cancel-delete" type="button">Batal</button>
-        <button class="button button-danger" id="confirm-delete" type="button">Hapus Tugas</button>
+        <button class="button button-quiet button-pill" id="cancel-delete" type="button" autofocus>Cancel</button>
+        <button class="button button-danger button-pill" id="confirm-delete" type="button">Delete Task</button>
       </div>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="toast-region" role="region" aria-label="Notifications">
+    <p class="visually-hidden">Screen reader announcements</p>
+    <p class="visually-hidden" id="live-announcer" role="status" aria-live="polite"></p>
+    <div class="toast" id="toast" popover="manual">
+      <span class="toast-message" id="toast-message"></span>
+      <div class="toast-actions">
+        <button class="toast-undo" id="toast-undo" type="button" hidden>Undo</button>
+        <button
+          class="toast-dismiss"
+          id="toast-dismiss"
+          type="button"
+          popovertarget="toast"
+          popovertargetaction="hide"
+          aria-label="Dismiss notification"
+        >&times;</button>
+      </div>
+    </div>
+  </div>
 
   <noscript>
-    <p class="noscript">TaskFlow memerlukan JavaScript untuk menambah, mengedit, dan menyimpan tugas.</p>
+    <p class="noscript">TaskFlow requires JavaScript to add, edit, filter, and store tasks locally.</p>
   </noscript>
 
   <script src="script.js" defer></script>
