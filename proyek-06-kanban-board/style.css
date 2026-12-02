@@ -20,42 +20,44 @@
 
   --hero-card-bg: #152822;
   --hero-card-ink: #f4f7f5;
-  --hero-card-muted: #9eb3ab;
-  --hero-card-accent: #5cd1b4;
+  --hero-card-muted: #9eb5ad;
+  --hero-card-accent: #63cfb3;
+  --hero-card-accent-mid: rgba(99, 207, 179, 0.42);
 
-  --danger: #bf3f2f;
-  --danger-strong: #9e3123;
-  --danger-soft: #fceae7;
+  --danger: #b44637;
+  --danger-strong: #963629;
+  --danger-soft: #faeae7;
 
-  --amber: #bc6c19;
-  --amber-soft: #fbf0df;
+  --amber: #9c682b;
+  --amber-soft: #f6efe4;
 
-  --todo: #566862;
-  --todo-soft: #eaefed;
-  --todo-wash: #f2f4f3;
+  /* Cohesive tonal progression: Slate Mist -> Mid Jade -> Deep Pine */
+  --todo: #7e9089;
+  --todo-soft: #ecf0ee;
+  --todo-wash: #f3f5f4;
 
-  --progress: #c4721d;
-  --progress-soft: #fbeef0;
-  --progress-wash: #fbf4ea;
+  --progress: #2f8b77;
+  --progress-soft: #e6f3ef;
+  --progress-wash: #eef6f3;
 
-  --done: #1f7a5c;
-  --done-soft: #e3f3ec;
-  --done-wash: #eef6f2;
+  --done: #175c4f;
+  --done-soft: #dfefe9;
+  --done-wash: #e8f3ef;
 
-  --low: #4b6960;
-  --low-soft: #e9f1ee;
+  --low: #5c766d;
+  --low-soft: #ebf1ef;
 
-  --medium: #af6518;
-  --medium-soft: #faeedc;
+  --medium: #2e7b6a;
+  --medium-soft: #e4f1ec;
 
-  --high: #ba3f2f;
-  --high-soft: #fbe8e4;
+  --high: #a9493a;
+  --high-soft: #f9eae7;
 
   --scrollbar-track: #eae8e0;
   --scrollbar-thumb: #a7aea9;
 
-  --brand-col-1: #d4802a;
-  --brand-col-2: #1f7a68;
+  --brand-col-1: #72a998;
+  --brand-col-2: #247866;
   --brand-col-3: #152420;
 
   --backdrop: rgba(16, 28, 24, 0.42);
@@ -223,10 +225,10 @@
 
 @keyframes live-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(196, 114, 29, 0.45);
+    box-shadow: 0 0 0 0 rgba(47, 139, 119, 0.42);
   }
   65% {
-    box-shadow: 0 0 0 6px rgba(196, 114, 29, 0);
+    box-shadow: 0 0 0 6px rgba(47, 139, 119, 0);
   }
 }
 
@@ -258,8 +260,8 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(ellipse 56rem 32rem at 6% -6%, rgba(23, 92, 79, 0.085), transparent 68%),
-    radial-gradient(ellipse 46rem 28rem at 96% 2%, rgba(212, 128, 42, 0.085), transparent 64%),
+    radial-gradient(ellipse 56rem 32rem at 6% -6%, rgba(23, 92, 79, 0.08), transparent 68%),
+    radial-gradient(ellipse 46rem 28rem at 96% 2%, rgba(99, 175, 154, 0.09), transparent 64%),
     linear-gradient(180deg, #f8f7f3 0%, var(--bg) 340px);
   color: var(--ink);
   font-family: var(--font-body);
@@ -893,7 +895,7 @@ main.shell {
 }
 
 .stat-completion-card .progress-in-progress {
-  background: #f0ab5e;
+  background: var(--hero-card-accent-mid);
 }
 
 .stat-label {
@@ -987,7 +989,7 @@ main.shell {
 }
 
 .stat-priority-high.has-high .stat-value {
-  color: var(--high);
+  color: var(--accent);
 }
 
 .progress-track {
@@ -1566,15 +1568,15 @@ main.shell {
 }
 
 .board-column[data-status="todo"] .column-rule {
-  background: linear-gradient(90deg, rgba(86, 104, 98, 0.45) 0%, rgba(86, 104, 98, 0.08) 100%);
+  background: linear-gradient(90deg, rgba(126, 144, 137, 0.48) 0%, rgba(126, 144, 137, 0.08) 100%);
 }
 
 .board-column[data-status="in-progress"] .column-rule {
-  background: linear-gradient(90deg, rgba(196, 114, 29, 0.65) 0%, rgba(196, 114, 29, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(47, 139, 119, 0.56) 0%, rgba(47, 139, 119, 0.1) 100%);
 }
 
 .board-column[data-status="done"] .column-rule {
-  background: linear-gradient(90deg, rgba(31, 122, 92, 0.6) 0%, rgba(31, 122, 92, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(23, 92, 79, 0.65) 0%, rgba(23, 92, 79, 0.1) 100%);
 }
 
 .wip-banner {
@@ -2019,39 +2021,39 @@ main.shell {
 }
 
 .task-label[data-tone="teal"] {
-  border-color: rgba(23, 92, 79, 0.25);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: rgba(23, 92, 79, 0.24);
+  background: #e3f2ed;
+  color: #175c4f;
 }
 
 .task-label[data-tone="amber"] {
-  border-color: rgba(188, 108, 25, 0.28);
-  background: var(--amber-soft);
-  color: var(--amber);
+  border-color: rgba(47, 125, 110, 0.24);
+  background: #e8f4f0;
+  color: #246c5e;
 }
 
 .task-label[data-tone="cobalt"] {
-  border-color: rgba(45, 91, 160, 0.24);
-  background: #e9f1fc;
-  color: #275396;
+  border-color: rgba(54, 102, 114, 0.24);
+  background: #e8f1f3;
+  color: #2c5f6b;
 }
 
 .task-label[data-tone="plum"] {
-  border-color: rgba(122, 68, 134, 0.24);
-  background: #f5ebf7;
-  color: #6b3876;
+  border-color: rgba(78, 102, 95, 0.24);
+  background: #edf1ef;
+  color: #415952;
 }
 
 .task-label[data-tone="olive"] {
-  border-color: rgba(82, 109, 45, 0.24);
-  background: #eef4e5;
-  color: #486126;
+  border-color: rgba(74, 112, 82, 0.24);
+  background: #eaf3ec;
+  color: #3a6443;
 }
 
 .task-label[data-tone="terracotta"] {
-  border-color: rgba(191, 63, 47, 0.26);
-  background: var(--danger-soft);
-  color: var(--danger);
+  border-color: rgba(114, 102, 82, 0.24);
+  background: #f3f0ea;
+  color: #5d5240;
 }
 
 .task-due {
