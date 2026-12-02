@@ -2,6 +2,8 @@
 
 Collection of vibecoding learning projects, from static web pages, browser apps, Kanban task management apps, in-browser CSV exploration and analysis, Canvas arcade games, and real-time audio visualization, to offline-first PWA and full-stack apps with Express and SQLite.
 
+**Live showcase:** https://hugoagfarizky.github.io/first-dev-projects/
+
 ## About this repository
 
 This repository documents a vibecoding learning journey through twenty small projects. Each project lives in its own folder and is developed incrementally, starting from basic HTML, CSS, and JavaScript up to API integration, local storage, REST API, SQLite database, offline-first PWA, 2D arcade games with HTML5 Canvas, local audio player with real-time visualization using the Web Audio API and Canvas, in-browser CSV exploration and analysis, and a Kanban app with drag-and-drop, undo/redo, versioned local storage, and JSON import/export.

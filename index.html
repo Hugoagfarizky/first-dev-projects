@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First Dev Projects (20 projects)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 2rem; margin: 0 0 .5rem; }
+    p.sub { color: var(--muted); margin: 0 0 2rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card h2 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--accent); }
+    .card p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+    a.back { color: var(--muted); text-decoration: none; display: inline-block; margin-bottom: 1.5rem; }
+    a.back:hover { color: var(--accent); }
+    .count { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="https://github.com/Hugoagfarizky/first-dev-projects" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
+    <h1>First Dev Projects</h1>
+    <p class="sub">Collection of 20 vibecoding projects: from static pages, browser apps, API integration, full-stack Express + SQLite, PWA offline-first, Canvas arcade game, audio visualizer, CSV analyzer, Kanban, image/diagram editors, trading simulator, to GitHub repo visualizer.</p>
+    <p class="count">Total: 20 projects. Click one to open it.</p>
+    <div class="grid">
+      <a class="card" href="./proyek-01-halo/">
+        <h2>1. Halo, Vibecoding!</h2>
+        <p>Simple web page with HTML, CSS, and JavaScript</p>
+      </a>
+      <a class="card" href="./proyek-02-taskflow/">
+        <h2>2. TaskFlow</h2>
+        <p>Task management application</p>
+      </a>
+      <a class="card" href="./proyek-03-expense-tracker/">
+        <h2>3. Expense Tracker</h2>
+        <p>Expense tracking</p>
+      </a>
+      <a class="card" href="./proyek-04-weather-dashboard/">
+        <h2>4. Weather Dashboard (Cuaca Kita)</h2>
+        <p>Weather dashboard using Open-Meteo</p>
+      </a>
+      <a class="card" href="./proyek-05-movie-explorer/">
+        <h2>5. Movie Explorer</h2>
+        <p>Movie exploration using TMDB</p>
+      </a>
+      <a class="card" href="./proyek-06-kanban-board/">
+        <h2>6. Kanban Board</h2>
+        <p>Kanban task board</p>
+      </a>
+      <a class="card" href="./proyek-07-habit-tracker/">
+        <h2>7. Ritme — Habit Tracker</h2>
+        <p>Habit tracking</p>
+      </a>
+      <a class="card" href="./proyek-08-personal-finance/">
+        <h2>8. Neraca — Personal Finance Dashboard</h2>
+        <p>Personal finance dashboard</p>
+      </a>
+      <a class="card" href="./proyek-09-taskflow-api/public/">
+        <h2>9. TaskFlow API</h2>
+        <p>REST API using Node.js, Express, and SQLite (UI preview; requires local backend for API calls)</p>
+      </a>
+      <a class="card" href="./proyek-10-pocket-notes/">
+        <h2>10. Pocket Notes — PWA</h2>
+        <p>Offline-first notes app using IndexedDB, Service Worker, and Web App Manifest</p>
+      </a>
+      <a class="card" href="./proyek-11-astro-dodge/">
+        <h2>11. Astro Dodge</h2>
+        <p>2D arcade game with HTML5 Canvas, game loop, keyboard/touch controls, collision detection, and scoring</p>
+      </a>
+      <a class="card" href="./proyek-12-soundwave-studio/">
+        <h2>12. Soundwave Studio</h2>
+        <p>Local audio player and real-time visualization using Web Audio API, AnalyserNode, and Canvas</p>
+      </a>
+      <a class="card" href="./proyek-13-datalens-csv-analyzer/">
+        <h2>13. DataLens: CSV Data Explorer</h2>
+        <p>Local CSV import and analysis with vanilla JS/HTML/CSS: statistics, tables, SVG charts, search-result export, validation, accessibility, and best-effort formula mitigation</p>
+      </a>
+      <a class="card" href="./proyek-14-flowboard-kanban/">
+        <h2>14. Flowboard: Kanban Task Manager</h2>
+        <p>Four-column Kanban app with task CRUD, priority, tags, deadlines, drag-and-drop and card ordering, search/filter, undo/redo with 50-action limit, versioned local storage, and JSON import/export</p>
+      </a>
+      <a class="card" href="./proyek-15-pixelforge-image-studio/">
+        <h2>15. PixelForge: Local Image Studio</h2>
+        <p>Local image editor with Canvas: PNG/JPEG/WebP import, filters, rotate/flip, undo/redo, Before/After, file/dimension/pixel validation, and PNG/JPEG export</p>
+      </a>
+      <a class="card" href="./proyek-16-diagramforge-visual-diagram-builder/">
+        <h2>16. DiagramForge: Visual Diagram Builder</h2>
+        <p>SVG-based flowchart diagram editor: nodes, connectors, drag, undo/redo, zoom/pan, autosave, and SVG/PNG/JSON export</p>
+      </a>
+      <a class="card" href="./proyek-17-tradelab-stock-trading-simulator/">
+        <h2>17. TradeLab: Stock Trading Simulator</h2>
+        <p>Browser-based stock trading simulator: deterministic synthetic price data, sector search/filter, stock detail, 30-day chart, buy/sell, portfolio, transaction history, watchlist, and autosave</p>
+      </a>
+      <a class="card" href="./proyek-18-devpanel-api-workbench/">
+        <h2>18. DevPanel API Workbench</h2>
+        <p>Browser developer tool to build and validate HTTP requests: method/URL/timeout/query/header/body validation, Fetch HTTP client, history, collections, JSON import/export, and dark workspace UI</p>
+      </a>
+      <a class="card" href="./proyek-19-loglens-log-file-analyzer/">
+        <h2>19. LogLens: Local Log File Analyzer</h2>
+        <p>Local log reader and analyzer: streaming, search, level/time filters, statistics, pagination, .log export, plus Unicode/export/timestamp/UX hardening</p>
+      </a>
+      <a class="card" href="./proyek-20-gitscope-git-repository-visualizer/">
+        <h2>20. GitScope: Git Repository Visualizer</h2>
+        <p>Public GitHub repository visualizer built with HTML, CSS, JavaScript ES Modules, and GitHub REST API: metadata, branches, commit history, commit graph, branch comparison, and diff</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
