@@ -218,7 +218,7 @@ svg {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.7rem;
   min-width: 0;
   color: var(--ink);
   text-decoration: none;
@@ -226,37 +226,54 @@ svg {
 
 .brand-mark {
   display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
   place-items: center;
-  border-radius: 0.85rem;
-  background: linear-gradient(145deg, var(--accent), var(--accent-strong));
-  color: #f9f5e8;
-  box-shadow: 0 8px 22px rgba(21, 73, 56, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.55rem;
+  background: linear-gradient(155deg, #16513d 0%, #0d3326 100%);
+  color: #faf8f2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(13, 51, 38, 0.25),
+    0 6px 14px rgba(13, 51, 38, 0.14);
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.brand-mark .icon {
-  width: 1.45rem;
-  height: 1.45rem;
+.brand:hover .brand-mark {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 4px rgba(13, 51, 38, 0.25),
+    0 8px 18px rgba(13, 51, 38, 0.18);
+}
+
+.brand-logo-svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  display: block;
 }
 
 .brand-copy {
   display: grid;
-  line-height: 1.15;
+  gap: 0.08rem;
+  line-height: 1.1;
 }
 
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 .brand-sub {
   color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -2166,10 +2183,6 @@ svg {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .brand-sub {
-    display: none;
-  }
-
   .header-add {
     width: 2.7rem;
     padding: 0;
@@ -2210,13 +2223,18 @@ svg {
   }
 
   .brand-mark {
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: 0.7rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.5rem;
+  }
+
+  .brand-logo-svg {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .brand-name {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
   }
 
   .primary-nav {
@@ -2507,6 +2525,10 @@ svg {
 }
 
 @media (max-width: 30rem) {
+  .brand-sub {
+    display: none;
+  }
+
   .empty-state > .button {
     width: 100%;
     margin-left: 0;
