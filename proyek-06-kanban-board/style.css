@@ -391,6 +391,17 @@ h4 {
   height: 15px;
 }
 
+.icon-xs {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.icon-priority {
+  width: 13px;
+  height: 13px;
+}
+
 .icon-sprite {
   position: absolute;
   width: 0;
@@ -1860,33 +1871,31 @@ main.shell {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2.5px 7px;
-  border-radius: var(--radius-xs);
-  font-size: 0.7rem;
-  font-weight: 720;
-  letter-spacing: 0.02em;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1;
 }
 
 .priority-badge.priority-low {
-  background: var(--low-soft);
+  border-color: rgba(92, 118, 109, 0.2);
+  background: #f2f6f4;
   color: var(--low);
 }
 
 .priority-badge.priority-medium {
-  background: var(--medium-soft);
+  border-color: rgba(46, 123, 106, 0.24);
+  background: #e9f5f1;
   color: var(--medium);
 }
 
 .priority-badge.priority-high {
-  background: var(--high-soft);
+  border-color: rgba(169, 73, 58, 0.26);
+  background: #fdf0ed;
   color: var(--high);
-}
-
-.priority-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 /* Card menu (details/summary) */
@@ -2075,60 +2084,61 @@ main.shell {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding-top: 2px;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(226, 224, 215, 0.65);
 }
 
 .task-label {
   display: inline-flex;
   max-width: 100%;
   align-items: center;
-  gap: 5px;
-  padding: 2.5px 7.5px;
-  border: 1px solid var(--line);
+  gap: 4px;
+  padding: 2.5px 7px 2.5px 6px;
+  border: 0;
   border-radius: var(--radius-xs);
   background: var(--surface-muted);
   color: var(--ink-soft);
   font-size: 0.72rem;
   font-weight: 660;
+  letter-spacing: 0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.task-label .icon {
+  opacity: 0.72;
+}
+
 .task-label[data-tone="teal"] {
-  border-color: rgba(23, 92, 79, 0.24);
-  background: #e3f2ed;
+  background: #e6f3ef;
   color: #175c4f;
 }
 
 .task-label[data-tone="amber"] {
-  border-color: rgba(47, 125, 110, 0.24);
-  background: #e8f4f0;
+  background: #eaf4f1;
   color: #246c5e;
 }
 
 .task-label[data-tone="cobalt"] {
-  border-color: rgba(54, 102, 114, 0.24);
-  background: #e8f1f3;
+  background: #eaf2f4;
   color: #2c5f6b;
 }
 
 .task-label[data-tone="plum"] {
-  border-color: rgba(78, 102, 95, 0.24);
-  background: #edf1ef;
+  background: #eef2f0;
   color: #415952;
 }
 
 .task-label[data-tone="olive"] {
-  border-color: rgba(74, 112, 82, 0.24);
-  background: #eaf3ec;
+  background: #ecf4ee;
   color: #3a6443;
 }
 
 .task-label[data-tone="terracotta"] {
-  border-color: rgba(114, 102, 82, 0.24);
-  background: #f3f0ea;
+  background: #f2f0ea;
   color: #5d5240;
 }
 
@@ -2136,24 +2146,25 @@ main.shell {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2.5px 7.5px;
-  border: 1px solid var(--line);
+  margin-left: auto;
+  padding: 2px 4px;
   border-radius: var(--radius-xs);
-  background: var(--surface-muted);
-  color: var(--ink-soft);
-  font-size: 0.72rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.73rem;
   font-weight: 620;
   font-variant-numeric: tabular-nums;
 }
 
 .task-due.is-today {
-  border-color: rgba(188, 108, 25, 0.36);
-  background: var(--amber-soft);
-  color: var(--amber);
+  padding: 2.5px 7px;
+  background: var(--progress-soft);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .task-due.is-overdue {
-  border-color: rgba(191, 63, 47, 0.38);
+  padding: 2.5px 7px;
   background: var(--danger-soft);
   color: var(--danger);
   font-weight: 720;

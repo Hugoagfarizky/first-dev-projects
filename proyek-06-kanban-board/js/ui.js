@@ -128,7 +128,10 @@ function createTaskCard(task, options) {
 
   const top = element("div", "task-card-top");
   const priority = element("span", `priority-badge priority-${task.priority}`);
-  priority.append(element("span", "priority-dot"), document.createTextNode(PRIORITY_LABELS[task.priority]));
+  priority.append(
+    createIcon(`priority-${task.priority}`, "icon icon-priority"),
+    document.createTextNode(PRIORITY_LABELS[task.priority]),
+  );
   top.append(priority);
 
   const controls = element("div", "task-card-controls");
@@ -236,7 +239,7 @@ function createTaskCard(task, options) {
     if (task.label) {
       const labelEl = element("span", "task-label");
       labelEl.dataset.tone = getLabelTone(task.label);
-      labelEl.append(createIcon("tag", "icon icon-sm"), document.createTextNode(task.label));
+      labelEl.append(createIcon("hash", "icon icon-xs"), document.createTextNode(task.label));
       meta.append(labelEl);
     }
 
@@ -247,9 +250,10 @@ function createTaskCard(task, options) {
       const dueEl = element("span", "task-due");
       const formatted = formatDueDate(task.dueDate);
       const text = overdue ? `Terlambat · ${formatted}` : formatted;
+      const dueIcon = overdue ? "alert-circle" : isToday ? "clock" : "due";
 
       dueEl.title = overdue ? `Tenggat terlewat: ${task.dueDate}` : `Tenggat: ${task.dueDate}`;
-      dueEl.append(createIcon(overdue ? "alert" : "calendar", "icon icon-sm"), document.createTextNode(text));
+      dueEl.append(createIcon(dueIcon, "icon icon-xs"), document.createTextNode(text));
       if (overdue) dueEl.classList.add("is-overdue");
       else if (isToday) dueEl.classList.add("is-today");
       meta.append(dueEl);
