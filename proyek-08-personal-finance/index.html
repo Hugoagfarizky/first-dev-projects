@@ -174,20 +174,27 @@
       <section class="view" id="view-dashboard" aria-labelledby="dashboard-title">
         <div class="page-head">
           <div class="page-heading">
-            <p class="eyebrow">Dashboard</p>
-            <h1 id="dashboard-title">Kondisi keuanganmu</h1>
-            <p class="page-copy" id="dashboard-period-copy">Ringkasan periode berjalan.</p>
+            <div class="page-eyebrow-row">
+              <p class="eyebrow">Dashboard</p>
+              <span class="head-chip head-chip-period" id="dashboard-period-badge">Periode berjalan</span>
+              <span class="head-chip" id="dashboard-status-pill" data-tone="neutral">Belum ada aktivitas</span>
+            </div>
+            <h1 id="dashboard-title">Ringkasan keuangan</h1>
+            <p class="page-copy" id="dashboard-period-copy">Pantau arus kas, komposisi pengeluaran, dan realisasi anggaran dalam satu neraca.</p>
           </div>
-          <div class="month-control" aria-label="Periode laporan dashboard">
-            <button class="icon-button" id="dashboard-prev-month" type="button" aria-label="Bulan sebelumnya">
-              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
-            </button>
-            <label class="visually-hidden" for="dashboard-month">Bulan laporan</label>
-            <input class="month-input" id="dashboard-month" type="month" min="1900-01" max="2200-12" aria-label="Bulan laporan">
-            <button class="icon-button" id="dashboard-next-month" type="button" aria-label="Bulan berikutnya">
-              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-            </button>
-            <button class="text-button" id="dashboard-current-month" type="button">Bulan ini</button>
+          <div class="page-head-side">
+            <div class="month-control" aria-label="Periode laporan dashboard">
+              <button class="icon-button" id="dashboard-prev-month" type="button" aria-label="Bulan sebelumnya">
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+              </button>
+              <label class="visually-hidden" for="dashboard-month">Bulan laporan</label>
+              <input class="month-input" id="dashboard-month" type="month" min="1900-01" max="2200-12" aria-label="Bulan laporan">
+              <button class="icon-button" id="dashboard-next-month" type="button" aria-label="Bulan berikutnya">
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+              </button>
+              <button class="text-button" id="dashboard-current-month" type="button">Bulan ini</button>
+            </div>
+            <p class="page-head-note" id="dashboard-compare-note">Pembanding memakai total penuh bulan kalender sebelumnya.</p>
           </div>
         </div>
 
@@ -294,14 +301,21 @@
       <section class="view" id="view-transactions" aria-labelledby="transactions-title" hidden>
         <div class="page-head">
           <div class="page-heading">
-            <p class="eyebrow">Transaksi</p>
-            <h1 id="transactions-title">Catatan transaksi</h1>
-            <p class="page-copy">Cari, filter, dan kelola seluruh pemasukan serta pengeluaranmu.</p>
+            <div class="page-eyebrow-row">
+              <p class="eyebrow">Transaksi</p>
+              <span class="head-chip head-chip-period" id="transactions-total-badge">0 tercatat</span>
+              <span class="head-chip" id="transactions-breakdown-pill" data-tone="neutral">0 masuk · 0 keluar</span>
+            </div>
+            <h1 id="transactions-title">Buku transaksi</h1>
+            <p class="page-copy">Telusuri riwayat pemasukan dan pengeluaran, saring per kategori atau rentang tanggal, lalu ekspor hasil ke CSV.</p>
           </div>
-          <button class="button button-primary" id="transactions-page-add" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-            Tambah transaksi
-          </button>
+          <div class="page-head-side">
+            <button class="button button-primary" id="transactions-page-add" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              Tambah transaksi
+            </button>
+            <p class="page-head-note" id="transactions-head-note">Filter dan pencarian bekerja langsung pada daftar dan ekspor CSV.</p>
+          </div>
         </div>
 
         <form class="filters-panel" id="transaction-filters" aria-label="Filter transaksi">
@@ -406,26 +420,33 @@
       <section class="view" id="view-budgets" aria-labelledby="budgets-title" hidden>
         <div class="page-head">
           <div class="page-heading">
-            <p class="eyebrow">Anggaran</p>
-            <h1 id="budgets-title">Rencana belanja bulanan</h1>
-            <p class="page-copy" id="budget-period-copy">Atur batas pengeluaran per kategori.</p>
-          </div>
-          <div class="page-head-actions">
-            <div class="month-control" aria-label="Periode laporan anggaran">
-              <button class="icon-button" id="budget-prev-month" type="button" aria-label="Bulan sebelumnya">
-                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
-              </button>
-              <label class="visually-hidden" for="budget-month">Bulan anggaran</label>
-              <input class="month-input" id="budget-month" type="month" min="1900-01" max="2200-12" aria-label="Bulan anggaran">
-              <button class="icon-button" id="budget-next-month" type="button" aria-label="Bulan berikutnya">
-                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-              </button>
-              <button class="text-button" id="budget-current-month" type="button">Bulan ini</button>
+            <div class="page-eyebrow-row">
+              <p class="eyebrow">Anggaran</p>
+              <span class="head-chip head-chip-period" id="budget-period-badge">Periode berjalan</span>
+              <span class="head-chip" id="budget-health-pill" data-tone="neutral">0/8 kategori aktif</span>
             </div>
-            <button class="button button-primary" id="new-budget-button" type="button">
-              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-              Atur anggaran
-            </button>
+            <h1 id="budgets-title">Anggaran bulanan</h1>
+            <p class="page-copy" id="budget-period-copy">Tetapkan batas pengeluaran per kategori untuk menjaga arus kas tetap terkendali.</p>
+          </div>
+          <div class="page-head-side">
+            <div class="page-head-actions">
+              <div class="month-control" aria-label="Periode laporan anggaran">
+                <button class="icon-button" id="budget-prev-month" type="button" aria-label="Bulan sebelumnya">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+                </button>
+                <label class="visually-hidden" for="budget-month">Bulan anggaran</label>
+                <input class="month-input" id="budget-month" type="month" min="1900-01" max="2200-12" aria-label="Bulan anggaran">
+                <button class="icon-button" id="budget-next-month" type="button" aria-label="Bulan berikutnya">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </button>
+                <button class="text-button" id="budget-current-month" type="button">Bulan ini</button>
+              </div>
+              <button class="button button-primary" id="new-budget-button" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                Atur anggaran
+              </button>
+            </div>
+            <p class="page-head-note" id="budget-head-note">Batas perencanaan bulanan—tidak mengurangi saldo kumulatif secara otomatis.</p>
           </div>
         </div>
 

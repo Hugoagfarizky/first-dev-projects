@@ -87,6 +87,9 @@ const dom = {
   dashboardNextMonth: byId("dashboard-next-month"),
   dashboardCurrentMonth: byId("dashboard-current-month"),
   dashboardPeriodCopy: byId("dashboard-period-copy"),
+  dashboardPeriodBadge: byId("dashboard-period-badge"),
+  dashboardStatusPill: byId("dashboard-status-pill"),
+  dashboardCompareNote: byId("dashboard-compare-note"),
   summaryIncome: byId("summary-income"),
   summaryExpense: byId("summary-expense"),
   summaryNet: byId("summary-net"),
@@ -116,6 +119,8 @@ const dom = {
   resetFilters: byId("reset-filters"),
   filterActiveLabel: byId("filter-active-label"),
   transactionFilterSummary: byId("transaction-filter-summary"),
+  transactionsTotalBadge: byId("transactions-total-badge"),
+  transactionsBreakdownPill: byId("transactions-breakdown-pill"),
   exportCsv: byId("export-csv"),
   exportCount: byId("export-count"),
   filteredTotals: byId("filtered-totals"),
@@ -135,6 +140,8 @@ const dom = {
   budgetRemainingValue: byId("budget-remaining-value"),
   budgetSummaryCopy: byId("budget-summary-copy"),
   budgetPeriodCopy: byId("budget-period-copy"),
+  budgetPeriodBadge: byId("budget-period-badge"),
+  budgetHealthPill: byId("budget-health-pill"),
   budgetEmpty: byId("budget-empty"),
   budgetGrid: byId("budget-grid"),
 
@@ -250,6 +257,7 @@ function renderAll() {
   const filtered = filteredTransactions();
   renderTransactionsView(dom, {
     transactions: filtered,
+    allTransactions: state.data.transactions,
     totalCount: state.data.transactions.length,
     filters: state.filters,
     hasFilters: hasActiveFilters(state.filters),
@@ -262,6 +270,7 @@ function renderTransactionsOnly() {
   const filtered = filteredTransactions();
   renderTransactionsView(dom, {
     transactions: filtered,
+    allTransactions: state.data.transactions,
     totalCount: state.data.transactions.length,
     filters: state.filters,
     hasFilters: hasActiveFilters(state.filters),

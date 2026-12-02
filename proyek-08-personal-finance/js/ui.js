@@ -93,7 +93,7 @@ function renderComparison(node, comparison, { metric, hasPreviousData, previous,
 
   if (!hasPreviousData) {
     node.dataset.tone = "neutral";
-    node.append(createIcon("info", "comparison-icon"));
+    node.append(createIcon("info", "icon comparison-icon"));
     node.append(element("span", "", "Belum ada data bulan lalu"));
     return;
   }
@@ -105,7 +105,7 @@ function renderComparison(node, comparison, { metric, hasPreviousData, previous,
     node.dataset.tone = tone;
     const directionIcon =
       change.direction === "flat" ? "arrow-right" : change.direction === "up" ? "trend-up" : "trend-down";
-    node.append(createIcon(directionIcon, "comparison-icon"));
+    node.append(createIcon(directionIcon, "icon comparison-icon"));
     const value = change.delta === 0 ? "Sama dengan bulan lalu" : `${formatSignedCurrency(change.delta)} vs bulan lalu`;
     node.append(element("span", "", value));
     return;
@@ -115,7 +115,7 @@ function renderComparison(node, comparison, { metric, hasPreviousData, previous,
     node.dataset.tone = tone;
     const directionIcon =
       change.direction === "flat" ? "arrow-right" : change.direction === "up" ? "trend-up" : "trend-down";
-    node.append(createIcon(directionIcon, "comparison-icon"));
+    node.append(createIcon(directionIcon, "icon comparison-icon"));
     const sign = change.percent > 0 ? "+" : "";
     node.append(element("span", "", `${sign}${change.percent}% vs bulan lalu`));
     return;
@@ -124,7 +124,7 @@ function renderComparison(node, comparison, { metric, hasPreviousData, previous,
   if (change.current > 0 && change.previous === 0) {
     tone = metric === "expense" ? "negative" : metric === "count" ? "neutral" : "positive";
     node.dataset.tone = tone;
-    node.append(createIcon("trend-up", "comparison-icon"));
+    node.append(createIcon("trend-up", "icon comparison-icon"));
     node.append(
       element(
         "span",
@@ -136,7 +136,7 @@ function renderComparison(node, comparison, { metric, hasPreviousData, previous,
   }
 
   node.dataset.tone = "neutral";
-  node.append(createIcon("info", "comparison-icon"));
+  node.append(createIcon("info", "icon comparison-icon"));
   node.append(
     element(
       "span",
@@ -442,7 +442,30 @@ export function renderDashboard(dom, { data, month }) {
   const allTime = getAllTimeSummary(data.transactions);
   const current = comparison.current;
 
-  setText(dom.dashboardPeriodCopy, `Ringkasan ${formatMonth(month)}. Pembanding memakai total bulan kalender sebelumnya, bukan rata-rata harian.`);
+  setText(dom.dashboardPeriodBadge, formatMonth(month));
+  if (dom.dashboardStatusPill) {
+    if (current.count === 0) {
+      dom.dashboardStatusPill.textContent = "Belum ada aktivitas";
+      dom.dashboardStatusPill.dataset.tone = "neutral";
+    } else if (current.net > 0) {
+      dom.dashboardStatusPill.textContent = "Surplus bulan ini";
+      dom.dashboardStatusPill.dataset.tone = "positive";
+    } else if (current.net < 0) {
+      dom.dashboardStatusPill.textContent = "Defisit bulan ini";
+      dom.dashboardStatusPill.dataset.tone = "negative";
+    } else {
+      dom.dashboardStatusPill.textContent = "Seimbang";
+      dom.dashboardStatusPill.dataset.tone = "neutral";
+    }
+  }
+  setText(
+    dom.dashboardPeriodCopy,
+    `Pantau arus kas, komposisi pengeluaran, dan realisasi anggaran untuk ${formatMonth(month)}.`,
+  );
+  setText(
+    dom.dashboardCompareNote,
+    `Pembanding: total penuh ${formatMonth(comparison.previousMonth)}.`,
+  );
   setText(dom.summaryIncome, formatCurrency(current.income));
   setText(dom.summaryExpense, formatCurrency(current.expense));
   setText(dom.summaryNet, formatSignedCurrency(current.net));
@@ -531,11 +554,23 @@ export function syncTransactionFilterFields(dom, filters) {
 
 export function renderTransactionsView(dom, {
   transactions,
+  allTransactions = transactions,
   totalCount,
   filters,
   hasFilters,
 }) {
   const filtered = transactions;
+  let incomeCount = 0;
+  let expenseCount = 0;
+  for (const transaction of allTransactions) {
+    if (transaction.type === "income") incomeCount += 1;
+    else expenseCount += 1;
+  }
+  setText(dom.transactionsTotalBadge, `${totalCount} tercatat`);
+  if (dom.transactionsBreakdownPill) {
+    dom.transactionsBreakdownPill.textContent = `${incomeCount} masuk · ${expenseCount} keluar`;
+    dom.transactionsBreakdownPill.dataset.tone = totalCount > 0 ? "accent" : "neutral";
+  }
   const summary = filtered.reduce(
     (totals, transaction) => {
       if (transaction.type === "income") totals.income += transaction.amount;
@@ -672,7 +707,28 @@ export function renderBudgetsView(dom, { data, month }) {
       ? `${usage.totals.count} dari ${EXPENSE_CATEGORIES.length} kategori pengeluaran memiliki anggaran.`
       : "Belum ada anggaran untuk bulan ini.",
   );
-  setText(dom.budgetPeriodCopy, `Anggaran dan pemakaian untuk ${formatMonth(month)}.`);
+  setText(dom.budgetPeriodBadge, formatMonth(month));
+  const overCount = usage.items.filter((item) => item.status === "over").length;
+  const warningCount = usage.items.filter((item) => item.status === "warning").length;
+  if (dom.budgetHealthPill) {
+    if (usage.totals.count === 0) {
+      dom.budgetHealthPill.textContent = `0/${EXPENSE_CATEGORIES.length} kategori aktif`;
+      dom.budgetHealthPill.dataset.tone = "neutral";
+    } else if (overCount > 0) {
+      dom.budgetHealthPill.textContent = `${overCount} melewati batas`;
+      dom.budgetHealthPill.dataset.tone = "negative";
+    } else if (warningCount > 0) {
+      dom.budgetHealthPill.textContent = `${warningCount} mendekati batas`;
+      dom.budgetHealthPill.dataset.tone = "warning";
+    } else {
+      dom.budgetHealthPill.textContent = `${usage.totals.count}/${EXPENSE_CATEGORIES.length} kategori aman`;
+      dom.budgetHealthPill.dataset.tone = "positive";
+    }
+  }
+  setText(
+    dom.budgetPeriodCopy,
+    `Kelola batas pengeluaran per kategori untuk ${formatMonth(month)} agar arus kas tetap terkendali.`,
+  );
 
   if (dom.budgetEmpty) {
     dom.budgetEmpty.hidden = usage.items.length > 0;
