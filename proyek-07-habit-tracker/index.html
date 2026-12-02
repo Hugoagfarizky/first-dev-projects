@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="description" content="Ritme adalah habit tracker lokal untuk mencatat kebiasaan, memantau streak, heatmap 12 minggu, dan merawat konsistensi harian.">
-    <meta name="theme-color" content="#f5f3ec">
+    <meta name="theme-color" content="#faf9f5">
     <title>Ritme — Habit Tracker</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b52'/%3E%3Cpath d='M48 16C31 17 19 25 19 39c0 5 4 9 9 9 13 0 20-14 20-32Z' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M14 50c4-10 11-16 22-21' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='32' y1='4' x2='32' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2320232b'/%3E%3Cstop offset='100%25' stop-color='%2313151a'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='16' y1='16' x2='48' y2='48' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23639bff'/%3E%3Cstop offset='100%25' stop-color='%231f4fe0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Cpath d='M46 18C30 19 20 26 20 38c0 4.5 3.6 8 8 8 11.5 0 18-12 18-28Z' fill='none' stroke='url(%23ac)' stroke-width='3.6' stroke-linejoin='round'/%3E%3Cpath d='M16 48c4-9 10-14 20-19' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
@@ -126,14 +126,14 @@
       </symbol>
     </svg>
 
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="shell header-inner">
         <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="Ritme, kembali ke dashboard">
           <span class="brand-mark" aria-hidden="true">
             <svg><use href="#icon-leaf"></use></svg>
           </span>
           <span class="brand-copy">
-            <strong>Ritme</strong>
+            <strong>Ritme<span class="brand-dot">.</span></strong>
             <small>habit tracker</small>
           </span>
         </a>
@@ -176,6 +176,7 @@
       </div>
     </header>
 
+    <div class="page-backdrop" aria-hidden="true"></div>
     <main class="shell" id="main" tabindex="-1">
       <div class="storage-banner" id="storage-banner" role="alert" hidden>
         <span class="storage-banner-icon" aria-hidden="true">
@@ -289,7 +290,7 @@
                 type="text"
                 maxlength="60"
                 autocomplete="off"
-                placeholder="Tambah cepat kebiasaan harian, mis. Minum air hangat..."
+                placeholder="Tambah cepat kebiasaan harian..."
               >
               <label class="visually-hidden" for="quick-add-session">Sesi waktu</label>
               <select id="quick-add-session" class="quick-select" aria-label="Sesi waktu">
@@ -734,35 +735,35 @@
           <fieldset class="field color-field">
             <legend>Warna aksen</legend>
             <div class="color-options" id="habit-colors">
-              <label class="color-option" style="--swatch: #1f6b52">
-                <input type="radio" name="color" value="pine" checked>
+              <label class="color-option" style="--swatch: #1f4fe0">
+                <input type="radio" name="color" value="cobalt" checked>
                 <span class="color-swatch" aria-hidden="true"></span>
-                <span>Pinus</span>
+                <span>Kobalt</span>
               </label>
-              <label class="color-option" style="--swatch: #1f746f">
+              <label class="color-option" style="--swatch: #0f766e">
                 <input type="radio" name="color" value="teal">
                 <span class="color-swatch" aria-hidden="true"></span>
                 <span>Teal</span>
               </label>
-              <label class="color-option" style="--swatch: #2f6b99">
+              <label class="color-option" style="--swatch: #0369a1">
                 <input type="radio" name="color" value="sky">
                 <span class="color-swatch" aria-hidden="true"></span>
                 <span>Langit</span>
               </label>
-              <label class="color-option" style="--swatch: #9b661e">
+              <label class="color-option" style="--swatch: #b45309">
                 <input type="radio" name="color" value="amber">
                 <span class="color-swatch" aria-hidden="true"></span>
                 <span>Amber</span>
               </label>
-              <label class="color-option" style="--swatch: #9e4d58">
+              <label class="color-option" style="--swatch: #be185d">
                 <input type="radio" name="color" value="rose">
                 <span class="color-swatch" aria-hidden="true"></span>
                 <span>Mawar</span>
               </label>
-              <label class="color-option" style="--swatch: #6d4f84">
+              <label class="color-option" style="--swatch: #7c3aed">
                 <input type="radio" name="color" value="plum">
                 <span class="color-swatch" aria-hidden="true"></span>
-                <span>Prem</span>
+                <span>Violet</span>
               </label>
             </div>
             <p class="field-error" id="habit-color-error" hidden></p>

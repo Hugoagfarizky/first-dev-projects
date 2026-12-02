@@ -35,12 +35,13 @@ export const FREQUENCY_LABELS = Object.freeze({
 });
 
 export const COLOR_OPTIONS = Object.freeze([
-  { id: "pine", label: "Pinus", hex: "#1f6b52", soft: "#e2efe7" },
-  { id: "teal", label: "Teal", hex: "#1f746f", soft: "#dfefed" },
-  { id: "sky", label: "Langit", hex: "#2f6b99", soft: "#e4eef7" },
-  { id: "amber", label: "Amber", hex: "#9b661e", soft: "#f6ebd9" },
-  { id: "rose", label: "Mawar", hex: "#9e4d58", soft: "#f7e5e8" },
-  { id: "plum", label: "Prem", hex: "#6d4f84", soft: "#efe8f4" },
+  { id: "cobalt", label: "Kobalt", hex: "#1f4fe0", soft: "#ebf0ff" },
+  { id: "teal", label: "Teal", hex: "#0f766e", soft: "#e6f7f5" },
+  { id: "sky", label: "Langit", hex: "#0369a1", soft: "#e7f4fd" },
+  { id: "amber", label: "Amber", hex: "#b45309", soft: "#fef3e2" },
+  { id: "rose", label: "Mawar", hex: "#be185d", soft: "#fce7f3" },
+  { id: "plum", label: "Violet", hex: "#7c3aed", soft: "#f3ecff" },
+  { id: "pine", label: "Pinus", hex: "#0f766e", soft: "#e6f7f5" },
 ]);
 export const COLOR_MAP = Object.freeze(
   Object.fromEntries(COLOR_OPTIONS.map((color) => [color.id, color])),
@@ -52,7 +53,7 @@ export const STARTER_TEMPLATES = Object.freeze([
     name: "Jalan pagi 20 menit",
     description: "Mulai hari dengan langkah santai dan udara segar.",
     category: "health",
-    color: "pine",
+    color: "cobalt",
     timeOfDay: "morning",
     frequency: { type: "daily", days: [] },
   },
@@ -70,7 +71,7 @@ export const STARTER_TEMPLATES = Object.freeze([
     name: "Membaca 15 menit",
     description: "Luangkan waktu membaca buku tanpa gangguan layar.",
     category: "learning",
-    color: "sky",
+    color: "plum",
     timeOfDay: "evening",
     frequency: { type: "daily", days: [] },
   },

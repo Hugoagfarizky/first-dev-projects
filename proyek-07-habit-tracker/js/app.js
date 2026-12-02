@@ -791,7 +791,7 @@ function handleQuickAddSubmit(event) {
       name: rawName,
       description: "",
       category: "personal",
-      color: "pine",
+      color: "cobalt",
       timeOfDay,
       frequency: { type: "daily", days: [] },
     },
@@ -1540,6 +1540,15 @@ function attachEvents() {
       handleDayRollover();
     }
   });
+
+  const siteHeader = byId("site-header");
+  if (siteHeader) {
+    const syncHeaderScroll = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 10);
+    };
+    syncHeaderScroll();
+    window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+  }
 
   initFormValidationSync();
 }
