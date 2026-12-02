@@ -187,3 +187,31 @@ export function isFutureDate(key, today = todayKey()) {
 export function isDateInRange(key, startKey, endKey) {
   return compareDateKeys(key, startKey) >= 0 && compareDateKeys(key, endKey) <= 0;
 }
+
+export function msUntilNextMidnight(now = new Date()) {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
+  return Math.max(1000, next.getTime() - now.getTime());
+}
+
+export function getHeatmapGrid(today = todayKey(), weeks = 12) {
+  const todayDate = parseDateKey(today);
+  const mondayOffset = (todayDate.getDay() + 6) % 7;
+  const currentWeekMonday = addDays(today, -mondayOffset);
+  const startKey = addDays(currentWeekMonday, -(weeks - 1) * 7);
+  const totalDays = weeks * 7;
+
+  return Array.from({ length: totalDays }, (_, index) => {
+    const key = addDays(startKey, index);
+    const date = parseDateKey(key);
+    return {
+      key,
+      day: date.getDate(),
+      monthIndex: date.getMonth(),
+      year: date.getFullYear(),
+      weekday: date.getDay(),
+      weekIndex: Math.floor(index / 7),
+      isToday: key === today,
+      isFuture: compareDateKeys(key, today) > 0,
+    };
+  });
+}

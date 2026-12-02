@@ -1,58 +1,71 @@
 # Project 07 — Ritme Habit Tracker
 
-Ritme is a habit tracker that runs entirely in the browser. All data is stored locally; no account, backend, API key, or sample data is sent to a server.
+Ritme is a local-first habit tracker workbench that runs entirely in the browser. All habits and check-in history stay on your device in `localStorage` with cross-tab synchronization and JSON backup/restore—no account, backend, API key, or external dependencies required.
 
 ## Features
 
-- **Dashboard** with active habit summary, today's progress, best streak, seven-day consistency, and a today's focus list.
-- **Daily or weekly habits** with category, accent color, and optional description.
-- **Add, edit, archive, reactivate, and delete** habits. Deletion requires confirmation and removes related history.
-- **Check-in** from the dashboard or calendar. Check-in on a future date, a date before the habit was created, or a day not scheduled is not available.
-- **Monthly calendar** with month navigation, per-day activity summary, archived history, and keyboard navigation.
-- **Search and filters** by name, category, and active/archived/all status.
-- **Statistics**: total check-ins, seven- and thirty-day completion, current streak, longest streak, and per-habit consistency.
-- **Local storage** with handling for corrupted data, partial data, blocked storage access, and full quota.
-- **Responsive and accessible Indonesian interface**: keyboard navigation, dialogs with focus return, ARIA labels, and `prefers-reduced-motion` support.
-
-The app starts with no sample data. The first habit is created through the **New habit** button.
+- **Light Editorial Botanical Theme**: Strictly light warm-linen (`#f5f3ec`) and botanical pine (`#1f6b52`) palette (`color-scheme: light`) with crisp architectural radii, tabular numerals (`tabular-nums`), subtle tactile elevation, and smooth exponential ease-out motion.
+- **Dashboard with SVG Completion Ring & Quick-Add**:
+  - Animated SVG daily progress ring, Bento KPI summary strip (active habits, completed today, running streak, 7-day consistency), and interactive 7-day rhythm bar chart (click any day to jump directly to that date in the Calendar).
+  - Inline **Tambah cepat** bar (`Enter` to create a daily habit with session picker, or **Detail** to open the full modal with the draft title preserved).
+  - Curated 1-click **starter templates** in the empty state while still starting clean with zero pre-populated sample data.
+  - Session filters (*Semua*, *Belum*, *Pagi*, *Siang*, *Malam*) and sorting (*Sesi waktu*, *Belum selesai dulu*, *Streak tertinggi*, *Nama A–Z*).
+- **Daily or Weekly Habits with Sessions & 7-Day Card Strips**:
+  - Create, edit, archive, reactivate, and delete habits with category, time-of-day session (*Kapan saja*, *Pagi*, *Siang*, *Sore & Malam*), 6 botanical accent colors, optional description (`0/280`), and daily or weekly schedules with quick presets (*Sen–Jum*, *Sab–Min*, *Sen, Rab, Jum*).
+  - Each habit card includes an interactive **7-day mini check-in strip** for direct toggling without leaving the Habits view, plus a 30-day consistency bar and current streak indicator.
+- **Search, Multi-Facet Filtering & Sorting**:
+  - Semantic `<search>` bar (`/`) matching both habit names and descriptions (`Esc` to clear, IME-safe).
+  - Filter by **Kategori**, **Sesi**, and **Status** (*Aktif*, *Arsip*, *Semua*), and sort by creation date, session, current streak, 30-day consistency, or name.
+- **Monthly Calendar with Per-Habit Filter & Bulk Check-In**:
+  - Month navigation, single-habit filter dropdown (*Semua kebiasaan* or a specific habit), per-day activity progress, archived history preservation, keyboard arrow navigation, and a **Tandai semua** bulk completion button for scheduled habits on today or past dates.
+- **Statistics & 12-Week Consistency Heatmap**:
+  - 12-week (84-day) Monday–Sunday intensity heatmap with accessible labels and click-to-calendar jump, 7-day activity chart, longest streak spotlight, 30-day weekday consistency insight (*Hari paling konsisten*), category breakdown, and sortable per-habit 30-day progress.
+- **JSON Backup & Restore + Undoable Toasts**:
+  - Dedicated **Cadangan & Pemulihan Data** dialog to export timestamped JSON backups (`ritme-backup-YYYY-MM-DD.json`) and import backups with full schema validation and confirmation.
+  - Native `popover="manual"` top-layer toast with a 6.5-second **Urungkan** (Undo) recovery action for archiving, deleting, bulk check-in, and JSON import replacement (pauses auto-dismiss on hover/focus and announces via `ariaNotify()` with a live-region fallback).
+- **Keyboard Shortcuts, Cross-Tab Sync & Midnight Rollover**:
+  - `N` (new habit), `/` (focus search), `1`–`4` (switch Dashboard / Kebiasaan / Kalender / Statistik), `?` (shortcuts dialog), `Esc` (close dialog/menu/clear search), plus arrow keys on the calendar grid.
+  - Automatic synchronization across open tabs via `window.storage` and automatic midnight day rollover.
+- **Modern Web Platform & Accessibility**:
+  - `<dialog closedby="any">` with pointer-bounds light-dismiss fallback, pure CSS `overscroll-behavior: contain` scroll containment on `dialog:modal` and `dialog::backdrop`, `@starting-style` + `transition-behavior: allow-discrete` top-layer transitions with runtime display-transition exit fallback, progressive `View Transitions API` with focus routing, progressive `appearance: base-select`, `:user-invalid` ARIA sync, `forced-colors: active`, coarse-pointer 44×44px targets, and `prefers-reduced-motion` support.
 
 ## Prerequisites
 
 - A modern browser supporting ES Modules, `<dialog>`, and `localStorage`.
-- A local HTTP server; no package installation, build step, API key, or extra configuration.
+- A local HTTP server (no npm install, build step, or API key).
+- Optional: Node.js 22+ / 24 (`node:test`) to run the zero-dependency unit tests.
 
 ## Running
 
-Run the project folder through a local server because the app uses ES Modules. From this folder:
+From the `proyek-07-habit-tracker/` folder (or the repository root):
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. Alternatively, use **Live Server** in your editor. Opening `index.html` directly via `file://` may be blocked by the browser for JavaScript modules.
+Then open `http://localhost:8000` (or `http://localhost:8000/proyek-07-habit-tracker/` from the repository root). Opening `index.html` directly via `file://` may be blocked for ES Modules.
 
-No build process, package installation, API key, or extra configuration is required.
+## Testing
+
+Run the automated zero-dependency unit tests from the `proyek-07-habit-tracker/` folder:
+
+```bash
+node --test tests/habit-tracker.test.mjs
+```
+
+The test suite verifies legacy `v1` normalization (including habits without `timeOfDay`), validation rules, habit lifecycle transitions, scheduled-day-only streak math, 12-week heatmap & category/weekday analytics, single-habit calendar scoping, JSON import/export schema validation, and storage corruption protection.
 
 ## Statistics and streak rules
 
-- Statistics and streaks only count **active habits**. Archived habits no longer add to the target or percentage.
-- Total check-ins still include the history of archived habits. Archived history also remains visible in the calendar.
-- Streaks only count days that are actually scheduled:
-  - daily habits are scheduled every day;
-  - weekly habits only on the selected days.
-- Days without a schedule are skipped and do not break the streak.
-- Today that is not yet complete does not break the running streak; the running streak only stops when a scheduled day in the past is missed.
-- Future dates are ignored.
-- **Current streak** and **longest streak** are calculated separately.
-- Thirty-day consistency per habit only counts scheduled days since the habit was created.
-
-## Archive and deletion
-
-Archiving a habit stops scheduling and new check-ins but keeps all history. Archived habits can be reactivated. Deleting a habit is permanent and also removes that habit's check-ins.
+- Statistics and streaks only count **active habits**. Archived habits no longer add to targets or percentages.
+- Total check-ins still include archived history, and archived check-ins remain visible in the calendar.
+- Streaks count only scheduled days; unscheduled days are skipped and do not break streaks.
+- Today being incomplete does not break a running streak; it only resets when a past scheduled day is missed.
+- Future dates are ignored. **Current streak** and **longest streak** are calculated separately.
 
 ## Data and storage
 
-Data is stored in `localStorage` under the key `habitTracker.data.v1` with this format:
+Data is persisted in `localStorage` under `habitTracker.data.v1` and remains 100% backward-compatible with earlier `v1` records (missing `timeOfDay` normalizes cleanly to `"anytime"`):
 
 ```json
 {
@@ -60,74 +73,55 @@ Data is stored in `localStorage` under the key `habitTracker.data.v1` with this 
   "habits": [
     {
       "id": "habit-...",
-      "name": "Read a book",
-      "description": "Ten pages every day",
+      "name": "Membaca 15 menit",
+      "description": "Luangkan waktu membaca buku tanpa gangguan layar.",
       "category": "learning",
-      "color": "teal",
+      "color": "sky",
+      "timeOfDay": "evening",
       "frequency": { "type": "daily", "days": [] },
-      "createdOn": "2026-10-21",
-      "updatedAt": "2026-10-21T08:00:00.000Z",
+      "createdOn": "2026-12-02",
+      "updatedAt": "2026-12-02T08:00:00.000Z",
       "archivedAt": null
     }
   ],
   "checkins": {
-    "habit-...": ["2026-10-21"]
+    "habit-...": ["2026-12-02"]
   }
 }
 ```
 
-- `frequency.type` is `daily` or `weekly`.
-- `frequency.days` holds day numbers in JavaScript order: `0` Sunday through `6` Saturday. This array is empty for daily habits.
-- `createdOn`, `archivedAt`, and check-in dates use the local `YYYY-MM-DD` date.
-- All data stays in the browser and is never sent anywhere.
-
 ### Data recovery
 
-- **Corrupted data**: the app does not silently overwrite old data. Changes are locked until the user downloads the raw data and confirms a reset.
-- **Partial data**: valid records are still shown with a warning; invalid records are skipped. Subsequent changes save the visible valid data.
-- **Storage unavailable or quota full**: changes stay in memory while the tab is open, and the app notifies that data is not yet saved.
+- **Corrupted data**: never silently overwritten; mutations are locked until you download the raw data and confirm a reset.
+- **Partial data**: valid records remain visible with a warning banner; invalid records are skipped.
+- **Storage unavailable or full quota**: changes remain in memory while the tab is open with a clear warning banner.
 
 ## Directory structure
 
 ```text
 proyek-07-habit-tracker/
-├── index.html
-├── style.css
-├── README.md
-└── js/
-    ├── app.js        # app orchestration, dialogs, persistence
-    ├── calendar.js   # day detail and monthly grid
-    ├── checkins.js   # check-in normalization and operations
-    ├── dates.js      # local dates, formatting, and calendar utilities
-    ├── habits.js     # model, validation, scheduling, archive
-    ├── stats.js      # streak, progress, and summaries
-    ├── storage.js    # versioned load/save
-    └── ui.js         # rendering and dialogs
+├── index.html                   # Semantic layout, dialogs, popover toast, SVG icon sprite
+├── style.css                    # Light editorial botanical design tokens, responsive layout, top-layer motion
+├── README.md                    # Project documentation
+├── js/
+│   ├── app.js                   # App orchestration, shortcuts, dialogs, Undo, View Transitions, sync
+│   ├── calendar.js              # Monthly grid and per-habit filtered day details
+│   ├── checkins.js              # Check-in normalization and operations
+│   ├── dates.js                 # Local dates, formatting, heatmap/month grids, midnight rollover
+│   ├── habits.js                # Habit model, sessions, starter templates, validation, filtering, sorting
+│   ├── stats.js                 # Streaks, 7/30-day progress, 12-week heatmap, weekday & category insights
+│   ├── storage.js               # Versioned localStorage load/save and JSON backup export/import
+│   └── ui.js                    # Safe DOM rendering, SVG ring, 7-day strips, heatmap, popover toast
+└── tests/
+    └── habit-tracker.test.mjs   # Zero-dependency node:test unit tests
 ```
 
 ## Tech stack
 
-HTML5, CSS3, and vanilla JavaScript (ES Modules) with `localStorage`. No framework, backend, API key, or new dependencies.
-
-## Testing
-
-This repository includes no automated test suite. Suggested manual checks:
-
-1. Create daily and weekly habits, then check the schedule and categories.
-2. Check in from the dashboard and calendar; confirm dates that are not scheduled cannot be checked.
-3. Check streak, seven- and thirty-day consistency, and progress summaries.
-4. Archive a habit, reactivate it, then delete with confirmation.
-5. Search and filter by name, category, and status.
-6. Reload the page and confirm data persists.
-7. Test keyboard navigation, dialogs, and `prefers-reduced-motion`.
-
-This documentation update did not run browser tests.
+Semantic HTML5, CSS3, and vanilla JavaScript (ES Modules) with `localStorage`. No framework, bundler, backend, API key, or external runtime dependencies.
 
 ## Limitations
 
-- Data is stored only in the current browser and device; no sync, account, or cloud backup.
-- Deleting site data or using private mode can remove data.
-- No reminders, notifications, import, or export of data.
-- The app starts with no sample data; the first habit must be created manually.
-- Deleting a habit is permanent and also removes its check-in history.
-- The display requires a modern browser and a local HTTP server because it uses ES Modules.
+- Data is stored locally in the current browser and device; there is no cloud sync or user account (use **Cadangan & Pemulihan Data** to move JSON backups across devices).
+- No background push notifications or browser reminders.
+- Clearing site data or using private browsing mode can remove local browser storage.

@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Ritme adalah habit tracker lokal untuk mencatat kebiasaan, melihat streak, dan merawat konsistensi harian.">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Ritme adalah habit tracker lokal untuk mencatat kebiasaan, memantau streak, heatmap 12 minggu, dan merawat konsistensi harian.">
     <meta name="theme-color" content="#f5f3ec">
     <title>Ritme — Habit Tracker</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f6b52'/%3E%3Cpath d='M48 16C31 17 19 25 19 39c0 5 4 9 9 9 13 0 20-14 20-32Z' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M14 50c4-10 11-16 22-21' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b52'/%3E%3Cpath d='M48 16C31 17 19 25 19 39c0 5 4 9 9 9 13 0 20-14 20-32Z' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M14 50c4-10 11-16 22-21' fill='none' stroke='%23f5f3ec' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
@@ -27,7 +28,7 @@
         <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path>
       </symbol>
       <symbol id="icon-calendar" viewBox="0 0 24 24">
-        <rect x="3.5" y="5" width="17" height="16" rx="3"></rect>
+        <rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect>
         <path d="M7.5 3v4M16.5 3v4M3.5 10h17"></path>
         <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
       </symbol>
@@ -39,6 +40,10 @@
       </symbol>
       <symbol id="icon-check" viewBox="0 0 24 24">
         <path d="m5 12.5 4.5 4.5L19 6.5"></path>
+      </symbol>
+      <symbol id="icon-check-all" viewBox="0 0 24 24">
+        <path d="m3.5 12.5 4 4L16.5 7"></path>
+        <path d="m11.5 16.5 2 2 7-8"></path>
       </symbol>
       <symbol id="icon-chevron-left" viewBox="0 0 24 24">
         <path d="m15 5-7 7 7 7"></path>
@@ -91,6 +96,19 @@
         <path d="M12 3v12M7 10l5 5 5-5"></path>
         <path d="M4 20h16"></path>
       </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 15V3M7 8l5-5 5 5"></path>
+        <path d="M4 20h16"></path>
+      </symbol>
+      <symbol id="icon-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"></ellipse>
+        <path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"></path>
+        <path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"></path>
+      </symbol>
+      <symbol id="icon-keyboard" viewBox="0 0 24 24">
+        <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
+        <path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M7 14h10"></path>
+      </symbol>
       <symbol id="icon-sun" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4"></circle>
         <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
@@ -102,9 +120,9 @@
         <circle cx="12" cy="12" r="8.5"></circle>
         <path d="M12 7.5V12l3 2"></path>
       </symbol>
-      <symbol id="icon-spark" viewBox="0 0 24 24">
-        <path d="M12 3c.5 4.7 2.3 6.5 7 7-4.7.5-6.5 2.3-7 7-.5-4.7-2.3-6.5-7-7 4.7-.5 6.5-2.3 7-7Z"></path>
-        <path d="M19 16c.2 1.7.8 2.3 2.5 2.5-1.7.2-2.3.8-2.5 2.5-.2-1.7-.8-2.3-2.5-2.5 1.7-.2 2.3-.8 2.5-2.5Z"></path>
+      <symbol id="icon-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4 9l5-5"></path>
+        <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
       </symbol>
     </svg>
 
@@ -144,6 +162,12 @@
             <span class="save-dot" aria-hidden="true"></span>
             <span id="save-state-text">Siap</span>
           </span>
+          <button class="icon-button" id="open-data-button" type="button" aria-label="Cadangan dan impor data" title="Cadangan & Impor Data">
+            <svg aria-hidden="true"><use href="#icon-database"></use></svg>
+          </button>
+          <button class="icon-button" id="open-shortcuts-button" type="button" aria-label="Pintasan keyboard" title="Pintasan keyboard (?)">
+            <svg aria-hidden="true"><use href="#icon-keyboard"></use></svg>
+          </button>
           <button class="button button-primary header-add" id="new-habit-button" type="button" aria-label="Kebiasaan baru">
             <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
             <span>Kebiasaan baru</span>
@@ -175,25 +199,32 @@
       <section class="view view-dashboard" id="view-dashboard" data-view="dashboard" aria-labelledby="dashboard-title">
         <header class="dashboard-head">
           <div class="dashboard-copy">
-            <p class="eyebrow" id="greeting">Selamat pagi</p>
-            <h1 id="dashboard-title">Rawat ritme kecil,<br><em>lihat yang tumbuh.</em></h1>
             <p class="page-date">
               <svg aria-hidden="true"><use href="#icon-sun"></use></svg>
+              <span id="greeting">Selamat pagi</span>
+              <span class="date-divider" aria-hidden="true">·</span>
               <span id="today-label"></span>
             </p>
+            <h1 id="dashboard-title" tabindex="-1">Rawat ritme kecil,<br><em>lihat yang tumbuh.</em></h1>
           </div>
 
-          <div class="daily-ring-card">
-            <div class="ring" id="today-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Penyelesaian kebiasaan hari ini">
+          <div class="daily-ring-card" id="daily-ring-card">
+            <div class="ring-visual" id="today-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Penyelesaian kebiasaan hari ini">
+              <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="48"></circle>
+                <circle class="ring-fill" id="today-ring-circle" cx="60" cy="60" r="48" stroke-dasharray="301.59" stroke-dashoffset="301.59"></circle>
+              </svg>
               <div class="ring-inner">
                 <strong id="today-percent">0%</strong>
                 <span>selesai</span>
               </div>
             </div>
             <div class="ring-copy">
-              <p class="eyebrow">Hari ini</p>
               <h2 id="today-ring-caption">Mulai dari satu langkah</h2>
               <p id="today-ring-detail">Belum ada kebiasaan yang dijadwalkan.</p>
+              <div class="ring-meter" aria-hidden="true">
+                <span class="ring-meter-fill" id="today-meter-fill"></span>
+              </div>
             </div>
           </div>
         </header>
@@ -203,7 +234,7 @@
             <span class="metric-icon metric-icon-green" aria-hidden="true">
               <svg><use href="#icon-list"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Kebiasaan aktif</p>
               <strong class="metric-value" id="stat-active">0</strong>
               <p class="metric-note" id="stat-active-note">Belum ada kebiasaan</p>
@@ -213,7 +244,7 @@
             <span class="metric-icon metric-icon-teal" aria-hidden="true">
               <svg><use href="#icon-check"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Selesai hari ini</p>
               <strong class="metric-value" id="stat-done">0</strong>
               <p class="metric-note" id="stat-done-note">Dari 0 yang dijadwalkan</p>
@@ -223,8 +254,8 @@
             <span class="metric-icon metric-icon-amber" aria-hidden="true">
               <svg><use href="#icon-flame"></use></svg>
             </span>
-            <div>
-              <p class="metric-label">Streak terbaik</p>
+            <div class="metric-body">
+              <p class="metric-label">Streak berjalan</p>
               <strong class="metric-value"><span id="stat-streak">0</span><small> hari</small></strong>
               <p class="metric-note" id="stat-streak-note">Belum ada streak</p>
             </div>
@@ -233,7 +264,7 @@
             <span class="metric-icon metric-icon-plum" aria-hidden="true">
               <svg><use href="#icon-chart"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Konsistensi 7 hari</p>
               <strong class="metric-value"><span id="stat-week">0%</span></strong>
               <p class="metric-note" id="stat-week-note">Belum ada kewajiban</p>
@@ -245,21 +276,70 @@
           <section class="panel today-panel" aria-labelledby="today-list-title">
             <header class="panel-head">
               <div>
-                <p class="eyebrow">Fokus hari ini</p>
-                <h2 id="today-list-title">Kebiasaan terjadwal</h2>
+                <h2 id="today-list-title">Fokus hari ini</h2>
+                <p class="panel-subcopy" id="today-subcopy">Tandai kebiasaan terjadwal satu per satu.</p>
               </div>
               <span class="panel-count" id="today-scheduled-label">0 kebiasaan</span>
             </header>
+
+            <form class="quick-add-bar" id="dashboard-quick-add" novalidate>
+              <label class="visually-hidden" for="quick-add-input">Tambah cepat kebiasaan harian</label>
+              <input
+                id="quick-add-input"
+                type="text"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="Tambah cepat kebiasaan harian, mis. Minum air hangat..."
+              >
+              <label class="visually-hidden" for="quick-add-session">Sesi waktu</label>
+              <select id="quick-add-session" class="quick-select" aria-label="Sesi waktu">
+                <option value="anytime">Kapan saja</option>
+                <option value="morning">Pagi</option>
+                <option value="afternoon">Siang</option>
+                <option value="evening">Sore & Malam</option>
+              </select>
+              <div class="quick-add-actions">
+                <button class="button button-primary button-small" type="submit" id="quick-add-submit">
+                  <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  <span>Tambah</span>
+                </button>
+                <button class="button button-secondary button-small" type="button" id="quick-add-detail">
+                  Detail
+                </button>
+              </div>
+            </form>
+
+            <div class="today-toolbar" id="today-toolbar" hidden>
+              <div class="segmented-control" role="group" aria-label="Filter sesi hari ini">
+                <button type="button" data-today-filter="all" aria-pressed="true">Semua</button>
+                <button type="button" data-today-filter="pending" aria-pressed="false">Belum</button>
+                <button type="button" data-today-filter="morning" aria-pressed="false">Pagi</button>
+                <button type="button" data-today-filter="afternoon" aria-pressed="false">Siang</button>
+                <button type="button" data-today-filter="evening" aria-pressed="false">Malam</button>
+              </div>
+              <label class="inline-select">
+                <span>Urutkan</span>
+                <select id="today-sort">
+                  <option value="timeOfDay">Sesi waktu</option>
+                  <option value="pending">Belum selesai dulu</option>
+                  <option value="streak">Streak tertinggi</option>
+                  <option value="name">Nama A–Z</option>
+                </select>
+              </label>
+            </div>
+
             <div class="habit-stack" id="today-list" role="list"></div>
+
             <div class="empty-inline" id="today-empty" hidden>
               <span class="empty-mark" aria-hidden="true">
                 <svg><use href="#icon-leaf"></use></svg>
               </span>
-              <h3 id="today-empty-title">Hari ini lapang</h3>
-              <p id="today-empty-copy">Tidak ada kebiasaan yang dijadwalkan. Kamu tetap bisa menambah kebiasaan baru.</p>
-              <button class="button button-secondary button-small" type="button" data-action="new-habit">
+              <h3 id="today-empty-title">Mulai dari satu kebiasaan</h3>
+              <p id="today-empty-copy">Belum ada kebiasaan aktif. Tambahkan langkah kecilmu sendiri atau mulai dari inspirasi di bawah.</p>
+              <div class="starter-grid" id="starter-templates" hidden></div>
+              <button class="button button-secondary button-small" type="button" data-action="new-habit" id="today-empty-button">
                 <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
-                <span>Tambah kebiasaan</span>
+                <span>Buat kebiasaan kustom</span>
               </button>
             </div>
           </section>
@@ -267,14 +347,14 @@
           <aside class="panel week-panel" aria-labelledby="week-title">
             <header class="panel-head">
               <div>
-                <p class="eyebrow">Ritme mingguan</p>
                 <h2 id="week-title">Tujuh hari terakhir</h2>
+                <p class="panel-subcopy">Klik hari untuk membuka detail di kalender.</p>
               </div>
             </header>
-            <div class="week-chart" id="week-chart" role="img" aria-label="Grafik penyelesaian tujuh hari terakhir"></div>
+            <div class="week-chart" id="week-chart" role="group" aria-label="Grafik penyelesaian tujuh hari terakhir"></div>
             <p class="chart-summary" id="week-summary">Belum ada aktivitas.</p>
             <button class="text-link" type="button" data-action="go-stats">
-              <span>Lihat statistik lengkap</span>
+              <span>Lihat statistik & heatmap</span>
               <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
             </button>
           </aside>
@@ -284,9 +364,8 @@
       <section class="view" id="view-habits" data-view="habits" aria-labelledby="habits-title" hidden>
         <header class="page-head">
           <div>
-            <p class="eyebrow">Koleksi ritme</p>
-            <h1 id="habits-title">Kebiasaanmu, <em>dengan caramu.</em></h1>
-            <p class="page-lede">Atur jadwal yang realistis, lalu rawat satu hari dalam satu waktu.</p>
+            <h1 id="habits-title" tabindex="-1">Kebiasaanmu, <em>dengan caramu.</em></h1>
+            <p class="page-lede">Atur jadwal yang realistis, pantau jejak 7 hari terakhir langsung dari kartu, dan rawat satu hari dalam satu waktu.</p>
           </div>
           <button class="button button-primary" type="button" data-action="new-habit">
             <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
@@ -295,14 +374,16 @@
         </header>
 
         <div class="filter-panel" aria-label="Filter kebiasaan">
-          <label class="search-field">
-            <span class="visually-hidden">Cari kebiasaan berdasarkan nama</span>
-            <svg aria-hidden="true"><use href="#icon-search"></use></svg>
-            <input id="habits-search" type="search" placeholder="Cari nama kebiasaan" autocomplete="off">
-            <button class="search-clear" id="clear-habit-search" type="button" aria-label="Hapus pencarian" hidden>
-              <svg aria-hidden="true"><use href="#icon-x"></use></svg>
-            </button>
-          </label>
+          <search class="search-landmark">
+            <label class="search-field">
+              <span class="visually-hidden">Cari kebiasaan berdasarkan nama atau deskripsi</span>
+              <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+              <input id="habits-search" type="search" placeholder="Cari nama atau deskripsi (/)" autocomplete="off">
+              <button class="search-clear" id="clear-habit-search" type="button" aria-label="Hapus pencarian" hidden>
+                <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+              </button>
+            </label>
+          </search>
 
           <label class="select-field">
             <span>Kategori</span>
@@ -312,6 +393,28 @@
               <option value="productivity">Produktivitas</option>
               <option value="learning">Belajar</option>
               <option value="personal">Personal</option>
+            </select>
+          </label>
+
+          <label class="select-field">
+            <span>Sesi</span>
+            <select id="habits-time">
+              <option value="all">Semua sesi</option>
+              <option value="morning">Pagi</option>
+              <option value="afternoon">Siang</option>
+              <option value="evening">Sore & Malam</option>
+              <option value="anytime">Kapan saja</option>
+            </select>
+          </label>
+
+          <label class="select-field">
+            <span>Urut</span>
+            <select id="habits-sort">
+              <option value="created">Terlama dibuat</option>
+              <option value="timeOfDay">Sesi waktu</option>
+              <option value="streak">Streak tertinggi</option>
+              <option value="consistency">Konsistensi 30 hari</option>
+              <option value="name">Nama A–Z</option>
             </select>
           </label>
 
@@ -326,7 +429,7 @@
 
         <div class="list-head">
           <p class="result-summary" id="habits-summary">Memuat kebiasaan...</p>
-          <p class="list-hint">Klik lingkaran untuk menandai selesai hari ini.</p>
+          <p class="list-hint">Klik kotak 7 hari terakhir untuk menandai check-in langsung.</p>
         </div>
 
         <div class="habit-grid" id="habits-list" role="list"></div>
@@ -335,7 +438,6 @@
           <span class="empty-mark" aria-hidden="true">
             <svg><use href="#icon-leaf"></use></svg>
           </span>
-          <p class="eyebrow">Ruang untuk tumbuh</p>
           <h2 id="habits-empty-title">Belum ada kebiasaan</h2>
           <p id="habits-empty-copy">Mulai dengan satu kebiasaan kecil yang ingin kamu rawat.</p>
           <div class="empty-actions">
@@ -351,18 +453,22 @@
       <section class="view" id="view-calendar" data-view="calendar" aria-labelledby="calendar-title" hidden>
         <header class="page-head">
           <div>
-            <p class="eyebrow">Jejak harian</p>
-            <h1 id="calendar-title">Lihat <em>irama bulanmu.</em></h1>
-            <p class="page-lede">Setiap tanggal menyimpan cerita kecil. Pilih satu untuk melihat atau mencatat check-in.</p>
+            <h1 id="calendar-title" tabindex="-1">Lihat <em>irama bulanmu.</em></h1>
+            <p class="page-lede">Setiap tanggal menyimpan cerita kecil. Pilih tanggal untuk melihat, menandai, atau menyaring per kebiasaan.</p>
           </div>
+          <label class="select-field calendar-filter-field">
+            <span>Tampilkan</span>
+            <select id="calendar-habit-filter">
+              <option value="all">Semua kebiasaan</option>
+            </select>
+          </label>
         </header>
 
         <div class="calendar-layout">
           <section class="panel calendar-panel" aria-labelledby="calendar-month-label">
             <header class="calendar-head">
               <div>
-                <p class="eyebrow">Kalender aktivitas</p>
-                <h2 id="calendar-month-label">Oktober 2026</h2>
+                <h2 id="calendar-month-label">Desember 2026</h2>
               </div>
               <div class="calendar-controls">
                 <button class="text-button" id="calendar-today" type="button">Hari ini</button>
@@ -383,15 +489,20 @@
             <div class="calendar-legend" aria-label="Keterangan kalender">
               <span><i class="legend-dot legend-today"></i>Hari ini</span>
               <span><i class="legend-dot legend-progress"></i>Ada progres</span>
+              <span><i class="legend-dot legend-complete"></i>Lengkap</span>
               <span><i class="legend-dot legend-archived"></i>Riwayat arsip</span>
-              <span><i class="legend-dot legend-neutral"></i>Tidak ada jadwal</span>
             </div>
           </section>
 
           <aside class="panel day-panel" aria-labelledby="selected-date-label">
             <header class="day-panel-head">
-              <p class="eyebrow">Tanggal terpilih</p>
-              <h2 id="selected-date-label">Hari ini</h2>
+              <div class="day-panel-title-row">
+                <h2 id="selected-date-label">Hari ini</h2>
+                <button class="button button-secondary button-small" id="day-check-all" type="button" hidden>
+                  <svg aria-hidden="true"><use href="#icon-check-all"></use></svg>
+                  <span>Tandai semua</span>
+                </button>
+              </div>
               <p id="selected-date-summary">Belum ada kebiasaan terjadwal.</p>
             </header>
             <div class="day-list" id="day-habits"></div>
@@ -409,9 +520,8 @@
       <section class="view" id="view-stats" data-view="stats" aria-labelledby="stats-title" hidden>
         <header class="page-head">
           <div>
-            <p class="eyebrow">Pola yang terlihat</p>
-            <h1 id="stats-title">Bukan sempurna, <em>tapi konsisten.</em></h1>
-            <p class="page-lede">Angka membantu melihat ritme, bukan menghakimi hari yang terlewat.</p>
+            <h1 id="stats-title" tabindex="-1">Bukan sempurna, <em>tapi konsisten.</em></h1>
+            <p class="page-lede">Angka dan peta ritme membantu melihat pola yang tumbuh, bukan menghakimi hari yang terlewat.</p>
           </div>
         </header>
 
@@ -420,7 +530,7 @@
             <span class="metric-icon metric-icon-green" aria-hidden="true">
               <svg><use href="#icon-check"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Total check-in</p>
               <strong class="metric-value" id="stats-total-checkins">0</strong>
               <p class="metric-note">Termasuk riwayat arsip</p>
@@ -430,7 +540,7 @@
             <span class="metric-icon metric-icon-teal" aria-hidden="true">
               <svg><use href="#icon-target"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Konsistensi 7 hari</p>
               <strong class="metric-value" id="stats-week">0%</strong>
               <p class="metric-note" id="stats-week-note">Belum ada kewajiban</p>
@@ -440,7 +550,7 @@
             <span class="metric-icon metric-icon-plum" aria-hidden="true">
               <svg><use href="#icon-chart"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Konsistensi 30 hari</p>
               <strong class="metric-value" id="stats-month">0%</strong>
               <p class="metric-note" id="stats-month-note">Belum ada kewajiban</p>
@@ -450,7 +560,7 @@
             <span class="metric-icon metric-icon-amber" aria-hidden="true">
               <svg><use href="#icon-flame"></use></svg>
             </span>
-            <div>
+            <div class="metric-body">
               <p class="metric-label">Streak terpanjang</p>
               <strong class="metric-value"><span id="stats-best-streak">0</span><small> hari</small></strong>
               <p class="metric-note" id="stats-best-streak-note">Belum ada streak</p>
@@ -458,21 +568,32 @@
           </article>
         </section>
 
-        <div class="stats-layout">
-          <section class="panel chart-panel" aria-labelledby="stats-week-title">
+        <div class="stats-hero-row">
+          <section class="panel heatmap-panel" aria-labelledby="heatmap-title">
             <header class="panel-head">
               <div>
-                <p class="eyebrow">Tujuh hari terakhir</p>
-                <h2 id="stats-week-title">Aktivitas harian</h2>
+                <h2 id="heatmap-title">Peta konsistensi 12 minggu</h2>
+                <p class="panel-subcopy" id="heatmap-summary">Klik tanggal mana pun untuk melihat catatan hari tersebut di kalender.</p>
               </div>
-              <span class="panel-count" id="stats-week-caption">0 dari 0</span>
+              <div class="heatmap-legend" aria-label="Tingkat penyelesaian harian">
+                <span>Kurang</span>
+                <i class="heat-swatch" data-level="0" title="0%"></i>
+                <i class="heat-swatch" data-level="1" title="1–33%"></i>
+                <i class="heat-swatch" data-level="2" title="34–66%"></i>
+                <i class="heat-swatch" data-level="3" title="67–99%"></i>
+                <i class="heat-swatch" data-level="4" title="100%"></i>
+                <span>Penuh</span>
+              </div>
             </header>
-            <div class="stats-chart" id="stats-week-chart" role="img" aria-label="Grafik aktivitas tujuh hari terakhir"></div>
-            <p class="chart-summary" id="stats-week-summary">Belum ada kewajiban pada periode ini.</p>
+            <div class="heatmap-wrap">
+              <div class="heatmap-weekdays" aria-hidden="true">
+                <span>Sen</span><span></span><span>Rab</span><span></span><span>Jum</span><span></span><span>Min</span>
+              </div>
+              <div class="heatmap-grid" id="stats-heatmap" role="group" aria-label="Peta konsistensi 12 minggu terakhir"></div>
+            </div>
           </section>
 
           <section class="panel best-panel" aria-labelledby="stats-best-name">
-            <p class="eyebrow">Jejak terpanjang</p>
             <div class="best-streak-number">
               <svg aria-hidden="true"><use href="#icon-flame"></use></svg>
               <strong id="stats-best-number">0</strong>
@@ -481,13 +602,54 @@
             <h2 id="stats-best-name">Belum ada streak</h2>
             <p id="stats-best-detail">Streak dihitung dari hari yang benar-benar dijadwalkan.</p>
           </section>
+        </div>
+
+        <div class="stats-layout">
+          <section class="panel chart-panel" aria-labelledby="stats-week-title">
+            <header class="panel-head">
+              <div>
+                <h2 id="stats-week-title">Aktivitas 7 hari terakhir</h2>
+              </div>
+              <span class="panel-count" id="stats-week-caption">0 dari 0</span>
+            </header>
+            <div class="stats-chart" id="stats-week-chart" role="group" aria-label="Grafik aktivitas tujuh hari terakhir"></div>
+            <p class="chart-summary" id="stats-week-summary">Belum ada kewajiban pada periode ini.</p>
+          </section>
+
+          <section class="panel insight-panel" aria-labelledby="stats-weekday-title">
+            <header class="panel-head">
+              <div>
+                <h2 id="stats-weekday-title">Pola hari (30 hari)</h2>
+                <p class="panel-subcopy" id="stats-weekday-best">Belum cukup data untuk pola mingguan.</p>
+              </div>
+            </header>
+            <div class="weekday-bars" id="stats-weekday-bars"></div>
+          </section>
+
+          <section class="panel insight-panel category-panel" aria-labelledby="stats-category-title">
+            <header class="panel-head">
+              <div>
+                <h2 id="stats-category-title">Ringkasan per kategori</h2>
+                <p class="panel-subcopy">Konsistensi 30 hari dari kebiasaan aktif.</p>
+              </div>
+            </header>
+            <div class="category-list" id="stats-category-list"></div>
+          </section>
 
           <section class="panel progress-panel" aria-labelledby="stats-progress-title">
             <header class="panel-head">
               <div>
-                <p class="eyebrow">Per kebiasaan</p>
-                <h2 id="stats-progress-title">Progres 30 hari</h2>
+                <h2 id="stats-progress-title">Progres 30 hari per kebiasaan</h2>
               </div>
+              <label class="inline-select">
+                <span>Urutkan</span>
+                <select id="stats-progress-sort">
+                  <option value="percent-desc">Konsistensi tertinggi</option>
+                  <option value="percent-asc">Perlu perhatian dulu</option>
+                  <option value="streak-desc">Streak terpanjang</option>
+                  <option value="name">Nama A–Z</option>
+                </select>
+              </label>
             </header>
             <div class="progress-list" id="stats-progress-list"></div>
             <div class="empty-inline compact" id="stats-empty" hidden>
@@ -514,11 +676,10 @@
       </div>
     </footer>
 
-    <dialog class="habit-dialog" id="habit-dialog" aria-labelledby="habit-dialog-title" aria-describedby="habit-dialog-subtitle">
+    <dialog class="habit-dialog" id="habit-dialog" closedby="any" aria-labelledby="habit-dialog-title" aria-describedby="habit-dialog-subtitle">
       <form class="dialog-form" id="habit-form" novalidate>
         <header class="dialog-head">
           <div>
-            <p class="eyebrow" id="habit-dialog-eyebrow">Kebiasaan baru</p>
             <h2 id="habit-dialog-title">Mulai satu ritme</h2>
             <p id="habit-dialog-subtitle">Pilih satu langkah kecil yang bisa kamu rawat.</p>
           </div>
@@ -531,65 +692,81 @@
           <input type="hidden" id="habit-id">
 
           <div class="field">
-            <label for="habit-name">Nama kebiasaan</label>
-            <input id="habit-name" name="name" type="text" maxlength="60" autocomplete="off" required aria-describedby="habit-name-hint habit-name-error">
+            <div class="field-label-row">
+              <label for="habit-name">Nama kebiasaan</label>
+              <span class="char-counter" id="habit-name-count" aria-live="off">0/60</span>
+            </div>
+            <input id="habit-name" name="name" type="text" maxlength="60" autocomplete="off" required aria-invalid="false" aria-describedby="habit-name-hint" data-error="habit-name-error">
             <div class="field-foot">
               <span id="habit-name-hint">Contoh: Jalan pagi, membaca 10 menit.</span>
             </div>
-            <p class="field-error" id="habit-name-error" role="alert" hidden></p>
+            <p class="field-error" id="habit-name-error" hidden></p>
           </div>
 
           <div class="form-grid">
             <div class="field">
               <label for="habit-category">Kategori</label>
               <div class="select-wrap">
-                <select id="habit-category" name="category" aria-describedby="habit-category-error">
+                <select id="habit-category" name="category" aria-invalid="false" data-error="habit-category-error">
                   <option value="health">Kesehatan</option>
                   <option value="productivity">Produktivitas</option>
                   <option value="learning">Belajar</option>
                   <option value="personal">Personal</option>
                 </select>
               </div>
-              <p class="field-error" id="habit-category-error" role="alert" hidden></p>
+              <p class="field-error" id="habit-category-error" hidden></p>
             </div>
 
-            <fieldset class="field color-field">
-              <legend>Warna aksen</legend>
-              <div class="color-options" id="habit-colors">
-                <label class="color-option" style="--swatch: #1f6b52">
-                  <input type="radio" name="color" value="pine" checked>
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Pinus</span>
-                </label>
-                <label class="color-option" style="--swatch: #247c76">
-                  <input type="radio" name="color" value="teal">
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Teal</span>
-                </label>
-                <label class="color-option" style="--swatch: #3c78a8">
-                  <input type="radio" name="color" value="sky">
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Langit</span>
-                </label>
-                <label class="color-option" style="--swatch: #a8742c">
-                  <input type="radio" name="color" value="amber">
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Amber</span>
-                </label>
-                <label class="color-option" style="--swatch: #a85a64">
-                  <input type="radio" name="color" value="rose">
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Mawar</span>
-                </label>
-                <label class="color-option" style="--swatch: #785a8e">
-                  <input type="radio" name="color" value="plum">
-                  <span class="color-swatch" aria-hidden="true"></span>
-                  <span>Prem</span>
-                </label>
+            <div class="field">
+              <label for="habit-time">Sesi waktu</label>
+              <div class="select-wrap">
+                <select id="habit-time" name="timeOfDay" aria-invalid="false" data-error="habit-time-error">
+                  <option value="anytime">Kapan saja</option>
+                  <option value="morning">Pagi</option>
+                  <option value="afternoon">Siang</option>
+                  <option value="evening">Sore & Malam</option>
+                </select>
               </div>
-              <p class="field-error" id="habit-color-error" role="alert" hidden></p>
-            </fieldset>
+              <p class="field-error" id="habit-time-error" hidden></p>
+            </div>
           </div>
+
+          <fieldset class="field color-field">
+            <legend>Warna aksen</legend>
+            <div class="color-options" id="habit-colors">
+              <label class="color-option" style="--swatch: #1f6b52">
+                <input type="radio" name="color" value="pine" checked>
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Pinus</span>
+              </label>
+              <label class="color-option" style="--swatch: #1f746f">
+                <input type="radio" name="color" value="teal">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Teal</span>
+              </label>
+              <label class="color-option" style="--swatch: #2f6b99">
+                <input type="radio" name="color" value="sky">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Langit</span>
+              </label>
+              <label class="color-option" style="--swatch: #9b661e">
+                <input type="radio" name="color" value="amber">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Amber</span>
+              </label>
+              <label class="color-option" style="--swatch: #9e4d58">
+                <input type="radio" name="color" value="rose">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Mawar</span>
+              </label>
+              <label class="color-option" style="--swatch: #6d4f84">
+                <input type="radio" name="color" value="plum">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span>Prem</span>
+              </label>
+            </div>
+            <p class="field-error" id="habit-color-error" hidden></p>
+          </fieldset>
 
           <fieldset class="field frequency-field">
             <legend>Frekuensi</legend>
@@ -609,11 +786,18 @@
                 </span>
               </label>
             </div>
-            <p class="field-error" id="habit-frequency-error" role="alert" hidden></p>
+            <p class="field-error" id="habit-frequency-error" hidden></p>
           </fieldset>
 
           <fieldset class="field days-field" id="habit-days-group">
-            <legend>Pilih hari</legend>
+            <div class="days-head">
+              <legend>Pilih hari</legend>
+              <div class="day-presets">
+                <button class="preset-chip" type="button" data-day-preset="weekdays">Sen–Jum</button>
+                <button class="preset-chip" type="button" data-day-preset="weekend">Sab–Min</button>
+                <button class="preset-chip" type="button" data-day-preset="mwf">Sen, Rab, Jum</button>
+              </div>
+            </div>
             <div class="day-options">
               <label class="day-option"><input type="checkbox" name="days" value="1"><span>Sen</span></label>
               <label class="day-option"><input type="checkbox" name="days" value="2"><span>Sel</span></label>
@@ -623,13 +807,16 @@
               <label class="day-option"><input type="checkbox" name="days" value="6"><span>Sab</span></label>
               <label class="day-option"><input type="checkbox" name="days" value="0"><span>Min</span></label>
             </div>
-            <p class="field-error" id="habit-days-error" role="alert" hidden></p>
+            <p class="field-error" id="habit-days-error" hidden></p>
           </fieldset>
 
           <div class="field">
-            <label for="habit-description">Deskripsi <span class="optional">opsional</span></label>
-            <textarea id="habit-description" name="description" rows="3" maxlength="280" aria-describedby="habit-description-error"></textarea>
-            <p class="field-error" id="habit-description-error" role="alert" hidden></p>
+            <div class="field-label-row">
+              <label for="habit-description">Deskripsi <span class="optional">opsional</span></label>
+              <span class="char-counter" id="habit-description-count" aria-live="off">0/280</span>
+            </div>
+            <textarea id="habit-description" name="description" rows="3" maxlength="280" aria-invalid="false" data-error="habit-description-error"></textarea>
+            <p class="field-error" id="habit-description-error" hidden></p>
           </div>
 
           <p class="form-error" id="habit-form-error" role="alert" tabindex="-1" hidden></p>
@@ -645,13 +832,12 @@
       </form>
     </dialog>
 
-    <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <dialog class="confirm-dialog" id="confirm-dialog" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-message">
       <div class="confirm-head">
         <span class="confirm-icon" aria-hidden="true">
           <svg><use href="#icon-alert" id="confirm-icon-use"></use></svg>
         </span>
         <div>
-          <p class="eyebrow" id="confirm-eyebrow">Konfirmasi</p>
           <h2 id="confirm-title">Hapus kebiasaan?</h2>
         </div>
       </div>
@@ -662,15 +848,113 @@
       </div>
     </dialog>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <span class="toast-icon" aria-hidden="true">
-        <svg><use href="#icon-check"></use></svg>
-      </span>
-      <p id="toast-message"></p>
-      <button class="toast-close" id="toast-close" type="button" aria-label="Tutup notifikasi">
-        <svg aria-hidden="true"><use href="#icon-x"></use></svg>
-      </button>
+    <dialog class="utility-dialog" id="data-dialog" closedby="any" aria-labelledby="data-dialog-title" aria-describedby="data-dialog-subtitle">
+      <div class="dialog-form">
+        <header class="dialog-head">
+          <div>
+            <h2 id="data-dialog-title">Cadangan & Pemulihan Data</h2>
+            <p id="data-dialog-subtitle">Semua data Ritme tersimpan lokal di browser ini. Ekspor berkas JSON secara berkala untuk cadangan aman.</p>
+          </div>
+          <button class="icon-button" type="button" data-data-close aria-label="Tutup dialog cadangan">
+            <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <div class="data-summary-grid" id="data-summary">
+            <div class="data-summary-tile">
+              <span>Kebiasaan aktif</span>
+              <strong id="data-active-count">0</strong>
+            </div>
+            <div class="data-summary-tile">
+              <span>Arsip</span>
+              <strong id="data-archived-count">0</strong>
+            </div>
+            <div class="data-summary-tile">
+              <span>Total check-in</span>
+              <strong id="data-checkin-count">0</strong>
+            </div>
+          </div>
+
+          <section class="data-action-block">
+            <div>
+              <h3>Ekspor cadangan JSON</h3>
+              <p>Unduh seluruh kebiasaan aktif, arsip, dan riwayat check-in dalam format Ritme v1.</p>
+            </div>
+            <button class="button button-primary button-small" type="button" id="export-json-button">
+              <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+              <span>Unduh JSON</span>
+            </button>
+          </section>
+
+          <section class="data-action-block">
+            <div>
+              <h3>Impor dari berkas JSON</h3>
+              <p>Pilih berkas cadangan Ritme. Struktur akan divalidasi penuh sebelum menggantikan data aktif.</p>
+            </div>
+            <input class="visually-hidden" id="import-json-input" type="file" accept="application/json,.json">
+            <button class="button button-secondary button-small" type="button" id="import-json-trigger">
+              <svg aria-hidden="true"><use href="#icon-upload"></use></svg>
+              <span>Pilih berkas</span>
+            </button>
+          </section>
+
+          <p class="form-error" id="import-error" role="alert" hidden></p>
+        </div>
+
+        <footer class="dialog-actions">
+          <button class="button button-quiet" type="button" data-data-close>Selesai</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="utility-dialog" id="shortcuts-dialog" closedby="any" aria-labelledby="shortcuts-dialog-title">
+      <div class="dialog-form">
+        <header class="dialog-head">
+          <div>
+            <h2 id="shortcuts-dialog-title">Pintasan keyboard</h2>
+            <p>Navigasi cepat saat kursor tidak sedang berada di kolom teks.</p>
+          </div>
+          <button class="icon-button" type="button" data-shortcuts-close aria-label="Tutup dialog pintasan">
+            <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <dl class="shortcut-list">
+            <div class="shortcut-row"><dt><kbd>N</kbd></dt><dd>Buat kebiasaan baru</dd></div>
+            <div class="shortcut-row"><dt><kbd>/</kbd></dt><dd>Cari kebiasaan</dd></div>
+            <div class="shortcut-row"><dt><kbd>1</kbd> – <kbd>4</kbd></dt><dd>Pindah Dashboard, Kebiasaan, Kalender, Statistik</dd></div>
+            <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Buka atau tutup daftar pintasan ini</dd></div>
+            <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Tutup dialog, menu, atau bersihkan pencarian</dd></div>
+            <div class="shortcut-row"><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Navigasi tanggal di grid Kalender</dd></div>
+          </dl>
+        </div>
+
+        <footer class="dialog-actions">
+          <button class="button button-quiet" type="button" data-shortcuts-close>Tutup</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <div class="toast-region" role="region" aria-label="Notifikasi">
+      <div class="toast" id="toast" popover="manual">
+        <span class="toast-icon" aria-hidden="true">
+          <svg><use href="#icon-check"></use></svg>
+        </span>
+        <p id="toast-message"></p>
+        <button class="toast-undo" id="toast-undo" type="button" hidden>
+          <svg aria-hidden="true"><use href="#icon-undo"></use></svg>
+          <span>Urungkan</span>
+        </button>
+        <button class="toast-close" id="toast-close" type="button" popovertarget="toast" popovertargetaction="hide" aria-label="Tutup notifikasi">
+          <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
     </div>
+
+    <p class="visually-hidden">Pengumuman pembaca layar</p>
+    <div class="visually-hidden" id="sr-announcer" aria-live="polite" aria-atomic="true"></div>
 
     <noscript>
       <div class="noscript-message">Ritme membutuhkan JavaScript untuk menampilkan dan menyimpan kebiasaan.</div>

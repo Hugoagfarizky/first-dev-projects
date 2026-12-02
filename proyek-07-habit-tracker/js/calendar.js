@@ -8,9 +8,21 @@ import {
 } from "./habits.js";
 import { percent } from "./stats.js";
 
-export function getDayDetails(habits, checkins, dateKey, today = todayKey()) {
-  const activeHabits = getActiveHabits(habits);
-  const archivedHabits = getArchivedHabits(habits);
+function scopeHabits(habits, habitFilter = "all") {
+  if (!habitFilter || habitFilter === "all") return habits;
+  return habits.filter((habit) => habit.id === habitFilter);
+}
+
+export function getDayDetails(
+  habits,
+  checkins,
+  dateKey,
+  today = todayKey(),
+  habitFilter = "all",
+) {
+  const scoped = scopeHabits(habits, habitFilter);
+  const activeHabits = getActiveHabits(scoped);
+  const archivedHabits = getArchivedHabits(scoped);
 
   const active = activeHabits
     .filter((habit) => isScheduledOn(habit, dateKey))
@@ -50,10 +62,17 @@ export function getDayDetails(habits, checkins, dateKey, today = todayKey()) {
   };
 }
 
-export function getMonthDays(habits, checkins, year, monthIndex, today = todayKey()) {
+export function getMonthDays(
+  habits,
+  checkins,
+  year,
+  monthIndex,
+  today = todayKey(),
+  habitFilter = "all",
+) {
   return getMonthGrid(year, monthIndex).map((cell) => ({
     ...cell,
-    details: getDayDetails(habits, checkins, cell.key, today),
+    details: getDayDetails(habits, checkins, cell.key, today, habitFilter),
   }));
 }
 

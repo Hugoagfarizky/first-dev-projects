@@ -1,5 +1,5 @@
-import { normalizeHabit } from "./habits.js";
-import { createCheckinStore, normalizeCheckins } from "./checkins.js";
+import { getActiveHabits, getArchivedHabits, normalizeHabit } from "./habits.js";
+import { countAllCheckins, createCheckinStore, normalizeCheckins } from "./checkins.js";
 import { todayKey } from "./dates.js";
 
 export const STORAGE_KEY = "habitTracker.data.v1";
@@ -159,6 +159,82 @@ export function saveData(data, storageOverride) {
       ),
     };
   }
+}
+
+export function createExportPayload(data, now = new Date()) {
+  return JSON.stringify(
+    {
+      version: STORAGE_VERSION,
+      exportedAt: now.toISOString(),
+      habits: data.habits || [],
+      checkins: data.checkins || {},
+    },
+    null,
+    2,
+  );
+}
+
+export function parseImportPayload(rawText, today = todayKey()) {
+  if (typeof rawText !== "string" || !rawText.trim()) {
+    return { ok: false, message: "Berkas cadangan kosong." };
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, message: "Berkas bukan JSON yang valid." };
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed) ||
+    parsed.version !== STORAGE_VERSION ||
+    !Array.isArray(parsed.habits) ||
+    !parsed.checkins ||
+    typeof parsed.checkins !== "object" ||
+    Array.isArray(parsed.checkins)
+  ) {
+    return {
+      ok: false,
+      message: "Struktur cadangan tidak sesuai dengan format Ritme v1.",
+    };
+  }
+
+  const habits = [];
+  const seenIds = new Set();
+  for (const item of parsed.habits) {
+    const habit = normalizeHabit(item);
+    if (!habit || seenIds.has(habit.id)) {
+      return {
+        ok: false,
+        message: "Cadangan mengandung kebiasaan yang tidak valid atau ID duplikat.",
+      };
+    }
+    seenIds.add(habit.id);
+    habits.push(habit);
+  }
+
+  const normalizedCheckins = normalizeCheckins(parsed.checkins, habits, today);
+  if (normalizedCheckins.invalidCount > 0) {
+    return {
+      ok: false,
+      message: "Cadangan mengandung catatan check-in yang tidak valid.",
+    };
+  }
+
+  return {
+    ok: true,
+    habits,
+    checkins: normalizedCheckins.checkins,
+    stats: {
+      habitCount: habits.length,
+      activeCount: getActiveHabits(habits).length,
+      archivedCount: getArchivedHabits(habits).length,
+      checkinCount: countAllCheckins(normalizedCheckins.checkins),
+    },
+  };
 }
 
 export function createEmptyData() {

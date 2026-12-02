@@ -1,11 +1,19 @@
 import {
   addDays,
   compareDateKeys,
+  getHeatmapGrid,
   getLastNDates,
+  getWeekday,
   todayKey,
+  WEEKDAY_LONG,
+  WEEKDAY_SHORT,
+  WEEKDAY_UI_ORDER,
 } from "./dates.js";
 import { getCheckinDates, isCheckedIn } from "./checkins.js";
 import {
+  canCheckIn,
+  CATEGORY_IDS,
+  CATEGORY_LABELS,
   getActiveHabits,
   getArchivedHabits,
   isArchived,
@@ -148,6 +156,20 @@ export function getSevenDayActivity(habits, checkins, today = todayKey()) {
   });
 }
 
+export function getHabitRecentDays(habit, checkins, today = todayKey(), days = 7) {
+  return getLastNDates(today, days).map((dateKey) => {
+    const scheduled = isScheduledOn(habit, dateKey);
+    const checked = isCheckedIn(checkins, habit.id, dateKey);
+    return {
+      dateKey,
+      isToday: dateKey === today,
+      scheduled,
+      checked,
+      canCheck: canCheckIn(habit, dateKey, today),
+    };
+  });
+}
+
 export function getHabitProgress(habit, checkins, today = todayKey(), days = 30) {
   const range = getHabitRange(habit, checkins, addDays(today, -(days - 1)), today);
   const streaks = getStreaks(habit, checkins, today);
@@ -157,7 +179,132 @@ export function getHabitProgress(habit, checkins, today = todayKey(), days = 30)
     current: streaks.current,
     longest: streaks.longest,
     totalCheckins: getCheckinDates(checkins, habit.id).length,
+    recentDays: getHabitRecentDays(habit, checkins, today, 7),
   };
+}
+
+function intensityLevel(completed, targets) {
+  if (!targets || !completed) return 0;
+  const rate = completed / targets;
+  if (rate >= 1) return 4;
+  if (rate >= 0.67) return 3;
+  if (rate >= 0.34) return 2;
+  return 1;
+}
+
+export function getHeatmapActivity(habits, checkins, today = todayKey(), weeks = 12, habitId = "all") {
+  const pool =
+    habitId && habitId !== "all"
+      ? habits.filter((habit) => habit.id === habitId)
+      : getActiveHabits(habits);
+
+  const cells = getHeatmapGrid(today, weeks).map((cell) => {
+    if (cell.isFuture) {
+      return {
+        ...cell,
+        targets: 0,
+        completed: 0,
+        percent: 0,
+        level: 0,
+        hasTargets: false,
+      };
+    }
+    const scheduled = pool.filter((habit) => isScheduledOn(habit, cell.key));
+    const completed = scheduled.filter((habit) => isCheckedIn(checkins, habit.id, cell.key));
+    const rate = scheduled.length ? percent(completed.length, scheduled.length) : 0;
+    return {
+      ...cell,
+      targets: scheduled.length,
+      completed: completed.length,
+      percent: rate,
+      level: intensityLevel(completed.length, scheduled.length),
+      hasTargets: scheduled.length > 0,
+    };
+  });
+
+  const activeDays = cells.filter((cell) => !cell.isFuture && cell.completed > 0).length;
+  const perfectDays = cells.filter(
+    (cell) => !cell.isFuture && cell.targets > 0 && cell.completed === cell.targets,
+  ).length;
+
+  return {
+    weeks,
+    cells,
+    activeDays,
+    perfectDays,
+  };
+}
+
+export function getCategoryBreakdown(habits, checkins, today = todayKey(), days = 30) {
+  const activeHabits = getActiveHabits(habits);
+  const startKey = addDays(today, -(days - 1));
+
+  return CATEGORY_IDS.map((category) => {
+    const items = activeHabits.filter((habit) => habit.category === category);
+    let targets = 0;
+    let completed = 0;
+    for (const habit of items) {
+      const range = getHabitRange(habit, checkins, startKey, today);
+      targets += range.targets;
+      completed += range.completed;
+    }
+    return {
+      category,
+      label: CATEGORY_LABELS[category],
+      habitCount: items.length,
+      targets,
+      completed,
+      percent: percent(completed, targets),
+      hasTargets: targets > 0,
+    };
+  }).filter((entry) => entry.habitCount > 0);
+}
+
+export function getWeekdayConsistency(habits, checkins, today = todayKey(), days = 30) {
+  const activeHabits = getActiveHabits(habits);
+  const buckets = new Map(
+    WEEKDAY_UI_ORDER.map((day) => [
+      day,
+      {
+        day,
+        shortLabel: WEEKDAY_SHORT[day],
+        longLabel: WEEKDAY_LONG[day],
+        targets: 0,
+        completed: 0,
+      },
+    ]),
+  );
+
+  for (const dateKey of getLastNDates(today, days)) {
+    const weekday = getWeekday(dateKey);
+    const bucket = buckets.get(weekday);
+    if (!bucket) continue;
+    for (const habit of activeHabits) {
+      if (isScheduledOn(habit, dateKey)) {
+        bucket.targets += 1;
+        if (isCheckedIn(checkins, habit.id, dateKey)) bucket.completed += 1;
+      }
+    }
+  }
+
+  const rows = WEEKDAY_UI_ORDER.map((day) => {
+    const bucket = buckets.get(day);
+    return {
+      ...bucket,
+      percent: percent(bucket.completed, bucket.targets),
+      hasTargets: bucket.targets > 0,
+    };
+  });
+
+  const bestDay = rows.reduce((best, item) => {
+    if (!item.hasTargets) return best;
+    if (!best) return item;
+    if (item.percent > best.percent) return item;
+    if (item.percent === best.percent && item.completed > best.completed) return item;
+    return best;
+  }, null);
+
+  return { rows, bestDay };
 }
 
 export function getOverallStats(habits, checkins, today = todayKey()) {
@@ -165,6 +312,9 @@ export function getOverallStats(habits, checkins, today = todayKey()) {
   const week = getRangeSummary(activeHabits, checkins, addDays(today, -6), today);
   const month = getRangeSummary(activeHabits, checkins, addDays(today, -29), today);
   const progress = activeHabits.map((habit) => getHabitProgress(habit, checkins, today));
+  const heatmap = getHeatmapActivity(habits, checkins, today, 12);
+  const categories = getCategoryBreakdown(habits, checkins, today, 30);
+  const weekdays = getWeekdayConsistency(habits, checkins, today, 30);
 
   const bestStreak = progress.reduce((best, item) => {
     if (!best || item.longest > best.longest) return item;
@@ -186,6 +336,9 @@ export function getOverallStats(habits, checkins, today = todayKey()) {
     week,
     month,
     progress,
+    heatmap,
+    categories,
+    weekdays,
     bestStreak,
     bestCurrent,
   };

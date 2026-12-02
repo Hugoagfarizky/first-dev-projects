@@ -8,11 +8,23 @@ import {
   getCategoryLabel,
   getColor,
   getScheduleLabel,
+  getTimeOfDayLabel,
+  HABIT_LIMITS,
   isArchived,
+  STARTER_TEMPLATES,
 } from "./habits.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const RING_RADIUS = 48;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
 let toastTimer = null;
+let toastRemaining = 0;
+let toastStartedAt = 0;
+let toastPaused = false;
+let toastUndoHandler = null;
+let toastTriggerFocus = null;
+let announcerTimer = null;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -47,6 +59,27 @@ function applyAccent(node, habit) {
   const color = getColor(habit);
   node.style.setProperty("--habit-accent", color.hex);
   node.style.setProperty("--habit-soft", color.soft);
+}
+
+export function announceStatus(announcer, message, { hasActions = false } = {}) {
+  if (!message) return;
+  const spoken = hasActions ? `${message} Tindakan tersedia.` : message;
+
+  if (typeof document.ariaNotify === "function") {
+    try {
+      document.ariaNotify(spoken, { priority: "normal" });
+      return;
+    } catch {
+      // Fall through to live region fallback.
+    }
+  }
+
+  if (!announcer) return;
+  window.clearTimeout(announcerTimer);
+  announcer.textContent = "";
+  announcerTimer = window.setTimeout(() => {
+    announcer.textContent = spoken;
+  }, 40);
 }
 
 function createCheckButton({ habit, dateKey, checked, disabled = false, context = "hari ini" }) {
@@ -108,11 +141,18 @@ function createHabitMenu(habit) {
 }
 
 function createStreakChip(streak) {
-  const chip = element("span", "streak-chip");
+  const chip = element("span", `streak-chip${streak > 0 ? " is-active" : ""}`);
   chip.title = "Streak saat ini";
   chip.append(createIcon("flame"));
   chip.append(element("span", "", `${streak} hari`));
   return chip;
+}
+
+function createSessionBadge(timeOfDay) {
+  if (!timeOfDay || timeOfDay === "anytime") return null;
+  const badge = element("span", "session-badge");
+  badge.append(createIcon("clock"), element("span", "", getTimeOfDayLabel(timeOfDay)));
+  return badge;
 }
 
 function createHabitRow({ habit, checked, streak, dateKey }) {
@@ -141,6 +181,10 @@ function createHabitRow({ habit, checked, streak, dateKey }) {
 
   const meta = element("p", "habit-meta");
   meta.append(element("span", "meta-category", getCategoryLabel(habit.category)));
+  if (habit.timeOfDay && habit.timeOfDay !== "anytime") {
+    meta.append(element("span", "dot-separator"));
+    meta.append(element("span", "meta-session", getTimeOfDayLabel(habit.timeOfDay)));
+  }
   meta.append(element("span", "dot-separator"));
   meta.append(element("span", "", getScheduleLabel(habit)));
   main.append(meta);
@@ -153,6 +197,58 @@ function createHabitRow({ habit, checked, streak, dateKey }) {
   return row;
 }
 
+function createRecentStrip(habit, recentDays = []) {
+  const strip = element("div", "recent-strip");
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", `Riwayat 7 hari terakhir untuk ${habit.name}`);
+
+  for (const day of recentDays) {
+    const weekday = formatWeekday(day.dateKey).slice(0, 2);
+    const shortDate = formatShortDate(day.dateKey);
+
+    if (day.canCheck) {
+      const cell = button(
+        `recent-day${day.checked ? " is-checked" : ""}${day.isToday ? " is-today" : ""}`,
+      );
+      cell.dataset.action = "toggle-checkin";
+      cell.dataset.habitId = habit.id;
+      cell.dataset.date = day.dateKey;
+      cell.setAttribute("aria-pressed", String(day.checked));
+      cell.setAttribute(
+        "aria-label",
+        day.checked
+          ? `Batalkan ${habit.name} pada ${shortDate}`
+          : `Tandai ${habit.name} selesai pada ${shortDate}`,
+      );
+      cell.title = `${shortDate}: ${day.checked ? "Selesai" : "Belum selesai"}`;
+      cell.append(
+        element("span", "recent-day-label", weekday),
+        element("span", "recent-day-box"),
+      );
+      strip.append(cell);
+    } else {
+      const cell = element(
+        "span",
+        `recent-day is-disabled${day.checked ? " is-checked" : ""}${day.isToday ? " is-today" : ""}`,
+      );
+      cell.title = day.checked
+        ? `${shortDate}: Selesai`
+        : `${shortDate}: Tidak dijadwalkan`;
+      cell.setAttribute(
+        "aria-label",
+        `${shortDate}, ${day.checked ? "selesai" : "tidak dijadwalkan"}`,
+      );
+      cell.append(
+        element("span", "recent-day-label", weekday),
+        element("span", "recent-day-box"),
+      );
+      strip.append(cell);
+    }
+  }
+
+  return strip;
+}
+
 function createHabitCard({ habit, metrics, checkedToday, scheduledToday, today }) {
   const archived = isArchived(habit);
   const card = element("article", `habit-card${archived ? " is-archived" : ""}`);
@@ -162,9 +258,11 @@ function createHabitCard({ habit, metrics, checkedToday, scheduledToday, today }
 
   const top = element("div", "habit-card-top");
   const badges = element("div", "habit-card-badges");
-  badges.append(element("span", "category-pill", getCategoryLabel(habit.category)));
+  badges.append(element("span", "category-badge", getCategoryLabel(habit.category)));
+  const sessionBadge = createSessionBadge(habit.timeOfDay);
+  if (sessionBadge) badges.append(sessionBadge);
   if (archived) {
-    badges.append(element("span", "status-pill", "Diarsipkan"));
+    badges.append(element("span", "status-badge", "Diarsipkan"));
   }
   top.append(badges, createHabitMenu(habit));
 
@@ -210,7 +308,7 @@ function createHabitCard({ habit, metrics, checkedToday, scheduledToday, today }
   footer.append(createStreakChip(metrics?.current || 0));
 
   if (archived) {
-    footer.append(element("span", "card-foot-note", "Riwayat tetap tersimpan"));
+    footer.append(element("span", "card-foot-note", "Riwayat tersimpan"));
   } else if (scheduledToday) {
     const action = button("card-check-action");
     action.dataset.action = "toggle-checkin";
@@ -230,7 +328,11 @@ function createHabitCard({ habit, metrics, checkedToday, scheduledToday, today }
   if (habit.description) {
     card.append(element("p", "habit-card-description", habit.description));
   }
-  card.append(meta, progress, footer);
+  card.append(meta);
+  if (metrics?.recentDays?.length) {
+    card.append(createRecentStrip(habit, metrics.recentDays));
+  }
+  card.append(progress, footer);
   return card;
 }
 
@@ -248,20 +350,28 @@ function createWeekChart(container, week, mode = "week") {
   for (const day of week) {
     targets += day.targets;
     completed += day.completed;
-    const item = element("div", itemClass);
+    const item = button(itemClass);
+    item.dataset.action = "jump-date";
+    item.dataset.date = day.dateKey;
     item.classList.toggle("is-empty", !day.hasTargets);
     item.classList.toggle("is-today", day.isToday);
-    item.dataset.date = day.dateKey;
 
-    const track = element("div", trackClass);
-    const fill = element("div", fillClass);
-    fill.style.setProperty("--bar", String(day.percent ?? 0));
-    fill.title = day.hasTargets
-      ? `${day.completed} dari ${day.targets} selesai`
+    const statusCopy = day.hasTargets
+      ? `${day.completed} dari ${day.targets} selesai (${day.percent}%)`
       : "Tidak ada kewajiban";
+    item.setAttribute(
+      "aria-label",
+      `Buka ${formatLongDate(day.dateKey)} di kalender: ${statusCopy}`,
+    );
+    item.title = `${formatShortDate(day.dateKey)}: ${statusCopy}`;
+
+    const track = element("span", trackClass);
+    track.setAttribute("aria-hidden", "true");
+    const fill = element("span", fillClass);
+    fill.style.setProperty("--bar", String(day.percent ?? 0));
     track.append(fill);
 
-    const label = element("div");
+    const label = element("span", "week-bar-meta");
     label.append(element("span", labelClass, formatWeekday(day.dateKey)));
     label.append(
       element("span", valueClass, day.hasTargets ? `${day.percent}%` : "—"),
@@ -280,11 +390,49 @@ function createWeekChart(container, week, mode = "week") {
   return { targets, completed, percent: rate };
 }
 
+function renderStarterTemplates(container) {
+  container.replaceChildren();
+  for (const template of STARTER_TEMPLATES) {
+    const card = button("starter-card");
+    card.dataset.action = "add-template";
+    card.dataset.templateId = template.id;
+    applyAccent(card, template);
+
+    const head = element("span", "starter-card-head");
+    head.append(
+      element("span", "starter-dot"),
+      element("span", "starter-name", template.name),
+      createIcon("plus", "starter-plus"),
+    );
+
+    const meta = element(
+      "span",
+      "starter-meta",
+      `${getCategoryLabel(template.category)} · ${getTimeOfDayLabel(template.timeOfDay)} · ${getScheduleLabel(template)}`,
+    );
+
+    card.append(head, meta);
+    container.append(card);
+  }
+}
+
 export function renderDashboard(dom, data) {
   setText(dom.greeting, data.greeting);
   setText(dom.todayLabel, data.todayLabel);
   setText(dom.percent, `${data.summary.percent}%`);
-  dom.ring.style.setProperty("--ring-progress", String(data.summary.percent));
+
+  const offset = RING_CIRCUMFERENCE * (1 - data.summary.percent / 100);
+  if (dom.ringCircle) {
+    dom.ringCircle.style.strokeDasharray = String(RING_CIRCUMFERENCE.toFixed(2));
+    dom.ringCircle.style.strokeDashoffset = String(offset.toFixed(2));
+  }
+  if (dom.meterFill) {
+    dom.meterFill.style.setProperty("--progress", `${data.summary.percent}%`);
+  }
+  dom.ringCard?.classList.toggle(
+    "is-complete",
+    data.summary.scheduledCount > 0 && data.summary.percent === 100,
+  );
   dom.ring.setAttribute("aria-valuenow", String(data.summary.percent));
   dom.ring.setAttribute(
     "aria-label",
@@ -348,15 +496,29 @@ export function renderDashboard(dom, data) {
       : "Belum ada kewajiban pada tujuh hari terakhir.",
   );
 
+  const hasScheduled = data.summary.scheduledCount > 0;
+  dom.todayToolbar.hidden = !hasScheduled;
+  if (dom.todaySort.value !== data.todayView.sort) {
+    dom.todaySort.value = data.todayView.sort;
+  }
+  for (const filterBtn of dom.todayFilterButtons) {
+    filterBtn.setAttribute(
+      "aria-pressed",
+      String(filterBtn.dataset.todayFilter === data.todayView.filter),
+    );
+  }
+
   dom.todayList.replaceChildren();
-  if (data.summary.scheduled.length) {
+  const visibleToday = data.todayItems;
+  if (visibleToday.length) {
     dom.todayList.hidden = false;
     dom.todayEmpty.hidden = true;
-    for (const item of data.summary.scheduled) {
+    dom.starterTemplates.hidden = true;
+    for (const item of visibleToday) {
       dom.todayList.append(
         createHabitRow({
           habit: item,
-          checked: data.summary.completed.some((habit) => habit.id === item.id),
+          checked: data.completedIds.has(item.id),
           streak: data.streaks.get(item.id)?.current || 0,
           dateKey: data.today,
         }),
@@ -365,13 +527,33 @@ export function renderDashboard(dom, data) {
   } else {
     dom.todayList.hidden = true;
     dom.todayEmpty.hidden = false;
-    if (data.summary.activeCount === 0) {
-      setText(dom.todayEmptyTitle, "Mulai dari satu kebiasaan");
+    if (data.totalHabitCount === 0) {
+      setText(dom.todayEmptyTitle, "Mulai dari satu langkah kecil");
       setText(
         dom.todayEmptyCopy,
-        "Belum ada kebiasaan aktif. Tambahkan satu langkah kecil yang bisa kamu rawat.",
+        "Belum ada kebiasaan tercatat. Ketik di atas untuk tambah cepat, atau pilih inspirasi di bawah.",
+      );
+      renderStarterTemplates(dom.starterTemplates);
+      dom.starterTemplates.hidden = false;
+      dom.todayEmptyButton.hidden = false;
+    } else if (hasScheduled && data.todayView.filter !== "all") {
+      dom.starterTemplates.hidden = true;
+      dom.todayEmptyButton.hidden = true;
+      setText(
+        dom.todayEmptyTitle,
+        data.todayView.filter === "pending"
+          ? "Semua kebiasaan hari ini sudah selesai"
+          : "Tidak ada kebiasaan di sesi ini",
+      );
+      setText(
+        dom.todayEmptyCopy,
+        data.todayView.filter === "pending"
+          ? "Tidak ada lagi yang tersisa hari ini. Kamu bisa beralih ke filter Semua."
+          : "Coba pilih filter Semua untuk melihat seluruh jadwal hari ini.",
       );
     } else {
+      dom.starterTemplates.hidden = true;
+      dom.todayEmptyButton.hidden = false;
       setText(dom.todayEmptyTitle, "Hari ini lapang");
       setText(
         dom.todayEmptyCopy,
@@ -383,14 +565,16 @@ export function renderDashboard(dom, data) {
   setText(
     dom.todayScheduledLabel,
     data.summary.scheduledCount
-      ? `${data.summary.scheduledCount} kebiasaan`
-      : "Tidak ada",
+      ? `${data.summary.completedCount}/${data.summary.scheduledCount} selesai`
+      : "Tidak ada jadwal",
   );
 }
 
 export function renderHabits(dom, data) {
   if (dom.search.value !== data.filters.query) dom.search.value = data.filters.query;
   dom.category.value = data.filters.category;
+  dom.time.value = data.filters.timeOfDay;
+  dom.sort.value = data.filters.sort;
   dom.clearSearch.hidden = !data.filters.query;
   dom.clearFilters.hidden = !data.hasFilters;
   dom.emptyClear.hidden = !data.hasFilters;
@@ -407,7 +591,8 @@ export function renderHabits(dom, data) {
   const archiveOnly =
     data.filters.status === "archived" &&
     !data.filters.query &&
-    data.filters.category === "all";
+    data.filters.category === "all" &&
+    data.filters.timeOfDay === "all";
   let summary;
   if (archiveOnly) {
     summary = `${filtered.length} kebiasaan di arsip`;
@@ -467,8 +652,47 @@ export function renderHabits(dom, data) {
   }
 }
 
+function renderCalendarHabitSelect(select, habits, currentValue) {
+  select.replaceChildren();
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "Semua kebiasaan";
+  select.append(allOption);
+
+  const active = habits.filter((habit) => !isArchived(habit));
+  const archived = habits.filter(isArchived);
+
+  if (active.length) {
+    const group = document.createElement("optgroup");
+    group.label = "Kebiasaan aktif";
+    for (const habit of active) {
+      const opt = document.createElement("option");
+      opt.value = habit.id;
+      opt.textContent = habit.name;
+      group.append(opt);
+    }
+    select.append(group);
+  }
+
+  if (archived.length) {
+    const group = document.createElement("optgroup");
+    group.label = "Arsip";
+    for (const habit of archived) {
+      const opt = document.createElement("option");
+      opt.value = habit.id;
+      opt.textContent = `${habit.name} (Arsip)`;
+      group.append(opt);
+    }
+    select.append(group);
+  }
+
+  const exists = currentValue === "all" || habits.some((habit) => habit.id === currentValue);
+  select.value = exists ? currentValue : "all";
+}
+
 export function renderCalendar(dom, data) {
   setText(dom.monthLabel, data.monthLabel);
+  renderCalendarHabitSelect(dom.habitFilter, data.allHabits, data.habitFilter);
   dom.grid.replaceChildren();
 
   for (const cell of data.days) {
@@ -530,6 +754,10 @@ export function renderCalendar(dom, data) {
       : formatLongDate(selected.dateKey),
   );
 
+  const checkablePending = selected.active.filter((item) => item.canCheck && !item.checked);
+  dom.checkAll.hidden = selected.isFuture || checkablePending.length === 0;
+  dom.checkAll.dataset.date = selected.dateKey;
+
   let summary;
   if (selected.targets) {
     summary = `${selected.completed} dari ${selected.targets} kebiasaan selesai (${selected.percent}%).`;
@@ -581,7 +809,7 @@ export function renderCalendar(dom, data) {
       const main = element("div", "day-item-main");
       const title = element("div", "day-item-title");
       title.append(element("span", "", habit.name));
-      if (archived) title.append(element("span", "archive-pill", "Arsip"));
+      if (archived) title.append(element("span", "archive-badge", "Arsip"));
       const meta = element("div", "day-item-meta");
       meta.append(
         element("span", "", getCategoryLabel(habit.category)),
@@ -640,6 +868,97 @@ export function renderCalendar(dom, data) {
   }
 }
 
+function renderHeatmap(container, summaryNode, heatmap) {
+  container.replaceChildren();
+  for (const cell of heatmap.cells) {
+    if (cell.isFuture) {
+      const spacer = element("span", "heat-cell is-future");
+      spacer.setAttribute("aria-hidden", "true");
+      container.append(spacer);
+      continue;
+    }
+
+    const tile = button(`heat-cell${cell.isToday ? " is-today" : ""}`);
+    tile.dataset.level = String(cell.level);
+    tile.dataset.action = "jump-date";
+    tile.dataset.date = cell.key;
+
+    const detail = cell.hasTargets
+      ? `${cell.completed} dari ${cell.targets} selesai (${cell.percent}%)`
+      : "Tidak ada jadwal";
+    tile.title = `${formatShortDate(cell.key)}: ${detail}`;
+    tile.setAttribute("aria-label", `${formatLongDate(cell.key)}: ${detail}. Buka di kalender.`);
+    container.append(tile);
+  }
+
+  setText(
+    summaryNode,
+    heatmap.activeDays
+      ? `${heatmap.activeDays} hari aktif dan ${heatmap.perfectDays} hari sempurna dalam 12 minggu terakhir. Klik tanggal untuk membuka kalender.`
+      : "Belum ada aktivitas tercatat pada 12 minggu terakhir.",
+  );
+}
+
+function renderWeekdayBars(container, bestNode, weekdays) {
+  container.replaceChildren();
+  for (const row of weekdays.rows) {
+    const item = element(
+      "div",
+      `weekday-stat${weekdays.bestDay?.day === row.day && row.hasTargets ? " is-best" : ""}`,
+    );
+    item.append(element("span", "weekday-stat-day", row.shortLabel));
+    const track = element("div", "progress-track");
+    const fill = element("span", "progress-fill");
+    fill.style.setProperty("--progress", `${row.hasTargets ? row.percent : 0}%`);
+    track.append(fill);
+    item.append(track);
+    item.append(
+      element(
+        "strong",
+        "weekday-stat-val",
+        row.hasTargets ? `${row.percent}%` : "—",
+      ),
+    );
+    container.append(item);
+  }
+
+  setText(
+    bestNode,
+    weekdays.bestDay
+      ? `Hari paling konsisten: ${weekdays.bestDay.longLabel} (${weekdays.bestDay.percent}%, ${weekdays.bestDay.completed}/${weekdays.bestDay.targets}).`
+      : "Belum cukup data untuk melihat hari paling konsisten.",
+  );
+}
+
+function renderCategoryList(container, categories) {
+  container.replaceChildren();
+  if (!categories.length) {
+    container.append(
+      element("p", "chart-summary", "Belum ada kebiasaan aktif untuk dirangkum per kategori."),
+    );
+    return;
+  }
+
+  for (const entry of categories) {
+    const row = element("div", "category-stat");
+    const head = element("div", "category-stat-head");
+    head.append(
+      element("span", "category-stat-name", `${entry.label} (${entry.habitCount})`),
+      element(
+        "strong",
+        "category-stat-val",
+        entry.hasTargets ? `${entry.percent}%` : "—",
+      ),
+    );
+    const track = element("div", "progress-track");
+    const fill = element("span", "progress-fill");
+    fill.style.setProperty("--progress", `${entry.hasTargets ? entry.percent : 0}%`);
+    track.append(fill);
+    row.append(head, track);
+    container.append(row);
+  }
+}
+
 export function renderStats(dom, data) {
   const overall = data.overall;
   setText(dom.totalCheckins, String(overall.totalCheckins));
@@ -677,6 +996,10 @@ export function renderStats(dom, data) {
       : "Streak dihitung dari hari yang benar-benar dijadwalkan.",
   );
 
+  renderHeatmap(dom.heatmap, dom.heatmapSummary, overall.heatmap);
+  renderWeekdayBars(dom.weekdayBars, dom.weekdayBest, overall.weekdays);
+  renderCategoryList(dom.categoryList, overall.categories);
+
   const weekTotals = createWeekChart(dom.weekChart, data.week, "stats");
   setText(
     dom.weekCaption,
@@ -691,14 +1014,32 @@ export function renderStats(dom, data) {
       : "Belum ada kewajiban pada periode ini.",
   );
 
+  if (dom.progressSort.value !== data.progressSort) {
+    dom.progressSort.value = data.progressSort;
+  }
+
+  const sortedProgress = [...overall.progress].sort((a, b) => {
+    switch (data.progressSort) {
+      case "percent-asc":
+        return a.range.percent - b.range.percent || a.habit.name.localeCompare(b.habit.name, "id-ID");
+      case "streak-desc":
+        return b.longest - a.longest || b.current - a.current;
+      case "name":
+        return a.habit.name.localeCompare(b.habit.name, "id-ID");
+      case "percent-desc":
+      default:
+        return b.range.percent - a.range.percent || b.current - a.current;
+    }
+  });
+
   dom.progressList.replaceChildren();
-  if (!overall.progress.length) {
+  if (!sortedProgress.length) {
     dom.progressList.hidden = true;
     dom.empty.hidden = false;
   } else {
     dom.progressList.hidden = false;
     dom.empty.hidden = true;
-    for (const item of overall.progress) {
+    for (const item of sortedProgress) {
       const row = element("article", "progress-item");
       applyAccent(row, item.habit);
       const title = element("span", "progress-title", item.habit.name);
@@ -720,11 +1061,18 @@ export function renderStats(dom, data) {
       detail.append(
         element("span", "", `${item.current} hari berjalan`),
         element("span", "", `${item.longest} hari terpanjang`),
+        element("span", "", `${item.totalCheckins} total check-in`),
       );
       row.append(title, number, track, detail);
       dom.progressList.append(row);
     }
   }
+}
+
+export function renderDataSummary(dom, summary) {
+  setText(dom.activeCount, String(summary.activeCount));
+  setText(dom.archivedCount, String(summary.archivedCount));
+  setText(dom.checkinCount, String(summary.checkinCount));
 }
 
 export function renderSaveState(dom, state, text) {
@@ -745,24 +1093,101 @@ export function hideStorageNotice(dom) {
   dom.reset.hidden = true;
 }
 
-export function showToast(dom, message, tone = "success") {
+function supportsPopover() {
+  return Object.hasOwn(HTMLElement.prototype, "popover");
+}
+
+function scheduleToastHide(dom) {
   window.clearTimeout(toastTimer);
+  if (toastPaused || toastRemaining <= 0) return;
+  toastStartedAt = Date.now();
+  toastTimer = window.setTimeout(() => {
+    hideToast(dom, { returnFocus: false });
+  }, toastRemaining);
+}
+
+export function pauseToastTimer() {
+  if (toastPaused || !toastTimer) return;
+  toastPaused = true;
+  window.clearTimeout(toastTimer);
+  toastTimer = null;
+  toastRemaining = Math.max(800, toastRemaining - (Date.now() - toastStartedAt));
+}
+
+export function resumeToastTimer(dom) {
+  if (!toastPaused) return;
+  toastPaused = false;
+  scheduleToastHide(dom);
+}
+
+export function showToast(dom, message, tone = "success", { onUndo = null, announcer = null } = {}) {
+  // Never surface toast while a modal dialog is open (top-layer a11y rule).
+  if (document.querySelector("dialog[open]")) {
+    announceStatus(announcer, message);
+    return;
+  }
+
+  window.clearTimeout(toastTimer);
+  toastPaused = false;
+  toastUndoHandler = typeof onUndo === "function" ? onUndo : null;
+  toastTriggerFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
   setText(dom.message, message);
   dom.root.classList.toggle("is-error", tone === "error");
   const use = dom.root.querySelector(".toast-icon use");
   if (use) use.setAttribute("href", tone === "error" ? "#icon-alert" : "#icon-check");
-  dom.root.hidden = false;
-  toastTimer = window.setTimeout(
-    () => {
-      dom.root.hidden = true;
-    },
-    tone === "error" ? 7000 : 4500,
-  );
+
+  dom.undo.hidden = !toastUndoHandler;
+
+  if (supportsPopover()) {
+    try {
+      if (!dom.root.matches(":popover-open")) {
+        dom.root.showPopover();
+      }
+    } catch {
+      dom.root.classList.add("is-open-fallback");
+    }
+  } else {
+    dom.root.classList.add("is-open-fallback");
+  }
+
+  announceStatus(announcer, message, { hasActions: Boolean(toastUndoHandler) });
+
+  toastRemaining = toastUndoHandler ? 6500 : tone === "error" ? 6500 : 4200;
+  scheduleToastHide(dom);
 }
 
-export function hideToast(dom) {
+export function hideToast(dom, { returnFocus = true } = {}) {
   window.clearTimeout(toastTimer);
-  dom.root.hidden = true;
+  toastTimer = null;
+  toastPaused = false;
+  toastUndoHandler = null;
+  dom.undo.hidden = true;
+
+  const hadFocus = dom.root.contains(document.activeElement);
+
+  if (supportsPopover()) {
+    try {
+      if (dom.root.matches(":popover-open")) {
+        dom.root.hidePopover();
+      }
+    } catch {
+      dom.root.classList.remove("is-open-fallback");
+    }
+  } else {
+    dom.root.classList.remove("is-open-fallback");
+  }
+
+  if (returnFocus && hadFocus && toastTriggerFocus?.isConnected) {
+    toastTriggerFocus.focus({ preventScroll: true });
+  }
+  toastTriggerFocus = null;
+}
+
+export function triggerToastUndo(dom) {
+  const handler = toastUndoHandler;
+  hideToast(dom, { returnFocus: false });
+  if (handler) handler();
 }
 
 function setFieldError(errorNode, message) {
@@ -771,10 +1196,31 @@ function setFieldError(errorNode, message) {
   errorNode.hidden = !message;
 }
 
+export function linkFieldError(field, shown) {
+  const errorId = field?.dataset?.error;
+  if (!errorId) return;
+  const ids = (field.getAttribute("aria-describedby") || "")
+    .split(/\s+/)
+    .filter((id) => id && id !== errorId);
+  if (shown) ids.push(errorId);
+  if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+  else field.removeAttribute("aria-describedby");
+}
+
+export function updateCharCounters(form) {
+  if (form.nameCount) {
+    setText(form.nameCount, `${form.name.value.length}/${HABIT_LIMITS.name}`);
+  }
+  if (form.descriptionCount) {
+    setText(form.descriptionCount, `${form.description.value.length}/${HABIT_LIMITS.description}`);
+  }
+}
+
 export function clearFormErrors(form) {
   for (const errorNode of [
     form.nameError,
     form.categoryError,
+    form.timeError,
     form.colorError,
     form.frequencyError,
     form.daysError,
@@ -783,8 +1229,10 @@ export function clearFormErrors(form) {
   ]) {
     setFieldError(errorNode, "");
   }
-  for (const field of [form.name, form.category, form.description]) {
-    field?.removeAttribute("aria-invalid");
+  for (const field of [form.name, form.category, form.time, form.description]) {
+    if (!field) continue;
+    field.setAttribute("aria-invalid", "false");
+    linkFieldError(field, false);
   }
   for (const fieldset of [form.colorField, form.frequencyField, form.daysField]) {
     fieldset?.removeAttribute("aria-invalid");
@@ -798,13 +1246,17 @@ export function showFormErrors(form, errors) {
   const mark = (key, errorNode, field, target = field) => {
     if (!errors[key]) return false;
     setFieldError(errorNode, errors[key]);
-    if (field) field.setAttribute("aria-invalid", "true");
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      linkFieldError(field, true);
+    }
     if (!focusTarget) focusTarget = target || field;
     return true;
   };
 
   mark("name", form.nameError, form.name);
   mark("category", form.categoryError, form.category);
+  mark("timeOfDay", form.timeError, form.time);
   mark("color", form.colorError, form.colorField, form.colors[0]);
   mark("frequency", form.frequencyError, form.frequencyField, form.frequencyRadios[0]);
   mark("days", form.daysError, form.daysField, form.dayCheckboxes[0]);
@@ -846,13 +1298,14 @@ function formatUpdatedAt(habit) {
   }).format(date);
 }
 
-export function populateHabitForm(form, habit) {
+export function populateHabitForm(form, habit, draft = null) {
   form.form.reset();
   clearFormErrors(form);
   form.id.value = habit?.id || "";
-  form.name.value = habit?.name || "";
+  form.name.value = habit?.name ?? draft?.name ?? "";
   form.description.value = habit?.description || "";
   form.category.value = habit?.category || "health";
+  form.time.value = habit?.timeOfDay ?? draft?.timeOfDay ?? "anytime";
   setRadio(form, "color", habit?.color || "pine");
   setRadio(form, "frequency", habit?.frequency.type || "daily");
   const selectedDays = new Set(habit?.frequency.days || []);
@@ -860,14 +1313,14 @@ export function populateHabitForm(form, habit) {
     checkbox.checked = selectedDays.has(Number(checkbox.value));
   }
   syncFrequencyFields(form);
+  updateCharCounters(form);
 
-  setText(form.eyebrow, habit ? "Ubah kebiasaan" : "Kebiasaan baru");
   setText(form.title, habit ? "Sesuaikan ritme" : "Mulai satu ritme");
   setText(
     form.subtitle,
     habit
       ? "Perbarui detail kebiasaan. Riwayat check-in yang sudah ada tetap tersimpan."
-      : "Pilih satu langkah kecil yang bisa kamu rawat.",
+      : "Pilih satu langkah kecil yang bisa kamu rawat setiap hari atau pada hari tertentu.",
   );
   setText(form.submitLabel, habit ? "Simpan perubahan" : "Simpan kebiasaan");
   setText(
@@ -888,13 +1341,13 @@ export function readHabitForm(form) {
     name: form.name.value,
     description: form.description.value,
     category: form.category.value,
+    timeOfDay: form.time.value,
     color: form.form.querySelector('input[name="color"]:checked')?.value || "",
     frequency: { type: frequency, days },
   };
 }
 
 export function configureConfirmDialog(dom, config) {
-  setText(dom.eyebrow, config.eyebrow || "Konfirmasi");
   setText(dom.title, config.title);
   setText(dom.message, config.message);
   setText(dom.action, config.actionLabel || "Lanjutkan");
