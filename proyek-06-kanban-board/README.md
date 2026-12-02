@@ -4,16 +4,16 @@ Kanban Board is a local-first, three-column task workbench for organizing tasks,
 
 ## Features
 
-- **Warm Light Studio Theme**: Strictly light editorial workbench palette (`color-scheme: light`) with warm stone-paper surfaces, crisp ivory cards, forest-teal primary accents, left-edge priority rails, and deterministic muted label tones.
-- **Three Fixed Columns with WIP Limits**: **To Do**, **In Progress** (default WIP limit `3`), and **Done**, each with card/WIP counters (`count / limit`), non-blocking WIP overflow warnings, per-column empty states, and a **Bersihkan** action on **Done**.
-- **Interactive Overview Strip**: Displays Total, To Do, In Progress, Done, clickable quick-filter KPI tiles (*Tenggat dekat* with overdue alerts and *Prioritas tinggi*), and a dual-segment completion progress bar showing Done and In Progress shares.
+- **Warm Light Studio Theme & Motion Craft**: Strictly light editorial workbench palette (`color-scheme: light`) featuring frosted-glass sticky topbar, atmospheric warm stone-paper surfaces, subtle tinted column washes, crisp ivory cards with left-edge priority rails, deterministic muted label tones, View Transitions (`view-transition-class`) for smooth card gliding across columns and reorders, physics-based `linear()` spring easing on tactile hover/press micro-interactions, and choreographed initial entrance stagger (`sibling-index()` with JS fallback).
+- **Three Fixed Columns with WIP Limits**: **To Do**, **In Progress** (default WIP limit `3`, live pulsing status indicator when active), and **Done**, each with card/WIP counters (`count / limit`), non-blocking WIP overflow warnings, per-column empty states, and a **Bersihkan** action on **Done**.
+- **Bento Overview Deck & SVG Completion Ring**: Signature pine-ink completion centerpiece card with an animated SVG progress ring and dual-segment flow bar, paired with individual Bento metric tiles (Total, To Do, In Progress, Done, plus clickable *Tenggat dekat* and *Prioritas tinggi* quick-filter tiles).
 - **Inline Quick-Add & Detailed Task Dialog**:
   - Add tasks in one line directly inside any column via **Tambah cepat** (`Enter` to create, `Detail` to expand into the full dialog with the draft title preserved).
   - Create or edit tasks with required title (`0/120` counter, post-interaction validation), optional description (`0/1000` counter), status, segmented radio priority (*Rendah*, *Sedang*, *Tinggi*), label with deterministic muted color tones and quick-pick chips, due date with quick presets (*Hari ini*, *Besok*, *+3 hari*, *+7 hari*, *Hapus*), and an interactive **Checklist subtugas** (up to 20 items with per-card progress bar).
 - **Card Density Switch**: Toggle between **Nyaman** (full preview with description, subtasks, and metadata) and **Ringkas** (compact dense scan view).
 - **Desktop Drag-and-Drop + Full Keyboard/Touch Alternatives**:
   - Drag cards between columns or reorder within a column with drop-target and insertion-line indicators (active in *Urutan manual* with no filters).
-  - Every card's `⋯` menu supports moving to other columns, **Naikkan** / **Turunkan** reordering, **Edit detail**, **Duplikat tugas**, and **Hapus tugas**.
+  - Every card includes a 1-click quick-advance (`›`) button to progress *To Do → In Progress → Done*, plus a `⋯` menu supporting moving to other columns, **Naikkan** / **Turunkan** reordering, **Edit detail**, **Duplikat tugas**, and **Hapus tugas**.
 - **Search, Multi-Facet Filtering & Sorting**:
   - Semantic `<search>` bar (`/`) matching titles, descriptions, labels, and subtask text (`Esc` to clear, IME-safe).
   - Filter by **Prioritas**, **Label** (including *Tanpa label*), and **Tenggat** (*Terlambat*, *Hari ini & besok*, *7 hari ke depan*, *Tanpa tenggat*), with removable active filter chips.

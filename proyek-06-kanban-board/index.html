@@ -15,7 +15,7 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="is-bootstrapping">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -44,6 +44,9 @@
     </symbol>
     <symbol id="icon-arrow-right" viewBox="0 0 24 24">
       <path d="M5 12h14M13 6l6 6-6 6" />
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6" />
     </symbol>
     <symbol id="icon-arrow-up" viewBox="0 0 24 24">
       <path d="M12 19V5M6 11l6-6 6 6" />
@@ -207,7 +210,33 @@
     <section class="stats-panel" aria-labelledby="stats-title">
       <h2 class="visually-hidden" id="stats-title">Ringkasan papan</h2>
 
-      <div class="stat-cell">
+      <div class="stat-cell stat-completion-card">
+        <div class="completion-ring-wrap" aria-hidden="true">
+          <svg class="completion-ring" viewBox="0 0 64 64" width="60" height="60" focusable="false">
+            <circle class="ring-track" cx="32" cy="32" r="25" />
+            <circle class="ring-fill" id="completion-ring-fill" cx="32" cy="32" r="25" />
+          </svg>
+          <strong class="ring-percent" id="stat-percent">0%</strong>
+        </div>
+        <div class="completion-card-copy">
+          <span class="stat-label">Progres papan</span>
+          <strong class="completion-card-headline" id="completion-ratio">0 / 0 selesai</strong>
+          <div
+            class="progress-track"
+            id="completion-bar"
+            role="progressbar"
+            aria-label="Persentase penyelesaian"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span class="progress-segment progress-done" id="completion-fill"></span>
+            <span class="progress-segment progress-in-progress" id="progress-active-fill"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-cell stat-total">
         <span class="stat-label">Total tugas</span>
         <strong class="stat-value" id="stat-total">0</strong>
         <span class="stat-caption">di papan ini</span>
@@ -252,28 +281,6 @@
         <strong class="stat-value" id="stat-high">0</strong>
         <span class="stat-caption">aktif perlu fokus</span>
       </button>
-
-      <div class="stat-cell stat-completion">
-        <div class="completion-head">
-          <div>
-            <span class="stat-label">Penyelesaian</span>
-            <strong class="stat-value" id="stat-percent">0%</strong>
-          </div>
-          <span class="stat-caption" id="completion-ratio">0 / 0 selesai</span>
-        </div>
-        <div
-          class="progress-track"
-          id="completion-bar"
-          role="progressbar"
-          aria-label="Persentase penyelesaian"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <span class="progress-segment progress-done" id="completion-fill"></span>
-          <span class="progress-segment progress-in-progress" id="progress-active-fill"></span>
-        </div>
-      </div>
     </section>
 
     <div class="storage-banner" id="storage-banner" role="alert" hidden>

@@ -99,12 +99,24 @@ export function linkFieldError(field, shown) {
   else field.removeAttribute("aria-describedby");
 }
 
+const NEXT_STATUS = Object.freeze({
+  todo: "in-progress",
+  "in-progress": "done",
+});
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
+
+function toSafeTransitionName(id) {
+  return `card-${String(id).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+}
+
 function createTaskCard(task, options) {
   const { draggable, canReorder, isFirst, isLast, highlighted } = options;
   const card = element("article", "task-card");
   card.dataset.taskId = task.id;
   card.dataset.status = task.status;
   card.dataset.priority = task.priority;
+  card.style.viewTransitionName = toSafeTransitionName(task.id);
   card.setAttribute("role", "listitem");
   card.draggable = draggable;
 
@@ -118,6 +130,18 @@ function createTaskCard(task, options) {
   const priority = element("span", `priority-badge priority-${task.priority}`);
   priority.append(element("span", "priority-dot"), document.createTextNode(PRIORITY_LABELS[task.priority]));
   top.append(priority);
+
+  const controls = element("div", "task-card-controls");
+  const nextStatus = NEXT_STATUS[task.status];
+  if (nextStatus) {
+    const advanceBtn = button("card-advance-btn");
+    advanceBtn.dataset.action = "move";
+    advanceBtn.dataset.status = nextStatus;
+    advanceBtn.title = `Lanjutkan ke ${STATUS_LABELS[nextStatus]}`;
+    advanceBtn.setAttribute("aria-label", `Pindahkan ${task.title} ke ${STATUS_LABELS[nextStatus]}`);
+    advanceBtn.append(createIcon("chevron-right", "icon icon-sm"));
+    controls.append(advanceBtn);
+  }
 
   const menu = element("details", "card-menu");
   const summary = element("summary", "card-menu-trigger");
@@ -170,7 +194,8 @@ function createTaskCard(task, options) {
   panel.append(deleteBtn);
 
   menu.append(panel);
-  top.append(menu);
+  controls.append(menu);
+  top.append(controls);
   card.append(top);
 
   const heading = element("h4", "task-card-title");
@@ -281,6 +306,7 @@ export function renderBoard(dom, tasks, visibleTasks, options) {
         : "";
 
     columnEl.classList.toggle("is-wip-exceeded", isExceeded);
+    columnEl.classList.toggle("has-active", actualColumn.length > 0);
     if (wipBanner) {
       wipBanner.hidden = !isExceeded;
       wipBanner.textContent = isExceeded
@@ -333,6 +359,11 @@ export function renderStats(dom, stats, wipLimits, filters) {
   dom.completionBar.setAttribute("aria-valuenow", String(stats.completion));
   dom.completionFill.style.width = `${donePct}%`;
   dom.progressActiveFill.style.width = `${activePct}%`;
+  if (dom.completionRingFill) {
+    const offset = RING_CIRCUMFERENCE * (1 - stats.completion / 100);
+    dom.completionRingFill.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    dom.completionRingFill.style.strokeDashoffset = String(offset);
+  }
 }
 
 export function renderActiveFilterChips(dom, filters) {

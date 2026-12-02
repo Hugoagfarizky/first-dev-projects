@@ -96,6 +96,7 @@ const dom = {
   completionRatio: byId("completion-ratio"),
   completionBar: byId("completion-bar"),
   completionFill: byId("completion-fill"),
+  completionRingFill: byId("completion-ring-fill"),
   progressActiveFill: byId("progress-active-fill"),
   quickFilterDue: byId("quick-filter-due"),
   quickFilterHigh: byId("quick-filter-high"),
@@ -210,6 +211,30 @@ const state = {
 };
 
 const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
+const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function withViewTransition(updateDom) {
+  if (
+    typeof document.startViewTransition === "function" &&
+    !reducedMotionMedia.matches &&
+    !document.body.classList.contains("is-bootstrapping")
+  ) {
+    document.startViewTransition(() => {
+      updateDom();
+    });
+  } else {
+    updateDom();
+  }
+}
+
+function applySiblingIndexFallback() {
+  if (window.CSS?.supports?.("animation-delay: calc(sibling-index() * 0.05s)")) return;
+  document.querySelectorAll(".stats-panel, .board, .task-list").forEach((container) => {
+    [...container.children].forEach((child, index) => {
+      child.style.setProperty("--sibling-index", String(index + 1));
+    });
+  });
+}
 
 /* -------------------------------------------------------------------------- */
 /* Top-layer exit transition probe & closeTopLayer (animate-to-from-top-layer) */
@@ -627,15 +652,16 @@ function handleTaskSubmit(event) {
 
   highlightTask(savedTask.id);
   closeDialog(dom.taskDialog, { restoreFocus: false });
-  renderAll();
-
-  if (editingId) {
-    if (!focusTaskTitle(dom.board, savedTask.id)) dom.newTaskButton.focus();
-  } else if (canRestoreFocus(trigger)) {
-    trigger.focus();
-  } else {
-    dom.newTaskButton.focus();
-  }
+  withViewTransition(() => {
+    renderAll();
+    if (editingId) {
+      if (!focusTaskTitle(dom.board, savedTask.id)) dom.newTaskButton.focus();
+    } else if (canRestoreFocus(trigger)) {
+      trigger.focus();
+    } else {
+      dom.newTaskButton.focus();
+    }
+  });
 
   const msg = editingId
     ? "Perubahan tugas disimpan."
@@ -737,12 +763,12 @@ function handleConfirmAction() {
     }
 
     state.tasks = deleteTask(state.tasks, taskId);
-    renderAll();
+    withViewTransition(() => renderAll());
     persist(`"${existing.title}" dihapus.`, {
       onUndo: () => {
         state.tasks = snapshot;
         highlightTask(existing.id);
-        renderAll();
+        withViewTransition(() => renderAll());
         persist(`"${existing.title}" dikembalikan.`);
       },
     });
@@ -756,11 +782,11 @@ function handleConfirmAction() {
     if (!result.removed.length) return;
 
     state.tasks = result.tasks;
-    renderAll();
+    withViewTransition(() => renderAll());
     persist(`${result.removed.length} tugas di kolom Done dibersihkan.`, {
       onUndo: () => {
         state.tasks = snapshot;
-        renderAll();
+        withViewTransition(() => renderAll());
         persist(`${result.removed.length} tugas Done dikembalikan.`);
       },
     });
@@ -874,7 +900,7 @@ function handleQuickAddSubmit(form) {
 
   highlightTask(result.task.id);
   form.reset();
-  renderAll();
+  withViewTransition(() => renderAll());
   persist(`"${result.task.title}" ditambahkan ke ${STATUS_LABELS[status]}.`);
   input?.focus();
 }
@@ -896,9 +922,11 @@ function moveTaskToStatus(taskId, toStatus) {
 
   state.tasks = result.tasks;
   highlightTask(taskId);
-  renderAll();
+  withViewTransition(() => {
+    renderAll();
+    if (!focusTaskTitle(dom.board, taskId)) dom.newTaskButton.focus();
+  });
   persist(`Tugas dipindahkan ke ${STATUS_LABELS[toStatus]}.`);
-  if (!focusTaskTitle(dom.board, taskId)) dom.newTaskButton.focus();
 }
 
 function reorderTaskInColumn(taskId, delta) {
@@ -912,9 +940,11 @@ function reorderTaskInColumn(taskId, delta) {
 
   state.tasks = result.tasks;
   highlightTask(taskId);
-  renderAll();
+  withViewTransition(() => {
+    renderAll();
+    focusTaskTitle(dom.board, taskId);
+  });
   persist(delta < 0 ? "Kartu dinaikkan." : "Kartu diturunkan.");
-  focusTaskTitle(dom.board, taskId);
 }
 
 function duplicateBoardTask(taskId) {
@@ -924,9 +954,11 @@ function duplicateBoardTask(taskId) {
 
   state.tasks = result.tasks;
   highlightTask(result.task.id);
-  renderAll();
+  withViewTransition(() => {
+    renderAll();
+    focusTaskTitle(dom.board, result.task.id);
+  });
   persist("Tugas diduplikat.");
-  focusTaskTitle(dom.board, result.task.id);
 }
 
 function handleBoardClick(event) {
@@ -1098,7 +1130,7 @@ function handleDrop(event) {
 
   state.tasks = result.tasks;
   highlightTask(draggedId);
-  renderAll();
+  withViewTransition(() => renderAll());
   persist(
     sourceStatus === toStatus
       ? "Urutan tugas diperbarui."
@@ -1401,19 +1433,19 @@ function bindEvents() {
     btn.addEventListener("click", () => {
       state.prefs.density = btn.dataset.density === "compact" ? "compact" : "comfortable";
       persistPrefs();
-      renderAll();
+      withViewTransition(() => renderAll());
     });
   });
 
   // Quick-filter metric tiles
   dom.quickFilterDue.addEventListener("click", () => {
     state.filters.due = state.filters.due === "soon" || state.filters.due === "overdue" ? "all" : "soon";
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.quickFilterHigh.addEventListener("click", () => {
     state.filters.priority = state.filters.priority === "high" ? "all" : "high";
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   // Filter bar controls
@@ -1425,35 +1457,35 @@ function bindEvents() {
   dom.clearSearch.addEventListener("click", () => {
     state.filters.query = "";
     dom.searchInput.value = "";
-    renderAll();
+    withViewTransition(() => renderAll());
     dom.searchInput.focus();
   });
 
   dom.priorityFilter.addEventListener("change", () => {
     state.filters.priority = dom.priorityFilter.value;
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.labelFilter.addEventListener("change", () => {
     state.filters.label = dom.labelFilter.value;
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.dueFilter.addEventListener("change", () => {
     state.filters.due = dom.dueFilter.value;
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.sortSelect.addEventListener("change", () => {
     state.prefs.sortBy = dom.sortSelect.value;
     persistPrefs();
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.restoreManualSort.addEventListener("click", () => {
     state.prefs.sortBy = "manual";
     persistPrefs();
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.activeFilterChips.addEventListener("click", (event) => {
@@ -1462,7 +1494,7 @@ function bindEvents() {
     const key = btn.dataset.removeFilter;
     if (key === "query") state.filters.query = "";
     else if (key in state.filters) state.filters[key] = "all";
-    renderAll();
+    withViewTransition(() => renderAll());
   });
 
   dom.emptyFilterClear.addEventListener("click", resetFilters);
@@ -1663,7 +1695,12 @@ function initialize() {
   bindEvents();
   syncSettingsControls();
   renderAll();
+  applySiblingIndexFallback();
   renderSaveState(dom.saveState, state.saveStatus, state.lastSavedAt);
+
+  window.setTimeout(() => {
+    document.body.classList.remove("is-bootstrapping");
+  }, 850);
 
   if (state.sampleLoaded && state.saveStatus === "saved") {
     showToast("6 tugas contoh dimuat untuk membantu Anda memulai.", { duration: 4200 });
