@@ -1,23 +1,32 @@
 # Project 05 — Movie Explorer
 
-Movie Explorer is a web app for searching, exploring, and saving favorite movies. The interface uses a dark cinematic theme with movie posters as the main visual element. All movie data comes from the TMDB API; the app does not ship fake movie data as default.
+Movie Explorer is a web app for searching, exploring, watching trailers, and saving favorite movies. The interface uses a dark cinematic theme with movie posters as the main visual element. All movie data comes from the TMDB API; the app does not ship fake movie data as default.
 
 > This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Features
 
-- **Home** with a featured movie (hero), Trending, Popular, Top Rated, and Upcoming.
-- **Movie search** by title through TMDB, with a 450 ms debounce and a search button.
-- **Load More** for search results and catalogs, with deduplication by movie ID.
-- **Genre filter** and **sorting** by popularity or rating.
+- **Home Spotlight Carousel**: Interactive hero rotating up to 5 featured trending movies with backdrop imagery, slide indicators, prev/next controls, pause-on-hover/focus, `prefers-reduced-motion` support, and a quick **Acak film** random picker.
+- **Horizontal Scrollable Shelves**: Trending, Popular, Top Rated, and Upcoming rails (up to 12 movies per shelf) with scroll-snap, prev/next arrow buttons, edge fade hints, and category presets linking into **Jelajahi**.
+- **Header Instant Search & Keyboard Shortcut**: Search from any view via the header bar or press `/` to jump into search, complete with a live debounced 5-result preview dropdown (mini posters, year, rating, `ArrowUp`/`ArrowDown`/`Enter`/`Escape` navigation) to open movie details immediately without leaving your current page.
+- **Movie Search, Recent Searches & Random Picker**: Title search through TMDB with a 450 ms debounce, submit button, up to 6 recent queries persisted in `localStorage` as removable chips, and **"Bingung nonton apa?"** random high-rated movie picker that respects active Discover filters (plus an in-dialog **Acak lagi** reroll button).
+- **Quick Genre Pills, Language, Year & Minimum Rating Filters**: One-click horizontally scrollable genre pills synced with the genre dropdown (with duplicate TMDB `id-ID` genre labels disambiguated), **original language** filter (`id`, `en`, `ko`, `ja`, `zh`, `fr`, `es`, `hi`), **release-year** filter (`2026`, `2025`, `2024`, `2020–2023`, `2010–2019`, `Klasik < 2010`), **minimum rating** filter (`≥ 6,0`, `≥ 7,0`, `≥ 8,0`), and sorting by Popularity, Highest Rating, Newest Release, or Most Voted.
+- **Load More** for search results and catalogs, with deduplication by movie ID and locale-formatted counts.
 - **Active filter indicators** as removable chips, plus a reset filters button.
-- **Movie details** in an accessible dialog: poster/backdrop, title, synopsis, rating, release date, genres, runtime, original language, and status.
-- **Favorites** using `localStorage`, with favorite-button sync across cards, hero, and the detail dialog.
-- **My Favorites** with an empty state and a favorites count in the navigation.
-- Separate **loading, error, and empty states** for home, search, and favorites.
-- **Poster placeholder** if `poster_path` is missing or the image fails to load.
-- **Responsive** for desktop, tablet, and smartphone, including a mobile menu and keyboard navigation.
-- **TMDB attribution** in the footer and README.
+- **Cinema-Grade Movie & Person Detail Dialog**:
+  - Single-request TMDB `append_to_response=videos,credits,recommendations,watch/providers,release_dates,reviews` plus automatic `en-US` fallback when `id-ID` overview, trailer, or reviews are missing.
+  - Poster, backdrop, tagline, age certification badge (`ID` with `US` fallback), Indonesian-localized status, clickable director links, runtime, release date, genres, original language, and TMDB vote count.
+  - **Where to Watch in Indonesia (`watch/providers`)**: Categorized streaming subscription (*Langganan*), rental (*Sewa*), and purchase (*Beli*) platform logos with JustWatch attribution.
+  - **On-demand YouTube Trailer** embed (`youtube-nocookie.com`) loaded only when requested, plus direct YouTube link.
+  - **Clickable Cast & Director Profiles (`/person/{id}`)**: Click any cast card or director name to view biography and top filmography inside the same dialog, connected to the **← Kembali** navigation stack.
+  - **Community Reviews**: Up to 3 TMDB viewer reviews with expandable `<details>` full text.
+  - **Recommended Movies rail** with in-dialog navigation and **← Kembali** history.
+  - Accessible `<dialog closedby="any">` with top-layer entry/exit animations and scroll containment (`overscroll-behavior: contain`).
+- **Personal Collection ("Koleksi Pribadi" — Mini Letterboxd)**:
+  - Track movies as **Ingin ditonton** (Watchlist) or **Sudah ditonton** (Watched), assign a **1–5 star personal rating**, and write a **personal note** directly inside the detail dialog.
+  - Personal stats bar (total saved, watched count + recorded watch duration, watchlist count, top favorite genre, average personal rating), status filter tabs, title/note search, sorting (including Personal Rating), Clear All with Undo toast, and **Export / Import JSON** backup.
+- Separate **loading, error, and empty states** for home, discover, and collection, plus poster placeholders on missing or failed images.
+- **Bespoke geometric SVG brand mark**, responsive desktop/tablet/phone layout, mobile navigation menu, and **TMDB & JustWatch attribution** in the footer and README.
 
 ## Tech stack
 
@@ -25,7 +34,7 @@ Movie Explorer is a web app for searching, exploring, and saving favorite movies
 - CSS3 (no CSS framework)
 - Vanilla JavaScript with ES Modules
 - TMDB API v3
-- `localStorage` for favorites
+- `localStorage` for favorites and recent searches
 - No runtime dependencies or build step
 
 ## Directory structure
@@ -41,11 +50,11 @@ proyek-05-movie-explorer/
 ├── assets/
 │   └── tmdb-logo.svg      # official TMDB logo for attribution
 └── js/
-    ├── app.js             # routing, state, events, UI orchestration
-    ├── api.js             # configuration, requests, endpoints, and TMDB normalization
-    ├── ui.js              # card, hero, state, dialog, and toast rendering
-    ├── favorites.js       # favorites storage and sync
-    └── utils.js           # formatting, image, filter, sorting, and debounce helpers
+    ├── app.js             # routing, state, events, hero carousel, dialog history, UI orchestration
+    ├── api.js             # configuration, requests, endpoints, append_to_response, and TMDB normalization
+    ├── ui.js              # card, hero, rails, chips, cast, trailer, dialog, and toast rendering
+    ├── favorites.js       # favorites storage, undo restore, and cross-tab sync
+    └── utils.js           # formatting, localization helpers, image, year/genre filter, sorting, and debounce
 ```
 
 ## Prerequisites
@@ -120,7 +129,8 @@ TMDB endpoints used:
 - `GET /movie/upcoming`
 - `GET /search/movie`
 - `GET /discover/movie`
-- `GET /movie/{movie_id}`
+- `GET /movie/{movie_id}?append_to_response=videos,credits,recommendations,watch/providers,release_dates,reviews` (with optional `en-US` fallback when localized overview, trailer, or reviews are missing)
+- `GET /person/{person_id}?append_to_response=movie_credits` (with optional `en-US` biography fallback)
 - `GET /genre/movie/list`
 
 All requests go through `js/api.js`. That module handles:
@@ -128,22 +138,19 @@ All requests go through `js/api.js`. That module handles:
 - injecting the API key,
 - a 12-second timeout,
 - HTTP errors, network errors, and invalid JSON responses,
-- data normalization so missing properties do not break the UI,
+- data normalization and duplicate localized genre label disambiguation,
 - separating page results, total pages, and total results.
 
-For search, genre filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by` parameters like the discover endpoint. On the catalog view without a keyword, filters and sorting are sent to the `/discover/movie` endpoint. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
+For search, genre/year filters and sorting are applied to results already loaded in the browser, because the TMDB search endpoint does not accept `with_genres`/`sort_by`/`primary_release_date` parameters like `/discover/movie`. On the catalog view without a keyword, filters and sorting are sent directly to `/discover/movie`. When sorting by rating, the app uses `vote_count.gte=100` so results are not dominated by films with few votes.
 
 ## Data and storage
 
-Favorites are stored in the browser's `localStorage` under the key:
+Data stored locally in browser `localStorage`:
 
-```text
-movieExplorer.favorites.v1
-```
+- `movieExplorer.favorites.v1` — movie summaries (ID, title, poster, year, rating, genres, light metadata, and `savedAt` timestamp) synced across tabs via the `storage` event.
+- `movieExplorer.recentSearches.v1` — up to 6 recent search terms for quick re-querying.
 
-The stored data is a movie summary (ID, title, poster, year, rating, genres, and other light metadata) so favorite cards can be displayed again after a reload. Full details are still fetched from TMDB when the detail dialog opens.
-
-Favorites are local to that browser and device. Deleting site data in the browser also deletes the favorites list. Favorite changes from other tabs are synced through the `storage` event.
+Full movie details (credits, trailer, recommendations) are fetched live from TMDB when the detail dialog opens and cached in memory for the current session.
 
 ## API key security limitations
 
@@ -153,24 +160,16 @@ For production use, a safer option is to add a backend/proxy server that stores 
 
 ## Testing
 
-This repository includes no automated test suite or dedicated test scripts. There are no logs or reported results for syntax checks, mock data, or browser tests from earlier versions, so those cannot be verified from the repository. Checks that can be performed:
+No automated test suite is bundled with this static project. Checks to perform locally:
 
-- Check syntax of all JavaScript modules.
-- Check file structure, endpoints, configuration, attribution, and absence of credentials in committed files.
-- Test response parsing/normalization with mock data.
-- Test the home view, search, filters, details, favorites, empty poster, Load More, and error states.
-- Check desktop and phone layouts and the browser console.
-
-This documentation update did not run browser or live TMDB integration tests. Live integration testing can only be done after `config.js` is filled with a valid API key. Without a key, the app does not send search requests to TMDB and no successful live integration is claimed.
-
-For manual testing after a key is available:
-
-1. Open the home page and confirm all four movie sections appear.
-2. Search for a movie title, then change genre and sort order.
-3. Open a movie detail and close the dialog with the button, `Esc`, or backdrop click.
-4. Add several favorites, reload the page, then open **Favorites**.
-5. Remove favorites and confirm the navigation count updates.
-6. Check the layout at desktop, tablet, and phone widths.
+- Validate syntax of all JavaScript modules (`node --check js/*.js`).
+- Confirm `config.js` stays ignored by Git and no credentials exist in committed files.
+- Verify live TMDB flows in the browser:
+  1. Home Spotlight Carousel controls, 4 horizontal movie rails, scroll buttons, and category presets.
+  2. Header quick search, `/` keyboard shortcut, Discover search, recent search chips, quick genre pills, year filter, sorting, and Load More.
+  3. Movie detail dialog: localized status, English synopsis fallback, trailer toggle, cast strip, recommendation drill-down + Back button, and closing via button, `Esc`, or backdrop click.
+  4. Favorites: add/remove sync across views, reload persistence, local search/sort, and Clear All + Undo toast.
+  5. Desktop, tablet, and phone responsive layouts with 0 console/network errors.
 
 ## TMDB attribution and notice
 
