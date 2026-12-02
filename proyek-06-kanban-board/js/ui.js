@@ -350,9 +350,14 @@ export function renderBoard(dom, tasks, visibleTasks, options) {
     columnEl.classList.toggle("has-active", actualColumn.length > 0);
     if (wipBanner) {
       wipBanner.hidden = !isExceeded;
-      wipBanner.textContent = isExceeded
-        ? `Melebihi batas WIP (${actualColumn.length}/${limit}). Selesaikan atau pindahkan kartu dulu.`
-        : "";
+      if (isExceeded) {
+        wipBanner.replaceChildren(
+          createIcon("alert", "icon icon-xs"),
+          element("span", "", `Melebihi batas WIP (${actualColumn.length}/${limit})`),
+        );
+      } else {
+        wipBanner.replaceChildren();
+      }
     }
 
     empty.hidden = visibleColumn.length > 0;

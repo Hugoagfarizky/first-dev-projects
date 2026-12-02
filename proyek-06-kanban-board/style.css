@@ -1492,7 +1492,7 @@ main.shell {
 }
 
 .board-column.is-wip-exceeded {
-  border-color: rgba(188, 108, 25, 0.55);
+  border-color: var(--line-strong);
 }
 
 .column-header {
@@ -1534,9 +1534,10 @@ main.shell {
 }
 
 .board-column.is-wip-exceeded .column-count {
-  border-color: rgba(188, 108, 25, 0.45);
-  background: var(--amber-soft);
-  color: var(--amber);
+  border: 0;
+  background: #bc721e;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 .column-header-actions {
@@ -1616,14 +1617,21 @@ main.shell {
 }
 
 .wip-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 11px;
-  padding: 8px 10px;
-  border: 1px solid rgba(188, 108, 25, 0.36);
-  border-radius: var(--radius-sm);
-  background: var(--amber-soft);
-  color: var(--amber);
-  font-size: 0.76rem;
+  padding: 0 2px 9px;
+  border-bottom: 1px solid var(--line);
+  color: #7c4810;
+  font-size: 0.78rem;
   font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+
+.wip-banner .icon {
+  color: #bc721e;
+  flex: none;
 }
 
 /* Task list & Tactile Cards */
