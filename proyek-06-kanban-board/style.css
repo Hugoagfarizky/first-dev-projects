@@ -1867,13 +1867,12 @@ main.shell {
   align-items: center;
   gap: 6px;
   padding: 5px 9px 5px 8px;
-  border: 1px solid var(--accent-strong);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, #1b695a 0%, var(--accent) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 2px 5px rgba(23, 92, 79, 0.2);
-  color: var(--accent-ink);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 5px rgba(21, 36, 32, 0.16);
+  color: #ffffff;
   font-size: 0.68rem;
   font-weight: 720;
   letter-spacing: 0.045em;
@@ -1882,31 +1881,35 @@ main.shell {
 }
 
 .priority-badge.priority-low {
-  border-color: #21594e;
-  background: linear-gradient(180deg, #2d7a6b 0%, #24685b 100%);
+  border-color: #3d504a;
+  background: linear-gradient(180deg, #5e746c 0%, #4c615a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 5px rgba(76, 97, 90, 0.22);
 }
 
 .priority-badge.priority-medium {
-  border-color: var(--accent-strong);
-  background: linear-gradient(180deg, #1b695a 0%, var(--accent) 100%);
+  border-color: #935512;
+  background: linear-gradient(180deg, #c67b26 0%, #b06919 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 5px rgba(176, 105, 25, 0.24);
 }
 
 .priority-badge.priority-high {
-  border-color: #0e3830;
-  background: linear-gradient(180deg, #165246 0%, #104238 100%);
+  border-color: #8f2f23;
+  background: linear-gradient(180deg, #c64b3b 0%, #ad3b2c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 5px rgba(173, 59, 44, 0.26);
 }
 
 .priority-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #a5e9d5;
-  box-shadow: 0 0 0 2.5px rgba(165, 233, 213, 0.22);
-}
-
-.priority-badge.priority-high .priority-dot {
-  background: #ffd399;
-  box-shadow: 0 0 0 2.5px rgba(255, 211, 153, 0.24);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.22);
 }
 
 /* Card menu (details/summary) */
