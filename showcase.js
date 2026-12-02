@@ -1,3 +1,10 @@
+try {
+  localStorage.removeItem("firstdev-showcase-theme");
+} catch {
+  // Ignore storage restrictions
+}
+delete document.documentElement.dataset.theme;
+
 const cards = Array.from(document.querySelectorAll(".project-card"));
 const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
 const searchInput = document.getElementById("project-search");
