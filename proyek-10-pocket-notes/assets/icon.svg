@@ -1,20 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pocket Notes">
   <defs>
-    <linearGradient id="pn-cover" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#356652" />
-      <stop offset="100%" stop-color="#224336" />
+    <linearGradient id="pn-modern-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
     </linearGradient>
-    <linearGradient id="pn-ribbon" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e3a754" />
-      <stop offset="100%" stop-color="#c9842b" />
+    <linearGradient id="pn-modern-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#0d9488" />
     </linearGradient>
-    <clipPath id="pn-page-clip">
-      <rect x="114" y="96" width="284" height="324" rx="28" />
-    </clipPath>
   </defs>
 
-  <!-- Outer rounded cover -->
-  <rect width="512" height="512" rx="112" fill="url(#pn-cover)" />
+  <!-- Obsidian squircle base -->
+  <rect width="512" height="512" rx="112" fill="url(#pn-modern-bg)" />
   <rect
     x="10"
     y="10"
@@ -22,53 +19,32 @@
     height="492"
     rx="102"
     fill="none"
-    stroke="#fffaf2"
-    stroke-opacity="0.14"
+    stroke="#ffffff"
+    stroke-opacity="0.12"
     stroke-width="3"
   />
 
-  <!-- Archival notebook sheet with spine -->
-  <g clip-path="url(#pn-page-clip)">
-    <rect x="114" y="96" width="284" height="324" fill="#fffaf2" />
-    <rect x="114" y="96" width="48" height="324" fill="#ece1cf" />
-    <line x1="162" y1="96" x2="162" y2="420" stroke="#d4c5ae" stroke-width="4" />
-  </g>
+  <!-- Crisp geometric note card -->
+  <rect x="116" y="102" width="280" height="316" rx="30" fill="#ffffff" />
   <rect
-    x="114"
-    y="96"
-    width="284"
-    height="324"
-    rx="28"
+    x="116"
+    y="102"
+    width="280"
+    height="316"
+    rx="30"
     fill="none"
-    stroke="#e2d5bf"
+    stroke="#e2e8f0"
     stroke-width="4"
   />
 
-  <!-- Spine stitch marks -->
-  <g stroke="#8e8273" stroke-width="7" stroke-linecap="round">
-    <line x1="130" y1="160" x2="146" y2="160" />
-    <line x1="130" y1="258" x2="146" y2="258" />
-    <line x1="130" y1="356" x2="146" y2="356" />
-  </g>
+  <!-- Minimalist ruled header & lines -->
+  <rect x="158" y="170" width="112" height="18" rx="9" fill="#0f172a" />
+  <rect x="158" y="224" width="196" height="14" rx="7" fill="#cbd5e1" />
+  <rect x="158" y="268" width="196" height="14" rx="7" fill="#cbd5e1" />
+  <rect x="158" y="312" width="132" height="14" rx="7" fill="#e2e8f0" />
 
-  <!-- Ruled note lines -->
-  <line
-    x1="192"
-    y1="184"
-    x2="288"
-    y2="184"
-    stroke="#2f5a48"
-    stroke-width="15"
-    stroke-linecap="round"
-  />
-  <g stroke="#b7a995" stroke-width="12" stroke-linecap="round">
-    <line x1="192" y1="238" x2="356" y2="238" />
-    <line x1="192" y1="284" x2="356" y2="284" />
-    <line x1="192" y1="330" x2="296" y2="330" />
-  </g>
-
-  <!-- Amber bookmark ribbon -->
-  <path d="M312 80h46v16l-10 0v-16z" fill="#9c6219" />
-  <path d="M312 80h46v116l-23-18-23 18z" fill="url(#pn-ribbon)" />
-  <path d="M312 80h46v14h-46z" fill="#f0bf75" fill-opacity="0.35" />
+  <!-- Luminous teal bookmark ribbon -->
+  <path d="M312 86h46v16h-10V86z" fill="#0f766e" />
+  <path d="M312 86h46v116l-23-18-23 18z" fill="url(#pn-modern-teal)" />
+  <path d="M312 86h46v12h-46z" fill="#99f6e4" fill-opacity="0.4" />
 </svg>

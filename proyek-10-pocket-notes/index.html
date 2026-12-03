@@ -8,7 +8,7 @@
       name="description"
       content="Pocket Notes adalah aplikasi catatan pribadi yang menyimpan data di IndexedDB dan dapat dibuka kembali secara offline melalui Service Worker."
     />
-    <meta name="theme-color" content="#2f5a48" />
+    <meta name="theme-color" content="#0f172a" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -17,14 +17,14 @@
   <body>
     <a class="skip-link" href="#main">Lewati ke daftar catatan</a>
 
-    <div class="app-shell">
-      <header class="app-header">
+    <header class="app-topbar">
+      <div class="app-topbar__inner">
         <div class="brand">
           <img
             class="brand__mark"
             src="assets/icon.svg"
-            width="44"
-            height="44"
+            width="40"
+            height="40"
             alt=""
             aria-hidden="true"
           />
@@ -34,7 +34,21 @@
           </div>
         </div>
 
-        <div class="app-header__actions">
+        <div class="app-topbar__actions">
+          <p class="status-chip" id="storage-status" data-state="loading" role="status">
+            <span class="status-chip__icon" id="storage-status-icon" aria-hidden="true"></span>
+            <span class="status-chip__text" id="storage-status-text">Memuat catatan…</span>
+          </p>
+          <p
+            class="status-chip"
+            id="offline-status"
+            data-state="checking"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="status-chip__icon" id="offline-status-icon" aria-hidden="true"></span>
+            <span class="status-chip__text" id="offline-status-text">Memeriksa offline…</span>
+          </p>
           <button type="button" class="button button--quiet button--small" id="install-button" hidden>
             <svg
               class="icon"
@@ -52,23 +66,27 @@
             </svg>
             <span>Pasang aplikasi</span>
           </button>
-          <p class="status-chip" id="storage-status" data-state="loading" role="status">
-            <span class="status-chip__icon" id="storage-status-icon" aria-hidden="true"></span>
-            <span class="status-chip__text" id="storage-status-text">Memuat catatan…</span>
-          </p>
-          <p
-            class="status-chip"
-            id="offline-status"
-            data-state="checking"
-            role="status"
-            aria-live="polite"
-          >
-            <span class="status-chip__icon" id="offline-status-icon" aria-hidden="true"></span>
-            <span class="status-chip__text" id="offline-status-text">Memeriksa offline…</span>
-          </p>
+          <button type="button" class="button button--primary" id="new-note">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+            <span>Catatan baru</span>
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
 
+    <div class="app-shell">
       <div class="banner banner--danger" id="db-banner" role="alert" hidden>
         <p id="db-banner-message"></p>
         <button type="button" class="button button--small button--quiet" id="db-retry">
@@ -92,96 +110,80 @@
               <p class="notes-count" id="notes-count">Memuat catatan…</p>
               <p class="visually-hidden" id="results-status" role="status" aria-live="polite"></p>
             </div>
-            <button type="button" class="button button--primary" id="new-note">
-              <svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14" />
-                <path d="M5 12h14" />
-              </svg>
-              <span>Catatan baru</span>
-            </button>
-          </div>
 
-          <search class="toolbar__controls" aria-label="Cari dan filter catatan">
-            <div class="search-field">
-              <svg
-                class="icon search-field__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <label class="visually-hidden" for="search-input">Cari catatan</label>
-              <input
-                class="search-field__input"
-                id="search-input"
-                type="search"
-                placeholder="Cari judul atau isi…"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                enterkeyhint="search"
-              />
-              <kbd class="search-field__kbd" id="search-kbd" aria-hidden="true">/</kbd>
-              <button
-                type="button"
-                class="search-field__clear"
-                id="search-clear"
-                aria-label="Hapus pencarian"
-                hidden
-              >
+            <search class="toolbar__controls" aria-label="Cari dan filter catatan">
+              <div class="search-field">
                 <svg
-                  class="icon"
+                  class="icon search-field__icon"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.85"
+                  stroke-width="1.75"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
                 </svg>
-              </button>
-            </div>
+                <label class="visually-hidden" for="search-input">Cari catatan</label>
+                <input
+                  class="search-field__input"
+                  id="search-input"
+                  type="search"
+                  placeholder="Cari judul atau isi…"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                />
+                <kbd class="search-field__kbd" id="search-kbd" aria-hidden="true">/</kbd>
+                <button
+                  type="button"
+                  class="search-field__clear"
+                  id="search-clear"
+                  aria-label="Hapus pencarian"
+                  hidden
+                >
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.85"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
 
-            <div class="filter-group" role="group" aria-label="Filter catatan">
-              <button
-                type="button"
-                class="filter-button"
-                data-filter="all"
-                aria-pressed="true"
-              >
-                <span>Semua</span>
-                <span class="filter-button__count" data-filter-count="all">0</span>
-              </button>
-              <button
-                type="button"
-                class="filter-button"
-                data-filter="pinned"
-                aria-pressed="false"
-              >
-                <span>Disematkan</span>
-                <span class="filter-button__count" data-filter-count="pinned">0</span>
-              </button>
-            </div>
-          </search>
+              <div class="filter-group" role="group" aria-label="Filter catatan">
+                <button
+                  type="button"
+                  class="filter-button"
+                  data-filter="all"
+                  aria-pressed="true"
+                >
+                  <span>Semua</span>
+                  <span class="filter-button__count" data-filter-count="all">0</span>
+                </button>
+                <button
+                  type="button"
+                  class="filter-button"
+                  data-filter="pinned"
+                  aria-pressed="false"
+                >
+                  <span>Disematkan</span>
+                  <span class="filter-button__count" data-filter-count="pinned">0</span>
+                </button>
+              </div>
+            </search>
+          </div>
           <p class="visually-hidden" id="search-hint">
             Hasil daftar catatan diperbarui saat pencarian atau filter diubah.
           </p>
@@ -189,6 +191,11 @@
 
         <section class="notes-region" aria-labelledby="notes-heading" aria-describedby="search-hint">
           <div class="notes-skeleton" id="notes-skeleton" aria-hidden="true">
+            <div class="skeleton-card">
+              <span class="skeleton-line skeleton-line--title"></span>
+              <span class="skeleton-line"></span>
+              <span class="skeleton-line skeleton-line--short"></span>
+            </div>
             <div class="skeleton-card">
               <span class="skeleton-line skeleton-line--title"></span>
               <span class="skeleton-line"></span>

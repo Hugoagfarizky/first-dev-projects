@@ -4,7 +4,7 @@
  * dihapus pada fase activate dan aset baru benar-benar dipakai.
  */
 const CACHE_PREFIX = "pocket-notes-";
-const CACHE_NAME = `${CACHE_PREFIX}shell-v3`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v4`;
 
 const APP_SHELL = [
   "index.html",
