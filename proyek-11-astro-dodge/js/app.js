@@ -9,6 +9,7 @@ const elements = {
   stage: getElement("game-stage"),
   score: getElement("score"),
   highScore: getElement("high-score"),
+  hazardLevel: getElement("hazard-level"),
   stateLabel: getElement("state-label"),
   stateText: getElement("state-text"),
   pauseButton: getElement("pause-button"),
@@ -16,10 +17,14 @@ const elements = {
   startButton: getElement("start-button"),
   pauseOverlay: getElement("pause-overlay"),
   resumeButton: getElement("resume-button"),
+  pauseRestartButton: getElement("pause-restart-button"),
   gameoverOverlay: getElement("gameover-overlay"),
   finalScore: getElement("final-score"),
+  finalDuration: getElement("final-duration"),
+  finalLevel: getElement("final-level"),
   recordMessage: getElement("record-message"),
   restartButton: getElement("restart-button"),
+  touchControls: getElement("touch-controls"),
   touchLeft: getElement("touch-left"),
   touchRight: getElement("touch-right"),
   liveStatus: getElement("live-status"),
@@ -32,6 +37,11 @@ const stateLabels = {
   gameover: "Game over",
 };
 
+const durationFormatter = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 let highScore = readHighScore();
 let previousState = "menu";
 let resizeFrame = null;
@@ -43,6 +53,7 @@ const touchState = { left: false, right: false };
 const game = new Game(elements.canvas, {
   reducedMotion: reducedMotionQuery.matches,
   onScore: updateScore,
+  onLevel: updateLevel,
   onStateChange: handleStateChange,
   onGameOver: handleGameOver,
 });
@@ -88,20 +99,31 @@ function writeHighScore(value) {
 }
 
 function announce(message) {
-  elements.liveStatus.textContent = message;
+  elements.liveStatus.textContent =
+    elements.liveStatus.textContent === message ? `${message}\u00A0` : message;
 }
 
 function updateScore(score) {
   elements.score.textContent = String(score);
 }
 
+function updateLevel(level) {
+  elements.hazardLevel.textContent = `Lv ${level}`;
+}
+
 function updateStateUI(state) {
+  const isPlaying = state === "playing";
+
   elements.stateLabel.dataset.state = state;
   elements.stateText.textContent = stateLabels[state];
   elements.menuOverlay.hidden = state !== "menu";
   elements.pauseOverlay.hidden = state !== "paused";
   elements.gameoverOverlay.hidden = state !== "gameover";
-  elements.pauseButton.hidden = state !== "playing";
+  elements.pauseButton.hidden = !isPlaying;
+
+  // Isolasi fokus keyboard saat overlay aktif agar Tab tidak masuk ke canvas di belakang dialog.
+  elements.canvas.tabIndex = isPlaying ? 0 : -1;
+  elements.touchControls.inert = !isPlaying;
 }
 
 function clearInputs() {
@@ -109,6 +131,8 @@ function clearInputs() {
   pressedKeys.right = false;
   touchState.left = false;
   touchState.right = false;
+  elements.touchLeft.classList.remove("is-pressed");
+  elements.touchRight.classList.remove("is-pressed");
   game.setInput(false, false);
 }
 
@@ -140,8 +164,10 @@ function handleStateChange(state) {
   previousState = state;
 }
 
-function handleGameOver(score) {
+function handleGameOver(score, summary = {}) {
   const isNewRecord = score > highScore;
+  const elapsedSeconds = Number.isFinite(summary.elapsed) ? summary.elapsed : 0;
+  const level = Number.isFinite(summary.level) ? summary.level : 1;
 
   if (isNewRecord) {
     highScore = score;
@@ -150,10 +176,12 @@ function handleGameOver(score) {
   }
 
   elements.finalScore.textContent = String(score);
+  elements.finalDuration.textContent = `${durationFormatter.format(elapsedSeconds)} dtk`;
+  elements.finalLevel.textContent = `Lv ${level}`;
 
   if (isNewRecord) {
     elements.recordMessage.textContent = `Rekor baru: ${highScore}.`;
-    announce(`Game over. Skor ${score}. Rekor baru.`);
+    announce(`Game over. Skor ${score}. Rekor baru ${highScore}.`);
   } else {
     elements.recordMessage.textContent =
       highScore > 0 ? `Rekor tetap: ${highScore}.` : "Belum ada rekor. Coba lagi!";
@@ -174,6 +202,14 @@ function togglePause() {
   }
 }
 
+function isEditableTarget(target) {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+
+  return Boolean(target.closest("input, select, textarea, [contenteditable='true'], [role='textbox']"));
+}
+
 function isInteractiveTarget(target) {
   if (!(target instanceof Element)) {
     return false;
@@ -187,6 +223,22 @@ function isInteractiveTarget(target) {
 }
 
 function handleKeyDown(event) {
+  if (isEditableTarget(event.target)) {
+    return;
+  }
+
+  // Izinkan P dan Escape menjeda atau melanjutkan meski fokus sedang berada di tombol Lanjutkan.
+  if (event.code === "KeyP" || event.code === "Escape") {
+    if (game.state === "playing" || game.state === "paused") {
+      event.preventDefault();
+
+      if (!event.repeat) {
+        togglePause();
+      }
+    }
+    return;
+  }
+
   if (isInteractiveTarget(event.target)) {
     return;
   }
@@ -209,13 +261,28 @@ function handleKeyDown(event) {
     return;
   }
 
-  if (event.code === "KeyP" || event.code === "Escape" || event.code === "Space") {
+  if (event.code === "Space") {
     if (game.state === "playing" || game.state === "paused") {
       event.preventDefault();
 
       if (!event.repeat) {
         togglePause();
       }
+    } else if (game.state === "menu" || game.state === "gameover") {
+      event.preventDefault();
+
+      if (!event.repeat) {
+        startGame();
+      }
+    }
+    return;
+  }
+
+  if (event.code === "Enter" && (game.state === "menu" || game.state === "gameover")) {
+    event.preventDefault();
+
+    if (!event.repeat) {
+      startGame();
     }
   }
 }
@@ -237,6 +304,7 @@ function bindHoldButton(button, direction) {
     event.preventDefault();
     activePointers.add(event.pointerId);
     touchState[direction] = true;
+    button.classList.add("is-pressed");
     syncInput();
 
     if (button.setPointerCapture) {
@@ -253,6 +321,7 @@ function bindHoldButton(button, direction) {
 
     if (activePointers.size === 0) {
       touchState[direction] = false;
+      button.classList.remove("is-pressed");
       syncInput();
     }
   }
@@ -267,6 +336,7 @@ function bindHoldButton(button, direction) {
 function bindControls() {
   elements.startButton.addEventListener("click", startGame);
   elements.restartButton.addEventListener("click", startGame);
+  elements.pauseRestartButton.addEventListener("click", startGame);
   elements.resumeButton.addEventListener("click", () => game.resume());
   elements.pauseButton.addEventListener("click", togglePause);
 

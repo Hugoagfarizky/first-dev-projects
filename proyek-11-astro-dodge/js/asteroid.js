@@ -1,3 +1,22 @@
+const ASTEROID_PALETTES = [
+  {
+    base: "#536076",
+    highlight: "#899ab5",
+    shadow: "#242c3b",
+    rim: "rgba(208, 226, 250, 0.44)",
+    crater: "rgba(15, 20, 32, 0.44)",
+    craterRim: "rgba(182, 202, 232, 0.18)",
+  },
+  {
+    base: "#63626a",
+    highlight: "#94929a",
+    shadow: "#2b2c34",
+    rim: "rgba(226, 224, 230, 0.4)",
+    crater: "rgba(20, 20, 26, 0.44)",
+    craterRim: "rgba(202, 200, 208, 0.16)",
+  },
+];
+
 export class Asteroid {
   constructor({ x, y, radius, speed }) {
     this.x = x;
@@ -6,6 +25,7 @@ export class Asteroid {
     this.speed = speed;
     this.rotation = Math.random() * Math.PI * 2;
     this.spin = (Math.random() - 0.5) * 1.3;
+    this.palette = ASTEROID_PALETTES[Math.random() < 0.6 ? 0 : 1];
     this.points = this.createOutline();
     this.craters = this.createCraters();
   }
@@ -29,9 +49,9 @@ export class Asteroid {
 
     for (let index = 0; index < craterCount; index += 1) {
       craters.push({
-        x: (Math.random() - 0.5) * 1.1,
-        y: (Math.random() - 0.5) * 1.1,
-        size: 0.08 + Math.random() * 0.14,
+        x: (Math.random() - 0.5) * 1.02,
+        y: (Math.random() - 0.5) * 1.02,
+        size: 0.09 + Math.random() * 0.13,
       });
     }
 
@@ -47,17 +67,13 @@ export class Asteroid {
     return this.y - this.radius > arenaHeight + 24;
   }
 
-  draw(context) {
-    context.save();
-    context.translate(this.x, this.y);
-    context.rotate(this.rotation);
-
+  traceOutline(context, scale = 1, offsetX = 0, offsetY = 0) {
     context.beginPath();
 
     for (let index = 0; index < this.points.length; index += 1) {
       const point = this.points[index];
-      const pointX = Math.cos(point.angle) * this.radius * point.distance;
-      const pointY = Math.sin(point.angle) * this.radius * point.distance;
+      const pointX = offsetX + Math.cos(point.angle) * this.radius * point.distance * scale;
+      const pointY = offsetY + Math.sin(point.angle) * this.radius * point.distance * scale;
 
       if (index === 0) {
         context.moveTo(pointX, pointY);
@@ -67,24 +83,43 @@ export class Asteroid {
     }
 
     context.closePath();
+  }
 
-    const bodyGradient = context.createRadialGradient(
-      -this.radius * 0.34,
-      -this.radius * 0.4,
-      this.radius * 0.08,
-      0,
-      0,
-      this.radius,
-    );
-    bodyGradient.addColorStop(0, "#aaa4bc");
-    bodyGradient.addColorStop(0.42, "#756e8b");
-    bodyGradient.addColorStop(1, "#302b42");
-    context.fillStyle = bodyGradient;
+  draw(context, isImpact = false) {
+    const { palette } = this;
+
+    context.save();
+    context.translate(this.x, this.y);
+
+    if (isImpact) {
+      context.beginPath();
+      context.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+      context.strokeStyle = "rgba(255, 104, 125, 0.85)";
+      context.lineWidth = 2;
+      context.stroke();
+    }
+
+    context.rotate(this.rotation);
+
+    // Base rocky body
+    this.traceOutline(context);
+    context.fillStyle = palette.shadow;
     context.fill();
 
-    context.strokeStyle = "rgba(218, 211, 238, 0.5)";
-    context.lineWidth = 1.2;
-    context.stroke();
+    // Lit upper-left facet clipped inside asteroid silhouette
+    context.save();
+    context.clip();
+
+    this.traceOutline(context, 0.94, -this.radius * 0.12, -this.radius * 0.14);
+    context.fillStyle = palette.base;
+    context.fill();
+
+    context.beginPath();
+    context.arc(-this.radius * 0.28, -this.radius * 0.32, this.radius * 0.56, 0, Math.PI * 2);
+    context.fillStyle = palette.highlight;
+    context.globalAlpha = 0.52;
+    context.fill();
+    context.globalAlpha = 1;
 
     for (const crater of this.craters) {
       context.beginPath();
@@ -95,12 +130,20 @@ export class Asteroid {
         0,
         Math.PI * 2,
       );
-      context.fillStyle = "rgba(21, 18, 34, 0.42)";
+      context.fillStyle = palette.crater;
       context.fill();
-      context.strokeStyle = "rgba(196, 187, 219, 0.16)";
+      context.strokeStyle = palette.craterRim;
       context.lineWidth = 1;
       context.stroke();
     }
+
+    context.restore();
+
+    // Crisp outer rim
+    this.traceOutline(context);
+    context.strokeStyle = isImpact ? "#ff687d" : palette.rim;
+    context.lineWidth = isImpact ? 1.8 : 1.2;
+    context.stroke();
 
     context.restore();
   }

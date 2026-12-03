@@ -9,6 +9,16 @@ const MAX_ASTEROIDS = 26;
 const SCORE_PER_SECOND = 10;
 const DIFFICULTY_RAMP_SECONDS = 75;
 const INITIAL_SPAWN_DELAY = 0.7;
+const MAX_HAZARD_LEVEL = 5;
+
+const AMBIENT_BLUEPRINTS = [
+  { xRatio: 0.11, yRatio: 0.22, radius: 19, speed: 18 },
+  { xRatio: 0.22, yRatio: 0.62, radius: 13, speed: 24 },
+  { xRatio: 0.78, yRatio: 0.34, radius: 15, speed: 20 },
+  { xRatio: 0.89, yRatio: 0.72, radius: 22, speed: 16 },
+  { xRatio: 0.15, yRatio: 0.84, radius: 11, speed: 26 },
+  { xRatio: 0.84, yRatio: 0.15, radius: 12, speed: 22 },
+];
 
 export class Game {
   constructor(canvas, options = {}) {
@@ -20,12 +30,14 @@ export class Game {
     }
 
     this.onScore = options.onScore ?? (() => {});
+    this.onLevel = options.onLevel ?? (() => {});
     this.onStateChange = options.onStateChange ?? (() => {});
     this.onGameOver = options.onGameOver ?? (() => {});
     this.reducedMotion = Boolean(options.reducedMotion);
 
     this.player = new Player();
     this.asteroids = [];
+    this.ambientAsteroids = [];
     this.particles = [];
     this.stars = [];
     this.width = 0;
@@ -34,13 +46,19 @@ export class Game {
     this.state = "menu";
     this.input = { left: false, right: false };
     this.score = 0;
+    this.level = 1;
     this.elapsed = 0;
     this.spawnTimer = INITIAL_SPAWN_DELAY;
+    this.lastSpawnX = null;
+    this.impactAsteroid = null;
+    this.impactPoint = null;
+    this.impactTime = 0;
     this.accumulator = 0;
     this.lastTimestamp = null;
     this.visualTime = 0;
     this.backgroundGradient = null;
     this.nebulaGradient = null;
+    this.horizonGradient = null;
     this.planetGradient = null;
     this.planet = null;
     this.rafId = null;
@@ -55,6 +73,7 @@ export class Game {
 
     if (this.reducedMotion) {
       this.particles = [];
+      this.player.tilt = 0;
     }
   }
 
@@ -96,6 +115,11 @@ export class Game {
         particle.y *= scaleY;
         particle.size = Math.max(1, particle.size * objectScale);
       }
+
+      if (this.impactPoint) {
+        this.impactPoint.x *= scaleX;
+        this.impactPoint.y *= scaleY;
+      }
     }
 
     this.width = width;
@@ -103,6 +127,32 @@ export class Game {
     this.dpr = dpr;
     this.player.resize(width, height, previousWidth);
     this.createBackground();
+    this.syncAmbientAsteroids(previousWidth, previousHeight, width, height);
+  }
+
+  syncAmbientAsteroids(previousWidth, previousHeight, width, height) {
+    if (this.ambientAsteroids.length === 0) {
+      this.ambientAsteroids = AMBIENT_BLUEPRINTS.map(
+        (item) =>
+          new Asteroid({
+            x: width * item.xRatio,
+            y: height * item.yRatio,
+            radius: item.radius,
+            speed: item.speed,
+          }),
+      );
+      return;
+    }
+
+    if (previousWidth > 0 && previousHeight > 0) {
+      const scaleX = width / previousWidth;
+      const scaleY = height / previousHeight;
+
+      for (const asteroid of this.ambientAsteroids) {
+        asteroid.x *= scaleX;
+        asteroid.y *= scaleY;
+      }
+    }
   }
 
   reset() {
@@ -110,13 +160,19 @@ export class Game {
     this.asteroids = [];
     this.particles = [];
     this.score = 0;
+    this.level = 1;
     this.elapsed = 0;
     this.spawnTimer = INITIAL_SPAWN_DELAY;
+    this.lastSpawnX = null;
+    this.impactAsteroid = null;
+    this.impactPoint = null;
+    this.impactTime = 0;
     this.accumulator = 0;
     this.lastTimestamp = null;
     this.input.left = false;
     this.input.right = false;
     this.onScore(0);
+    this.onLevel(1);
   }
 
   start() {
@@ -164,7 +220,18 @@ export class Game {
       this.onScore(this.score);
     }
 
-    this.player.update(deltaSeconds, this.input);
+    const difficulty = Math.min(1, this.elapsed / DIFFICULTY_RAMP_SECONDS);
+    const nextLevel = Math.min(
+      MAX_HAZARD_LEVEL,
+      1 + Math.floor(difficulty * (MAX_HAZARD_LEVEL - 1)),
+    );
+
+    if (nextLevel !== this.level) {
+      this.level = nextLevel;
+      this.onLevel(this.level);
+    }
+
+    this.player.update(deltaSeconds, this.input, this.reducedMotion);
     this.spawnTimer -= deltaSeconds;
 
     if (this.spawnTimer <= 0) {
@@ -172,7 +239,6 @@ export class Game {
         this.spawnAsteroid();
       }
 
-      const difficulty = Math.min(1, this.elapsed / DIFFICULTY_RAMP_SECONDS);
       const baseInterval = 1.05 - difficulty * 0.7;
       this.spawnTimer = baseInterval * (0.82 + Math.random() * 0.36);
     }
@@ -189,12 +255,26 @@ export class Game {
 
     for (const asteroid of this.asteroids) {
       if (playerHitsAsteroid(this.player, asteroid)) {
-        this.endGame();
+        this.endGame(asteroid);
         return;
       }
     }
 
     this.updateParticles(deltaSeconds);
+  }
+
+  updateAmbient(deltaSeconds) {
+    if (this.reducedMotion || this.height <= 0) {
+      return;
+    }
+
+    for (const asteroid of this.ambientAsteroids) {
+      asteroid.update(deltaSeconds);
+
+      if (asteroid.y - asteroid.radius > this.height + 24) {
+        asteroid.y = -asteroid.radius - 16;
+      }
+    }
   }
 
   spawnAsteroid() {
@@ -203,7 +283,18 @@ export class Game {
     const margin = radius + 14;
     const minX = margin;
     const maxX = Math.max(minX, this.width - margin);
-    const x = minX + Math.random() * (maxX - minX);
+    let x = minX + Math.random() * (maxX - minX);
+
+    if (this.lastSpawnX !== null && maxX - minX > radius * 4.5) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (Math.abs(x - this.lastSpawnX) >= radius * 2.2) {
+          break;
+        }
+        x = minX + Math.random() * (maxX - minX);
+      }
+    }
+
+    this.lastSpawnX = x;
     const speed = 94 + Math.random() * 44 + difficulty * 118;
 
     this.asteroids.push(
@@ -216,7 +307,7 @@ export class Game {
     );
   }
 
-  endGame() {
+  endGame(collidingAsteroid = null) {
     if (this.state !== "playing") {
       return;
     }
@@ -226,8 +317,19 @@ export class Game {
     this.input.right = false;
     this.accumulator = 0;
     this.lastTimestamp = null;
+    this.impactAsteroid = collidingAsteroid;
+    this.impactPoint = collidingAsteroid
+      ? {
+          x: (this.player.x + collidingAsteroid.x) * 0.5,
+          y: (this.player.y + collidingAsteroid.y) * 0.5,
+        }
+      : { x: this.player.x, y: this.player.y };
+    this.impactTime = 0;
     this.createExplosion();
-    this.onGameOver(this.score);
+    this.onGameOver(this.score, {
+      elapsed: this.elapsed,
+      level: this.level,
+    });
     this.onStateChange(this.state);
   }
 
@@ -236,7 +338,7 @@ export class Game {
       return;
     }
 
-    const colors = ["#6cf5ff", "#ffca72", "#a794ff", "#f4f7ff"];
+    const colors = ["#4ce8ff", "#ffbe55", "#ff687d", "#f1f6ff"];
 
     for (let index = 0; index < 28; index += 1) {
       const angle = Math.random() * Math.PI * 2;
@@ -276,24 +378,29 @@ export class Game {
   createBackground() {
     const context = this.context;
     const gradient = context.createLinearGradient(0, 0, 0, this.height);
-    gradient.addColorStop(0, "#060a20");
-    gradient.addColorStop(0.52, "#080d24");
-    gradient.addColorStop(1, "#03060f");
+    gradient.addColorStop(0, "#050b1c");
+    gradient.addColorStop(0.55, "#060e22");
+    gradient.addColorStop(1, "#02050d");
     this.backgroundGradient = gradient;
 
     const nebulaRadius = Math.max(this.width, this.height) * 0.52;
     const nebula = context.createRadialGradient(
       this.width * 0.18,
-      this.height * 0.08,
+      this.height * 0.1,
       0,
       this.width * 0.18,
-      this.height * 0.08,
+      this.height * 0.1,
       nebulaRadius,
     );
-    nebula.addColorStop(0, "rgba(81, 74, 192, 0.2)");
-    nebula.addColorStop(0.5, "rgba(48, 62, 149, 0.08)");
-    nebula.addColorStop(1, "rgba(5, 8, 22, 0)");
+    nebula.addColorStop(0, "rgba(36, 118, 178, 0.16)");
+    nebula.addColorStop(0.5, "rgba(18, 68, 118, 0.08)");
+    nebula.addColorStop(1, "rgba(4, 7, 17, 0)");
     this.nebulaGradient = nebula;
+
+    const horizon = context.createLinearGradient(0, this.height * 0.66, 0, this.height);
+    horizon.addColorStop(0, "rgba(32, 92, 148, 0)");
+    horizon.addColorStop(1, "rgba(28, 86, 140, 0.14)");
+    this.horizonGradient = horizon;
 
     const starCount = Math.round(
       Math.min(150, Math.max(52, (this.width * this.height) / 8500)),
@@ -310,9 +417,9 @@ export class Game {
       });
     }
 
-    const planetRadius = Math.min(this.width, this.height) * 0.145;
-    const planetX = this.width * 0.84;
-    const planetY = this.height * 0.17;
+    const planetRadius = Math.min(this.width, this.height) * 0.135;
+    const planetX = this.width * 0.85;
+    const planetY = this.height * 0.18;
     const planet = context.createRadialGradient(
       planetX - planetRadius * 0.34,
       planetY - planetRadius * 0.38,
@@ -321,10 +428,10 @@ export class Game {
       planetY,
       planetRadius,
     );
-    planet.addColorStop(0, "#7b8cc8");
-    planet.addColorStop(0.35, "#4e5d99");
-    planet.addColorStop(0.72, "#28345f");
-    planet.addColorStop(1, "#11182f");
+    planet.addColorStop(0, "#7595ba");
+    planet.addColorStop(0.35, "#425f84");
+    planet.addColorStop(0.74, "#20334e");
+    planet.addColorStop(1, "#0d1626");
     this.planetGradient = planet;
     this.planet = {
       x: planetX,
@@ -341,12 +448,22 @@ export class Game {
     const context = this.context;
     this.drawBackground(context);
 
-    for (const asteroid of this.asteroids) {
-      asteroid.draw(context);
+    if (this.state === "menu") {
+      for (const asteroid of this.ambientAsteroids) {
+        asteroid.draw(context);
+      }
+    } else {
+      for (const asteroid of this.asteroids) {
+        asteroid.draw(context, asteroid === this.impactAsteroid);
+      }
     }
 
     this.player.draw(context, this.visualTime, this.reducedMotion);
     this.drawParticles(context);
+
+    if (this.state === "gameover" && this.impactPoint) {
+      this.drawImpactMarker(context);
+    }
   }
 
   drawBackground(context) {
@@ -362,7 +479,7 @@ export class Game {
         : 0.72 + 0.28 * Math.sin(this.visualTime * 1.5 + star.phase);
 
       context.globalAlpha = star.alpha * twinkle;
-      context.fillStyle = star.radius > 1.4 ? "#b9f5ff" : "#dce5ff";
+      context.fillStyle = star.radius > 1.4 ? "#b9f5ff" : "#dce8ff";
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       context.fill();
@@ -378,8 +495,8 @@ export class Game {
       context.rotate(-0.28);
       context.beginPath();
       context.ellipse(0, 0, radius * 1.75, radius * 0.34, 0, 0, Math.PI * 2);
-      context.strokeStyle = "rgba(144, 161, 235, 0.26)";
-      context.lineWidth = Math.max(2, radius * 0.12);
+      context.strokeStyle = "rgba(130, 174, 224, 0.24)";
+      context.lineWidth = Math.max(2, radius * 0.11);
       context.stroke();
       context.restore();
 
@@ -387,20 +504,17 @@ export class Game {
       context.arc(x, y, radius, 0, Math.PI * 2);
       context.fillStyle = this.planetGradient;
       context.fill();
-      context.strokeStyle = "rgba(172, 192, 255, 0.28)";
+      context.strokeStyle = "rgba(164, 204, 248, 0.28)";
       context.lineWidth = 1;
       context.stroke();
 
       context.beginPath();
       context.arc(x - radius * 0.26, y - radius * 0.25, radius * 0.17, 0, Math.PI * 2);
-      context.fillStyle = "rgba(10, 15, 40, 0.24)";
+      context.fillStyle = "rgba(7, 14, 28, 0.28)";
       context.fill();
     }
 
-    const horizon = context.createLinearGradient(0, this.height * 0.66, 0, this.height);
-    horizon.addColorStop(0, "rgba(55, 94, 173, 0)");
-    horizon.addColorStop(1, "rgba(38, 80, 153, 0.12)");
-    context.fillStyle = horizon;
+    context.fillStyle = this.horizonGradient;
     context.fillRect(0, this.height * 0.66, this.width, this.height * 0.34);
 
     context.globalAlpha = 1;
@@ -419,6 +533,22 @@ export class Game {
     context.globalAlpha = 1;
   }
 
+  drawImpactMarker(context) {
+    const { x, y } = this.impactPoint;
+    const pulse = this.reducedMotion ? 0.6 : Math.min(1, this.impactTime / 0.45);
+    const radius = 14 + pulse * 18;
+    const alpha = this.reducedMotion ? 0.78 : Math.max(0.35, 1 - pulse * 0.45);
+
+    context.save();
+    context.globalAlpha = alpha;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.strokeStyle = "#ff687d";
+    context.lineWidth = 2;
+    context.stroke();
+    context.restore();
+  }
+
   loop(timestamp) {
     this.rafId = requestAnimationFrame(this.loopBound);
 
@@ -431,7 +561,9 @@ export class Game {
     this.lastTimestamp = timestamp;
     this.visualTime += frameDelta;
 
-    if (this.state === "playing") {
+    if (this.state === "menu") {
+      this.updateAmbient(frameDelta);
+    } else if (this.state === "playing") {
       this.accumulator += frameDelta;
       let steps = 0;
 
@@ -450,6 +582,7 @@ export class Game {
         this.accumulator = 0;
       }
     } else if (this.state === "gameover") {
+      this.impactTime += frameDelta;
       this.updateParticles(frameDelta);
     }
 

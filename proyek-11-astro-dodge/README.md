@@ -2,49 +2,49 @@
 
 Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. The ship sits at the bottom of the arena, asteroids fall from the top, and the player must survive as long as possible to increase the score.
 
-This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — ship, asteroids, stars, planets, and particles — are drawn with the Canvas 2D API.
+This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — ship, asteroids, stars, planets, particles, and the inline SVG Orbital Interceptor emblem — are rendered directly in the browser without external assets.
 
 ## Learning goals
 
-- Draw and animate 2D objects directly on Canvas.
-- Run a single game loop with `requestAnimationFrame` and delta time.
+- Draw and animate 2D objects directly on Canvas without per-frame gradient allocations.
+- Run a single game loop with `requestAnimationFrame` and fixed-step delta time.
 - Separate simulation updates from rendering.
-- Handle keyboard and pointer input for touch devices.
-- Detect collisions between the ship's hitbox and asteroids.
-- Manage game state, score, difficulty, and local high score.
+- Handle keyboard and pointer input for touch devices cleanly.
+- Detect collisions between the ship's hitbox and asteroids, with clear impact feedback.
+- Manage game state, score, difficulty wave level, survival duration, and local high score.
 - Keep the canvas sharp and responsive without resizing it every frame.
 
 ## Gameplay features
 
-- The ship moves horizontally at the bottom of the arena and cannot leave the bounds.
-- Asteroids spawn from the top with varying position, size, and speed.
-- Spawn interval shortens and speed increases gradually during the first ~75 seconds.
+- The ship moves horizontally at the bottom of the arena with subtle lateral banking and reactive thruster flame, and cannot leave the bounds.
+- Asteroids spawn from the top with varying position, size, speed, and rocky/iron palette variants, with lightweight anti-clustering across consecutive spawns.
+- Spawn interval shortens and speed increases gradually during the first ~75 seconds, surfaced in the HUD as hazard wave level (`Lv 1` to `Lv 5`).
 - Asteroids that pass the bottom of the arena are removed from the object list.
-- The number of active asteroids is capped so objects cannot pile up without limit.
+- The number of active asteroids is capped at 26 so objects cannot pile up without limit.
 - Score increases by 10 points per second of survival.
-- A collision ends the game and shows the final score.
-- The high score is stored in `localStorage` and is only updated on game over if the new score is higher.
+- The opening menu renders an ambient space patrol scene (static when `prefers-reduced-motion` is enabled).
+- A collision ends the game, highlights the colliding asteroid and impact ring, and shows the final score, survival duration, peak wave level, and record status.
+- The high score is stored in `localStorage` (`astroDodgeHighScore`) and is only updated on game over if the new score is higher.
 - Pause stops the simulation and the score; restart reuses the same loop instead of creating a new one.
 - An inactive tab automatically pauses the game.
-- Stars, planets, engine exhaust, and particles are all drawn with Canvas primitives without external assets.
-- `prefers-reduced-motion` reduces decorative animation and particles.
-- The UI uses Indonesian and provides text status, not just color.
+- `prefers-reduced-motion` disables decorative particles, star twinkle, banking, and spatial entrance animations while keeping non-motion UI feedback intact.
+- The UI uses Indonesian and provides text status plus keyboard and forced-colors accessibility support.
 
 ## Controls
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move left | `ArrowLeft` or `A` | **Left** button |
-| Move right | `ArrowRight` or `D` | **Right** button |
-| Pause / resume | `P`, `Escape`, or `Space` when focus is on the arena | **Pause** / **Resume** button |
-| Start / play again | **Start game** / **Play again** button | Same button |
+| Move left | `ArrowLeft` or `A` | **Kiri** button |
+| Move right | `ArrowRight` or `D` | **Kanan** button |
+| Pause / resume | `P` or `Escape` (works even while focus is on **Lanjutkan**), or `Space` when focus is on the arena | **Jeda** / **Lanjutkan** button |
+| Start / play again | `Enter` or `Space` when focus is not on another interactive button, or **Mulai permainan** / **Main lagi** | Same button |
 
-The keyboard does not move the ship when focus is on a button or interactive element. After the game starts, focus moves to the canvas; after pausing, focus moves to the **Resume** button.
+The movement keys do not move the ship when focus is on an interactive button. When an overlay dialog is active, the canvas and touch controls are isolated from `Tab` navigation (`tabIndex = -1` / `inert`); after starting, focus moves to the canvas, and after pausing, focus moves to **Lanjutkan**.
 
 ## Tech stack
 
-- HTML5
-- CSS3
+- HTML5 (inline SVG brand emblem & favicon, semantic landmarks, skip link, `inert`)
+- CSS3 (Orbital Cockpit Telemetry tokens, `dvh` viewport sizing, `@media (forced-colors: active)`)
 - Vanilla JavaScript with ES Modules
 - Canvas 2D API
 - `requestAnimationFrame`
@@ -67,12 +67,12 @@ proyek-11-astro-dodge/
     └── collision.js
 ```
 
-- `index.html`: UI structure, canvas, menu/pause/game-over overlays, HUD, and touch buttons.
-- `style.css`: space theme, responsive layout, button states, focus ring, and reduced motion.
-- `js/app.js`: DOM references, keyboard/pointer input, UI state, high score in `localStorage`, resize, and visibility.
-- `js/game.js`: game loop, fixed-step simulation, spawning, score, difficulty, background, and rendering.
-- `js/player.js`: position, movement bounds, hitbox, and ship drawing.
-- `js/asteroid.js`: shape, rotation, speed, hitbox, and asteroid cleanup.
+- `index.html`: UI structure, inline SVG logo & favicon, skip link, canvas, modal overlay cards, HUD (`Skor`, `Rekor`, `Gelombang`), and SVG touch buttons.
+- `style.css`: Orbital Cockpit Telemetry theme, responsive `dvh` layout, crisp non-capsule control geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
+- `js/app.js`: DOM references, keyboard/pointer input, overlay focus isolation, UI state, high score in `localStorage`, resize, and visibility handling.
+- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, spawning, score, hazard wave level, impact marker, cached background gradients, and rendering.
+- `js/player.js`: position, movement bounds, banking tilt, hitbox, cached ship gradients, and drawing.
+- `js/asteroid.js`: rocky/iron palette variants, layered polygon shading, rotation, impact highlight, and cleanup.
 - `js/collision.js`: clamp helper, circle-vs-rectangle detection, and player-asteroid collision.
 
 ## Running
@@ -101,99 +101,61 @@ The game creates a single `requestAnimationFrame` loop when the `Game` object is
 
 Delta time from the browser is capped at 0.1 seconds so an inactive tab does not make objects jump far. The simulation runs in fixed 1/120-second steps using an accumulator, with a maximum of 12 steps per frame. This keeps movement and collisions consistent when the frame rate changes, while avoiding a spiral of death.
 
-While the state is not `playing`, the simulation and score are not updated. Rendering still runs to keep the background and overlays visible. When the tab becomes visible again, the game stays paused until the user presses **Resume**.
+While the state is not `playing`, the simulation and score are not updated. Rendering still runs to keep the background, ambient menu patrol, explosion particles, and overlays visible. When the tab becomes visible again, the game stays paused until the user presses **Lanjutkan** (or `Escape` / `P`).
 
 ### Collision detection
 
-Asteroid hitboxes are modeled as circles, while the ship uses a rectangle smaller than the ship image. `circleIntersectsRect()` finds the closest point between the circle center and the rectangle, then compares the distance with the radius.
+Asteroid hitboxes are modeled as circles (`radius * 0.82`), while the ship uses a rectangle smaller than the ship hull (`PLAYER_WIDTH * 0.58` by `PLAYER_HEIGHT * 0.52`). `circleIntersectsRect()` finds the closest point between the circle center and the rectangle, then compares the distance with the radius.
 
-Collision checks run on every 1/120-second fixed step. Asteroids that leave the bottom of the arena are removed from the array. If a collision is detected, the state changes to `gameover`, the simulation stops, and the final score is sent to the UI.
+Collision checks run on every 1/120-second fixed step. Asteroids that leave the bottom of the arena are removed from the array. If a collision is detected, the state changes to `gameover`, the colliding asteroid and impact point are recorded for visual feedback, and the final score, duration, and wave level are sent to the UI.
 
 ### Score, difficulty, and high score
 
 - Survival time is counted only while in the `playing` state.
 - Score is `floor(survivalTime × 10)`, so it increases by 10 points per second.
-- Difficulty increases over 75 seconds: spawn interval approaches 0.35 seconds and asteroid speed increases. Speed and interval still have random variation.
+- Difficulty ramps over 75 seconds (`Lv 1` to `Lv 5`): spawn interval approaches 0.35 seconds and asteroid speed increases while retaining random variation.
 - A maximum of 26 active asteroids; off-screen asteroids are cleaned up each step.
-- The high score is stored under the key `astroDodgeHighScore`.
-- The high score is only replaced on game over if the final score is higher than the previous high score.
-- No other game data is persisted.
-
-### Rendering and responsiveness
-
-- The canvas follows the stage element size through `ResizeObserver` and the `resize` event.
-- The canvas backing store follows the device pixel ratio, capped at 2 to stay sharp without overloading high-DPR devices.
-- The canvas size is not changed every frame.
-- On resize, player and asteroid positions are scaled to the new arena size; the player's horizontal position is also clamped to the bounds.
-- The background uses gradients, stars, planets, and a horizon line, all drawn with Canvas.
-- Player position, asteroid size, and hitbox are stored in CSS coordinates, matching the context after the DPR transform.
+- The high score is stored under the key `astroDodgeHighScore` and is only replaced on game over if the final score is higher than the previous high score.
 
 ### Accessibility and safety
 
-- Buttons have accessible labels; touch buttons use `aria-label`.
-- The canvas has a label and is connected to control instructions through `aria-describedby`.
-- Game state is announced through a `role="status"` live region with `aria-live="polite"` on start, pause, resume, and game over. The score is not announced every frame.
-- Status uses text, not just color.
-- Keyboard input does not move the ship when focus is on an interactive element.
-- `prefers-reduced-motion` reduces CSS animation, star twinkle, and particles.
+- Skip link at the start of the document jumps directly to the game stage.
+- Inline SVG logo and button icons use `aria-hidden="true"` and `focusable="false"`, while controls carry explicit Indonesian labels.
+- Active modal overlays apply `role="dialog"` / `aria-modal="true"`, isolate `#game-canvas` (`tabIndex = -1`), and set `inert` on touch controls.
+- `#game-canvas:focus-visible` uses a CSS `outline` (rather than `box-shadow`) plus `@media (forced-colors: active)` rules so focus stays visible in Windows High Contrast Mode.
+- Game state is announced through `#live-status` (`role="status"` / `aria-live="polite"`) on start, pause, resume, and game over without spamming score frames.
 - Dynamic text is written with `textContent`; there is no use of `innerHTML`.
 - `localStorage` is wrapped in `try/catch` so storage failures do not stop the game.
 
-## Manual test checklist
-
-- [ ] Open the game through a static server and confirm the main menu appears.
-- [ ] Press **Start game** and check the score increases while playing.
-- [ ] Move the ship with left/right arrows and `A`/`D`.
-- [ ] Hold a movement key until the arena edge; the ship must not leave the arena.
-- [ ] Press **Pause**, wait a few seconds, then confirm the score does not change.
-- [ ] Press **Resume** and confirm the game runs again.
-- [ ] Let an asteroid hit the ship and check the game-over overlay.
-- [ ] Press **Play again** and confirm the score resets without duplicate movement.
-- [ ] Reload the page and confirm the high score persists.
-- [ ] On a phone, use the **Left** and **Right** buttons and check the layout does not overflow.
-- [ ] Focus a button with the keyboard, then send arrow keys; the ship must not move.
-- [ ] Enable reduced motion and confirm decorative effects are reduced.
-- [ ] Move the tab to the background while playing and confirm the game pauses.
-- [ ] Resize the window while paused or playing; state must not break.
-
 ## Test status actually run
 
-Tests were run on 22 October 2026 with:
+Verification was run on 3 December 2026 after the final code and style edits using:
 
-- Node.js `v24.21.0` for syntax checks.
-- Python `3.14.8` as a local static server.
-- Google Chrome `155.0.8059.85` in headless mode with an isolated temporary user profile.
-- Emulated `prefers-reduced-motion: reduce`.
-- Desktop viewport 1440×1100 and mobile viewport 390×844, plus resize to 430×900.
+- Node.js `v24.21.0` (`node --check` on all 5 JS modules + CDP headless verification scripts)
+- Python `3.14.8` + Pillow `13.0.0` (WebP preview encoding)
+- Google Chrome in headless mode with isolated temporary profiles
+- Emulated `prefers-reduced-motion: reduce` and `forced-colors: active`
+- Desktop viewports `1440×900`, `1280×800`, and `1280×720`, tablet `768×1024`, and mobile `390×844` and `320×568`
 
-Observed results:
+Observed results (32 automated checks passed across both verification runs, plus `node --check` on all 5 modules):
 
-- `node --check` succeeded for all five JavaScript modules.
-- No missing DOM ID references between `app.js` and `index.html`.
-- No exceptions, console errors, or failed resource requests after the inline favicon was added.
-- Desktop canvas uses a backing store matching DPR; mobile uses an effective DPR of 2 and a width/height ratio close to 1.
-- No horizontal overflow on either tested viewport.
-- The **Start game** button changed state to `playing`; focus moved to the canvas.
-- The **Pause** button changed state to `paused`; the score stayed at `4` after waiting 700 ms.
-- `ArrowRight` changed game-area pixels, showing the ship moved.
-- When focus was moved to the Pause button and arrow keys were sent to that element, the canvas signature did not change. This verifies movement input is ignored when focus is on an interactive element.
-- A deterministically forced collision produced `gameover` state, final score `56`, high score `56`, the message "New record: 56.", and focus on the **Play again** button.
-- `localStorage` contained only the key `astroDodgeHighScore` with value `"56"`.
-- **Play again** started a new game with the score back to low; the `requestAnimationFrame` counter before and after restart produced a ratio of about `0.93`, so there is no duplicate loop.
-- After reloading the page, the high score `56` still displayed.
-- The **Right** touch button changed the canvas signature on the mobile viewport.
-- Resize while paused kept the `paused` state and the canvas size adapted to DPR.
-- Simulating a `visibilitychange` event while the tab was considered inactive changed state to `paused`.
-- 41 browser checks were run in total and all passed on the temporary harness. The harness and browser profile were then cleaned up.
-
-The game loop ran at about 27–29 `requestAnimationFrame` callbacks per second in the headless environment. A dedicated benchmark comparing 60 Hz and 120 Hz was not run; collision consistency is supported by the 1/120-second fixed-step simulation and object cleanup, not by an unmeasured benchmark claim.
+- `node --check` passed on `app.js`, `game.js`, `player.js`, `asteroid.js`, and `collision.js`.
+- Zero console/runtime exceptions and zero failed HTTP requests (`4xx`/`5xx`).
+- Inline SVG logo, data-URI SVG favicon, and ambient menu canvas rendering verified visually and via pixel check.
+- Zero `999px` capsule radii on buttons or status badges; all UI/micro font sizes measured `>= 12px`.
+- Zero horizontal overflow across `1440×900`, `1280×800`, `1280×720`, `768×1024`, `390×844`, and `320×568`, with complete first-viewport fit at `1280×800` (`footerBottom=782 <= 800`) and `1280×720` (`footerBottom=702 <= 720`).
+- First `Tab` focuses `.skip-link`; `#game-canvas` has `tabIndex === -1` while overlays are open and `tabIndex === 0` during `playing`.
+- **Mulai permainan** and `Enter` key both transition from `menu` to `playing`; `ArrowRight` shifts ship horizontal centroid; `ArrowLeft` while focused on **Jeda** leaves ship centroid unchanged.
+- **Jeda** and `P` pause the game, freeze score, and focus **Lanjutkan**; pressing `Escape` or `P` while focus is on **Lanjutkan** resumes to `playing`.
+- Simulated `visibilitychange` (`hidden`) auto-pauses the game; **Ulangi misi** resets score and level and restarts cleanly with a single `requestAnimationFrame` loop (`after/before` frame ratio `0.97`).
+- Mobile touch buttons (`390×844`) measure `166×58px` with `12px` gap; pointer press toggles `.is-pressed` and moves the ship left.
+- Deterministic collision check on `Game` verified transition to `gameover`, level progression (`Lv 2` at 20 s), `onGameOver` summary payload, and impact marker state; `localStorage` key `astroDodgeHighScore` persisted across page reload.
+- `prefers-reduced-motion: reduce` keeps non-motion CSS transitions (`0.15s`) active instead of a global `0.01ms` kill.
 
 ## Unresolved limitations
 
 - The game requires a static HTTP server because it uses ES Modules; opening directly via `file://` is not guaranteed to work.
 - If the browser blocks `localStorage`, the high score is still shown during the session but does not persist after reload.
-- Browser testing was done automatically in Chrome headless; Firefox, Safari, physical devices, and real screen readers have not been tested.
-- The canvas display is not fully playable by screen-reader users; the live region only announces important state changes.
-- No long-term load testing, memory profiling, or 60/120 Hz refresh-rate comparison benchmark has been done.
-- Difficulty balance and control feel have not been tested through large-scale human playtesting.
+- Browser testing was performed automatically in headless Chrome; Firefox, Safari, physical touch hardware, and real screen readers have not been tested.
+- The Canvas arena is not directly playable by screen-reader users; the live region announces key state transitions and game-over summaries.
 - No audio, lives system, power-ups, or additional game modes.
