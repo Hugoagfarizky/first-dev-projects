@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#06090e" />
+    <meta
+      name="description"
+      content="Antigravity Remote Control Tactical Telemetry HUD — live Discord Rich Presence monitor, neural throughput oscilloscope, relay radar, dan remote prompt injector."
+    />
+    <title>ANTIGRAVITY // Remote Control Telemetry HUD</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2306090e'/%3E%3Crect x='2' y='2' width='60' height='60' rx='6' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-opacity='.5'/%3E%3Cpath d='M16 47C21 31 27 16 32 16C37 16 43 31 48 47C45 48 42 45 38 40C35 36 29 36 26 40C22 45 19 48 16 47Z' fill='%2322d3ee'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-telemetry">Lewati ke telemetri utama</a>
+
+    <div id="live-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <div class="hud-shell">
+      <header class="cmd-bar">
+        <div class="cmd-brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <rect x="1" y="1" width="34" height="34" rx="5" fill="#0c1118" stroke="#22d3ee" stroke-opacity="0.45" />
+              <path d="M8 8h5M8 8v5M28 8h-5M28 8v5M8 28h5M8 28v-5M28 28h-5M28 28v-5" stroke="#34d399" stroke-width="1.4" stroke-linecap="square" />
+              <path
+                d="M10.5 25.5C13.2 17.5 15.8 10.5 18 10.5C20.2 10.5 22.8 17.5 25.5 25.5C23.8 25.9 22.2 24.4 20.5 22.1C19.2 20.3 16.8 20.3 15.5 22.1C13.8 24.4 12.2 25.9 10.5 25.5Z"
+                fill="url(#hud-brand-grad)"
+              />
+              <defs>
+                <linearGradient id="hud-brand-grad" x1="10" y1="10" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#22d3ee" />
+                  <stop offset="0.55" stop-color="#34d399" />
+                  <stop offset="1" stop-color="#f59e0b" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>ANTIGRAVITY // REMOTE HUD</h1>
+            <p class="brand-meta">NODE: WIN11-ACER · TUNNEL: TLS 1.3 · E2E ENCRYPTED</p>
+          </div>
+        </div>
+
+        <div class="cmd-telemetry">
+          <div class="uplink-badge" id="uplink-badge" data-state="locked">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="uplink-text">UPLINK LOCKED</span>
+            <span class="uplink-sep" aria-hidden="true">·</span>
+            <span class="tabular" id="hdr-rtt">19 ms</span>
+          </div>
+
+          <div class="clock-box" aria-label="Waktu Misi WIB">
+            <span class="clock-label">WIB</span>
+            <time class="clock-value tabular" id="mission-clock">15:05:31</time>
+          </div>
+        </div>
+
+        <div class="cmd-controls">
+          <div class="preset-group" role="group" aria-label="Mode simulasi">
+            <button type="button" class="ctrl-btn" data-preset="active" aria-pressed="true">ACTIVE OPS</button>
+            <button type="button" class="ctrl-btn" data-preset="swarm" aria-pressed="false">DEEP SWARM</button>
+            <button type="button" class="ctrl-btn" data-preset="overdrive" aria-pressed="false">OVERDRIVE</button>
+            <button type="button" class="ctrl-btn" data-preset="standby" aria-pressed="false">STANDBY</button>
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="ctrl-btn ctrl-btn--action" id="btn-pause" aria-pressed="false">
+              PAUSE
+            </button>
+            <button type="button" class="ctrl-btn ctrl-btn--action" id="btn-sfx" aria-pressed="false">
+              SFX: OFF
+            </button>
+            <button type="button" class="ctrl-btn ctrl-btn--action" id="btn-fullscreen" aria-pressed="false">
+              FULLSCREEN
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-telemetry" class="hud-grid" tabindex="-1">
+        <!-- ROW 1 LEFT: DISCORD RICH PRESENCE & TUNNEL SPECS -->
+        <div class="col-left">
+          <section class="panel panel--presence corner-ticks" aria-labelledby="heading-presence">
+            <header class="panel-head">
+              <div class="panel-title-wrap">
+                <h2 id="heading-presence">DISCORD RPC // LIVE PRESENCE</h2>
+                <span class="sync-tag">SYNC 1.0s</span>
+              </div>
+              <button
+                type="button"
+                class="panel-btn"
+                id="btn-toggle-rpc-editor"
+                aria-expanded="false"
+                aria-controls="rpc-editor"
+              >
+                EDIT RPC
+              </button>
+            </header>
+
+            <div class="discord-card" aria-label="Simulasi kartu Discord Rich Presence">
+              <div class="discord-card__top">
+                <span class="discord-card__eyebrow">Playing</span>
+                <button
+                  type="button"
+                  class="discord-card__more"
+                  id="btn-discord-more"
+                  aria-label="Buka atau tutup konfigurasi Rich Presence"
+                  aria-expanded="false"
+                  aria-controls="rpc-editor"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <circle cx="5" cy="12" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="19" cy="12" r="2" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="discord-card__body">
+                <div class="discord-icon-wrap" aria-hidden="true">
+                  <div class="discord-app-icon">
+                    <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                      <defs>
+                        <linearGradient id="agy-arch-grad" x1="12" y1="50" x2="52" y2="14" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#0ea5e9" />
+                          <stop offset="35%" stop-color="#3b82f6" />
+                          <stop offset="62%" stop-color="#22c55e" />
+                          <stop offset="82%" stop-color="#f59e0b" />
+                          <stop offset="100%" stop-color="#ef4444" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M12.5 49.5C17.8 31.5 24.4 13.5 32 13.5C39.6 13.5 46.2 31.5 51.5 49.5C47.8 51.2 43.8 46.8 39.2 40.8C36.4 37.2 27.6 37.2 24.8 40.8C20.2 46.8 16.2 51.2 12.5 49.5Z"
+                        fill="url(#agy-arch-grad)"
+                      />
+                    </svg>
+                  </div>
+
+                  <div class="discord-sub-badge">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                      <defs>
+                        <linearGradient id="gemini-prism-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#ef4444" />
+                          <stop offset="32%" stop-color="#f59e0b" />
+                          <stop offset="65%" stop-color="#22c55e" />
+                          <stop offset="100%" stop-color="#3b82f6" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M12 1.5C13.1 7.6 16.4 10.9 22.5 12C16.4 13.1 13.1 16.4 12 22.5C10.9 16.4 7.6 13.1 1.5 12C7.6 10.9 10.9 7.6 12 1.5Z"
+                        fill="url(#gemini-prism-grad)"
+                      />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="discord-info">
+                  <div class="discord-title">antigravity</div>
+                  <div class="discord-line" id="rpc-details">Remote Control from iPhone · firstdev</div>
+                  <div class="discord-line" id="rpc-state">
+                    <span class="discord-star" aria-hidden="true">✦</span>
+                    <span id="rpc-state-text">Agen bekerja · Gemini 4 Neon</span>
+                  </div>
+                  <div class="discord-timer-row">
+                    <svg class="discord-gamepad" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                      <path
+                        d="M6.5 6h11a4.5 4.5 0 0 1 4.43 5.26l-.86 5A2.5 2.5 0 0 1 18.6 18.5a2.4 2.4 0 0 1-1.92-.96L15 15.3H9l-1.68 2.24A2.4 2.4 0 0 1 5.4 18.5a2.5 2.5 0 0 1-2.47-2.24l-.86-5A4.5 4.5 0 0 1 6.5 6Zm.5 3v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 1.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm2.5 2.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"
+                      />
+                    </svg>
+                    <span class="tabular" id="rpc-elapsed">5:23:36</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rpc-editor" id="rpc-editor" hidden>
+              <div class="rpc-editor__grid">
+                <div class="field">
+                  <label for="input-device">Controller</label>
+                  <input id="input-device" type="text" value="iPhone" maxlength="28" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="input-workspace">Workspace</label>
+                  <input id="input-workspace" type="text" value="firstdev" maxlength="32" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="input-model">Active Model</label>
+                  <input id="input-model" type="text" value="Gemini 4 Neon" maxlength="32" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="input-state">Activity Status</label>
+                  <input id="input-state" type="text" value="Agen bekerja" maxlength="36" autocomplete="off" />
+                </div>
+              </div>
+              <div class="rpc-editor__actions">
+                <button type="button" class="panel-btn" id="btn-reset-timer">Reset Timer</button>
+                <button type="button" class="panel-btn panel-btn--cyan" id="btn-copy-rpc">Copy RPC JSON</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel panel--uplink" aria-labelledby="heading-uplink">
+            <header class="panel-head">
+              <h2 id="heading-uplink">REMOTE UPLINK // TUNNEL SPECS</h2>
+              <div class="signal-meter" aria-label="Kekuatan sinyal relay">
+                <div class="signal-bars" id="signal-bars" aria-hidden="true">
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                </div>
+                <span class="signal-dbm tabular" id="signal-dbm">-41 dBm</span>
+              </div>
+            </header>
+
+            <dl class="spec-grid">
+              <div class="spec-row">
+                <dt>CONTROLLER</dt>
+                <dd id="spec-controller">iPhone · Safari PWA</dd>
+              </div>
+              <div class="spec-row">
+                <dt>HOST MACHINE</dt>
+                <dd id="spec-host">WIN11-ACER · firstdev</dd>
+              </div>
+              <div class="spec-row">
+                <dt>RELAY EDGE</dt>
+                <dd>sgp1.tunnel.antigravity.google</dd>
+              </div>
+              <div class="spec-row">
+                <dt>CIPHER SUITE</dt>
+                <dd>ChaCha20-Poly1305</dd>
+              </div>
+              <div class="spec-row">
+                <dt>KEEP-AWAKE</dt>
+                <dd class="text-emerald">ENGAGED · AC POWER</dd>
+              </div>
+              <div class="spec-row">
+                <dt>SESSION ID</dt>
+                <dd class="tabular">6ecb73c7-remote-01</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- ROW 1 RIGHT: NEURAL THROUGHPUT & TUNNEL LATENCY OSCILLOSCOPE -->
+        <section class="panel panel--oscilloscope corner-ticks" aria-labelledby="heading-osc">
+          <header class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 id="heading-osc">NEURAL THROUGHPUT &amp; TUNNEL LATENCY</h2>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item legend-item--cyan">Tokens/s</span>
+                <span class="legend-item legend-item--emerald">Tunnel RTT (ms)</span>
+              </div>
+            </div>
+            <div class="timeframe-group" role="group" aria-label="Rentang waktu grafik">
+              <button type="button" class="panel-btn" data-window="60" aria-pressed="true">60S</button>
+              <button type="button" class="panel-btn" data-window="180" aria-pressed="false">3M</button>
+            </div>
+          </header>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span class="kpi-label">TOKENS / SEC</span>
+              <strong class="kpi-value text-cyan tabular" id="kpi-tps">142.8</strong>
+              <span class="kpi-delta tabular" id="kpi-tps-delta">+12.4%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">TUNNEL RTT</span>
+              <strong class="kpi-value text-emerald tabular" id="kpi-rtt">19 ms</strong>
+              <span class="kpi-delta tabular" id="kpi-rtt-delta">NOMINAL</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">CONTEXT WINDOW</span>
+              <strong class="kpi-value tabular" id="kpi-ctx">48.2K</strong>
+              <span class="kpi-delta tabular" id="kpi-ctx-delta">24.1% USED</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">OPS / MIN</span>
+              <strong class="kpi-value text-amber tabular" id="kpi-ops">18.4</strong>
+              <span class="kpi-delta tabular" id="kpi-ops-delta">TOOL BUS</span>
+            </div>
+          </div>
+
+          <figure class="chart-stage">
+            <div class="chart-canvas-wrap">
+              <canvas id="telemetry-chart" aria-label="Grafik real-time Tokens per detik dan latensi Tunnel RTT"></canvas>
+              <div class="chart-readout tabular" id="chart-readout" hidden></div>
+            </div>
+            <figcaption class="visually-hidden">
+              Osiloskop telemetri real-time yang membandingkan kecepatan generasi token Gemini 4 Neon dengan latensi tunnel Antigravity Remote Control.
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- ROW 2: 3-COLUMN TACTICAL ROW -->
+        <section class="panel panel--radar" aria-labelledby="heading-radar">
+          <header class="panel-head">
+            <h2 id="heading-radar">ORBITAL SIGNAL RELAY</h2>
+            <span class="sync-tag sync-tag--emerald" id="radar-status">RELAY LOCKED</span>
+          </header>
+
+          <figure class="radar-stage">
+            <div class="radar-canvas-wrap">
+              <canvas id="radar-canvas" aria-label="Radar topologi paket antar iPhone PWA, Relay SGP1, Host PC, dan Gemini 4 Neon"></canvas>
+            </div>
+            <figcaption class="visually-hidden">
+              Visualisasi topologi jaringan empat node: iPhone PWA, SGP1 Relay, WIN11 Host, dan Gemini 4 Neon.
+            </figcaption>
+          </figure>
+
+          <div class="radar-footer tabular">
+            <div class="radar-stat">
+              <span>PKT TX/RX</span>
+              <strong id="radar-pkts">4,812 / 4,809</strong>
+            </div>
+            <div class="radar-stat">
+              <span>JITTER</span>
+              <strong id="radar-jitter">1.4 ms</strong>
+            </div>
+            <div class="radar-stat">
+              <span>LOSS</span>
+              <strong class="text-emerald">0.00%</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--pipeline" aria-labelledby="heading-pipeline">
+          <header class="panel-head">
+            <h2 id="heading-pipeline">AGENT PIPELINE &amp; SYSTEM LOAD</h2>
+            <span class="sync-tag tabular" id="pipeline-cycle">CYCLE #042</span>
+          </header>
+
+          <ol class="pipeline-list" id="pipeline-list">
+            <li class="pipe-step" data-stage="0" data-state="done">
+              <span class="pipe-index tabular">01</span>
+              <span class="pipe-name">Parse iPhone Prompt</span>
+              <span class="pipe-badge">DONE</span>
+            </li>
+            <li class="pipe-step" data-stage="1" data-state="done">
+              <span class="pipe-index tabular">02</span>
+              <span class="pipe-name">Workspace Context Scan</span>
+              <span class="pipe-badge">DONE</span>
+            </li>
+            <li class="pipe-step" data-stage="2" data-state="active">
+              <span class="pipe-index tabular">03</span>
+              <span class="pipe-name">Code Synthesis</span>
+              <span class="pipe-badge">ACTIVE</span>
+            </li>
+            <li class="pipe-step" data-stage="3" data-state="queued">
+              <span class="pipe-index tabular">04</span>
+              <span class="pipe-name">Browser Verification</span>
+              <span class="pipe-badge">QUEUED</span>
+            </li>
+            <li class="pipe-step" data-stage="4" data-state="queued">
+              <span class="pipe-index tabular">05</span>
+              <span class="pipe-name">Auto Git Commit &amp; Push</span>
+              <span class="pipe-badge">QUEUED</span>
+            </li>
+          </ol>
+
+          <div class="load-meters">
+            <div class="meter-row">
+              <div class="meter-meta">
+                <label for="meter-context">Context Buffer</label>
+                <span class="tabular" id="val-context">62%</span>
+              </div>
+              <progress id="meter-context" class="hud-progress hud-progress--cyan" max="100" value="62"></progress>
+            </div>
+            <div class="meter-row">
+              <div class="meter-meta">
+                <label for="meter-neural">Neural Engine</label>
+                <span class="tabular" id="val-neural">74%</span>
+              </div>
+              <progress id="meter-neural" class="hud-progress hud-progress--emerald" max="100" value="74"></progress>
+            </div>
+            <div class="meter-row">
+              <div class="meter-meta">
+                <label for="meter-cpu">Host CPU (WIN11)</label>
+                <span class="tabular" id="val-cpu">31%</span>
+              </div>
+              <progress id="meter-cpu" class="hud-progress hud-progress--amber" max="100" value="31"></progress>
+            </div>
+            <div class="meter-row">
+              <div class="meter-meta">
+                <label for="meter-sandbox">Tool Sandbox</label>
+                <span class="tabular" id="val-sandbox">44%</span>
+              </div>
+              <progress id="meter-sandbox" class="hud-progress hud-progress--cyan" max="100" value="44"></progress>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--injector" aria-labelledby="heading-injector">
+          <header class="panel-head">
+            <h2 id="heading-injector">REMOTE PROMPT INJECTOR</h2>
+            <span class="sync-tag">IPHONE SIM</span>
+          </header>
+
+          <p class="injector-hint">
+            Kirim instruksi simulasi seolah-olah dari layar HP kamu untuk memicu lonjakan telemetri, burst paket radar, dan pipeline eksekusi agent.
+          </p>
+
+          <form id="prompt-form" class="prompt-form">
+            <label class="field-label" for="prompt-input">Remote Command Payload</label>
+            <div class="prompt-input-row">
+              <input
+                id="prompt-input"
+                type="text"
+                placeholder="Contoh: Tambah dark telemetry chart & push ke main..."
+                maxlength="140"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="dispatch-btn" id="btn-dispatch">DISPATCH</button>
+            </div>
+          </form>
+
+          <div class="quick-ops">
+            <span class="field-label">Tactical Quick-Ops</span>
+            <div class="quick-ops__grid">
+              <button type="button" class="quick-op-btn" data-prompt="Refactor UI & CSS">Refactor UI &amp; CSS</button>
+              <button type="button" class="quick-op-btn" data-prompt="Run Test Suite">Run Test Suite</button>
+              <button type="button" class="quick-op-btn" data-prompt="Spawn 3 Subagents">Spawn 3 Subagents</button>
+              <button type="button" class="quick-op-btn" data-prompt="Commit & Git Push">Commit &amp; Git Push</button>
+            </div>
+          </div>
+
+          <div class="injector-status" id="injector-status">
+            <span class="status-tag">QUEUE</span>
+            <span id="injector-status-text">Idle · siap menerima payload dari iPhone PWA</span>
+          </div>
+        </section>
+
+        <!-- ROW 3: FULL-WIDTH LIVE EXECUTION STREAM -->
+        <section class="panel panel--terminal corner-ticks" aria-labelledby="heading-terminal">
+          <header class="panel-head panel-head--wrap">
+            <div class="panel-title-wrap">
+              <h2 id="heading-terminal">LIVE EXECUTION STREAM // TOOL BUS</h2>
+              <span class="sync-tag tabular" id="log-count">0 EVENTS</span>
+            </div>
+
+            <div class="terminal-controls">
+              <div class="filter-group" role="group" aria-label="Filter stream telemetri">
+                <button type="button" class="panel-btn" data-log-filter="ALL" aria-pressed="true">ALL</button>
+                <button type="button" class="panel-btn" data-log-filter="IPHONE" aria-pressed="false">IPHONE</button>
+                <button type="button" class="panel-btn" data-log-filter="TUNNEL" aria-pressed="false">TUNNEL</button>
+                <button type="button" class="panel-btn" data-log-filter="GEMINI" aria-pressed="false">GEMINI</button>
+                <button type="button" class="panel-btn" data-log-filter="TOOL" aria-pressed="false">TOOL</button>
+                <button type="button" class="panel-btn" data-log-filter="GIT" aria-pressed="false">GIT</button>
+              </div>
+              <button type="button" class="panel-btn" id="btn-clear-log">CLEAR</button>
+            </div>
+          </header>
+
+          <div class="terminal-feed" id="terminal-log" role="log" aria-live="off" tabindex="0" aria-label="Log stream eksekusi agent"></div>
+        </section>
+      </main>
+
+      <footer class="hud-footer">
+        <span>PROYEK 21 · ANTIGRAVITY REMOTE CONTROL TELEMETRY HUD (SIMULATION MODE)</span>
+        <span class="hud-shortcuts tabular">SPACE: PAUSE · F: FULLSCREEN · 1-4: PRESETS</span>
+      </footer>
+    </div>
+  </body>
+</html>
