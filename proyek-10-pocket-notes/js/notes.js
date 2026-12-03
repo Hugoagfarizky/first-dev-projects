@@ -110,6 +110,10 @@ export function toggleNotePin(note, now = new Date()) {
 
 export function sortNotes(notes) {
   return [...notes].sort((a, b) => {
+    if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+      return a.pinned ? -1 : 1;
+    }
+
     const updatedDiff = Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
     if (updatedDiff !== 0) return updatedDiff;
 
@@ -118,6 +122,70 @@ export function sortNotes(notes) {
 
     return a.title.localeCompare(b.title, "id-ID");
   });
+}
+
+export function createStarterNotes(baseTime = new Date()) {
+  const baseMs = baseTime.getTime();
+  const minutesAgo = (minutes) => new Date(baseMs - minutes * 60 * 1000).toISOString();
+
+  return [
+    {
+      id: "starter-welcome",
+      title: "Selamat datang di Pocket Notes",
+      body: [
+        "Semua catatan tersimpan langsung di IndexedDB perangkat ini dan tetap dapat dibuka saat offline.",
+        "",
+        "Pintasan cepat:",
+        "- Tekan / untuk langsung mencari catatan",
+        "- Tekan n untuk membuka catatan baru",
+        "- Sematkan catatan penting agar selalu berada di urutan teratas",
+      ].join("\n"),
+      pinned: true,
+      createdAt: minutesAgo(180),
+      updatedAt: minutesAgo(12),
+    },
+    {
+      id: "starter-weekly-checklist",
+      title: "Checklist persiapan rilis pekan ini",
+      body: [
+        "1. Verifikasi mode offline setelah Service Worker aktif",
+        "2. Uji kontras teks dan navigasi keyboard pada dialog",
+        "3. Pastikan tata letak kartu rapi di layar ponsel 320px–390px",
+        "4. Rapikan salinan catatan rapat sebelum dibagikan ke tim",
+      ].join("\n"),
+      pinned: true,
+      createdAt: minutesAgo(720),
+      updatedAt: minutesAgo(48),
+    },
+    {
+      id: "starter-reading-notes",
+      title: "Catatan bacaan: Desain antarmuka yang tenang",
+      body: [
+        "Alat kerja harian paling nyaman ketika kontrolnya mudah dipindai tanpa berteriak meminta perhatian.",
+        "",
+        "Prinsip utama:",
+        "- Jaga ruang putih dan batas komponen tetap jelas agar mata cepat menemukan isi catatan.",
+        "- Bedakan tipografi kontrol UI (sans-serif) dengan isi tulisan (serif editorial) supaya membaca terasa natural.",
+        "- Sediakan jalur aman saat menutup editor agar draf yang belum disimpan tidak hilang tanpa sengaja.",
+        "- Pastikan setiap aksi bisa dijalankan dengan keyboard maupun sentuhan jari.",
+      ].join("\n"),
+      pinned: false,
+      createdAt: minutesAgo(1440),
+      updatedAt: minutesAgo(195),
+    },
+    {
+      id: "starter-errands",
+      title: "Daftar keperluan & ide akhir pekan",
+      body: [
+        "- Isi ulang biji kopi Arabika & kertas catatan saku A6",
+        "- Rapikan folder arsip dokumen bulan lalu",
+        "- Tulis ringkasan buku yang selesai dibaca minggu ini",
+      ].join("\n"),
+      pinned: false,
+      createdAt: minutesAgo(2880),
+      updatedAt: minutesAgo(620),
+    },
+  ];
 }
 
 export function matchesQuery(note, query) {

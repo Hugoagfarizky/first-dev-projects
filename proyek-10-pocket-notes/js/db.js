@@ -216,7 +216,7 @@ export function updateNote(id, values, expectedUpdatedAt, now = new Date()) {
   );
 }
 
-export function setNotePinned(id, pinned, now = new Date()) {
+export function setNotePinned(id, pinned) {
   return runTransaction(
     "readwrite",
     "Status sematan catatan tidak dapat disimpan ke IndexedDB.",
@@ -236,15 +236,44 @@ export function setNotePinned(id, pinned, now = new Date()) {
           return;
         }
 
+        // Pertahankan updatedAt asli agar melepas sematan mengembalikan catatan ke posisi kronologisnya.
         const updated = {
           ...current,
           pinned: Boolean(pinned),
-          updatedAt: now.toISOString(),
         };
 
         const putRequest = store.put(updated);
         putRequest.onerror = () => fail(putRequest.error);
         putRequest.onsuccess = () => setResult({ status: "updated", note: updated });
+      };
+    },
+  );
+}
+
+export function seedStarterNotes(starterNotes = []) {
+  return runTransaction(
+    "readwrite",
+    "Catatan awal tidak dapat disiapkan di IndexedDB.",
+    (store, setResult, fail) => {
+      const countRequest = store.count();
+      countRequest.onerror = () => fail(countRequest.error);
+      countRequest.onsuccess = () => {
+        if (countRequest.result > 0 || !Array.isArray(starterNotes) || starterNotes.length === 0) {
+          setResult({ seeded: false });
+          return;
+        }
+
+        let remaining = starterNotes.length;
+        starterNotes.forEach((note) => {
+          const addRequest = store.add(note);
+          addRequest.onerror = () => fail(addRequest.error);
+          addRequest.onsuccess = () => {
+            remaining -= 1;
+            if (remaining === 0) {
+              setResult({ seeded: true });
+            }
+          };
+        });
       };
     },
   );

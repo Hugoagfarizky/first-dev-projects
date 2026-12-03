@@ -1,4 +1,6 @@
-import { LIMITS } from "./notes.js";
+import { LIMITS, validateNoteInput } from "./notes.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
@@ -7,6 +9,7 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
 
 export const refs = {
   list: document.querySelector("#notes-list"),
+  skeleton: document.querySelector("#notes-skeleton"),
   emptyState: document.querySelector("#empty-state"),
   emptyTitle: document.querySelector("#empty-title"),
   emptyBody: document.querySelector("#empty-body"),
@@ -15,27 +18,42 @@ export const refs = {
   notesCount: document.querySelector("#notes-count"),
   resultsStatus: document.querySelector("#results-status"),
   search: document.querySelector("#search-input"),
+  searchClear: document.querySelector("#search-clear"),
+  searchKbd: document.querySelector("#search-kbd"),
   filterButtons: Array.from(document.querySelectorAll("[data-filter]")),
+  filterCounts: {
+    all: document.querySelector('[data-filter-count="all"]'),
+    pinned: document.querySelector('[data-filter-count="pinned"]'),
+  },
   newNote: document.querySelector("#new-note"),
   installButton: document.querySelector("#install-button"),
   updateBanner: document.querySelector("#update-banner"),
   updateReload: document.querySelector("#update-reload"),
   updateStatus: document.querySelector("#update-status"),
   storageStatus: document.querySelector("#storage-status"),
+  storageStatusIcon: document.querySelector("#storage-status-icon"),
+  storageStatusText: document.querySelector("#storage-status-text"),
   offlineStatus: document.querySelector("#offline-status"),
+  offlineStatusIcon: document.querySelector("#offline-status-icon"),
+  offlineStatusText: document.querySelector("#offline-status-text"),
   dbBanner: document.querySelector("#db-banner"),
   dbBannerMessage: document.querySelector("#db-banner-message"),
   dbRetry: document.querySelector("#db-retry"),
   noteDialog: document.querySelector("#note-dialog"),
   noteForm: document.querySelector("#note-form"),
   noteDialogTitle: document.querySelector("#note-dialog-title"),
+  noteDialogMeta: document.querySelector("#note-dialog-meta"),
   noteClose: document.querySelector("#note-close"),
   noteId: document.querySelector("#note-id"),
   noteTitle: document.querySelector("#note-title"),
   noteBody: document.querySelector("#note-body"),
+  noteTitleCount: document.querySelector("#note-title-count"),
   noteTitleError: document.querySelector("#note-title-error"),
   noteBodyError: document.querySelector("#note-body-error"),
   noteFormError: document.querySelector("#note-form-error"),
+  noteDiscardBar: document.querySelector("#note-discard-bar"),
+  noteDiscardKeep: document.querySelector("#note-discard-keep"),
+  noteDiscardConfirm: document.querySelector("#note-discard-confirm"),
   noteSubmit: document.querySelector("#note-submit"),
   noteCancel: document.querySelector("#note-cancel"),
   noteCharCount: document.querySelector("#note-char-count"),
@@ -45,10 +63,108 @@ export const refs = {
   deleteCancel: document.querySelector("#delete-cancel"),
   deleteConfirm: document.querySelector("#delete-confirm"),
   toast: document.querySelector("#toast"),
+  toastIcon: document.querySelector("#toast-icon"),
+  toastMessage: document.querySelector("#toast-message"),
+  toastClose: document.querySelector("#toast-close"),
 };
 
 let toastTimer = 0;
+let toastHovered = false;
+let toastFocused = false;
 let overflowFrame = 0;
+let titleTouched = false;
+
+const ICON_PATHS = {
+  bookmark: {
+    paths: ["M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"],
+    filled: false,
+  },
+  "bookmark-filled": {
+    paths: ["M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"],
+    filled: true,
+  },
+  copy: {
+    rects: [{ x: "9", y: "9", width: "13", height: "13", rx: "2" }],
+    paths: ["M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"],
+  },
+  edit: {
+    paths: [
+      "M12 20h9",
+      "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z",
+    ],
+  },
+  trash: {
+    paths: [
+      "M3 6h18",
+      "M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2",
+      "M19 6v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6",
+    ],
+  },
+  "check-circle": {
+    circles: [{ cx: "12", cy: "12", r: "9" }],
+    paths: ["m9 12 2 2 4-4"],
+  },
+  "alert-circle": {
+    circles: [{ cx: "12", cy: "12", r: "9" }],
+    paths: ["M12 8v4", "M12 16h.01"],
+  },
+  clock: {
+    circles: [{ cx: "12", cy: "12", r: "9" }],
+    paths: ["M12 7v5l3 2"],
+  },
+  "wifi-off": {
+    paths: [
+      "M2 2l20 20",
+      "M8.5 16.5a5 5 0 0 1 7 0",
+      "M5 12.859a10 10 0 0 1 5.17-2.69",
+      "M16.72 11.06A10.94 10.94 0 0 1 19 12.55",
+      "M12 20h.01",
+    ],
+  },
+  info: {
+    circles: [{ cx: "12", cy: "12", r: "9" }],
+    paths: ["M12 16v-4", "M12 8h.01"],
+  },
+};
+
+function createIcon(name) {
+  const spec = ICON_PATHS[name] ?? ICON_PATHS.info;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", spec.filled ? "currentColor" : "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  if (spec.circles) {
+    spec.circles.forEach((attrs) => {
+      const circle = document.createElementNS(SVG_NS, "circle");
+      Object.entries(attrs).forEach(([key, value]) => circle.setAttribute(key, value));
+      svg.append(circle);
+    });
+  }
+
+  if (spec.rects) {
+    spec.rects.forEach((attrs) => {
+      const rect = document.createElementNS(SVG_NS, "rect");
+      Object.entries(attrs).forEach(([key, value]) => rect.setAttribute(key, value));
+      svg.append(rect);
+    });
+  }
+
+  if (spec.paths) {
+    spec.paths.forEach((d) => {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+    });
+  }
+
+  return svg;
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -146,15 +262,32 @@ function scheduleOverflowRefresh() {
   });
 }
 
+function createActionButton({ label, icon, action, ariaLabel, variant = "button--ghost", pressed }) {
+  const button = element("button", `button ${variant} button--small`);
+  button.type = "button";
+  button.dataset.action = action;
+  button.setAttribute("aria-label", ariaLabel);
+  if (typeof pressed === "boolean") {
+    button.setAttribute("aria-pressed", String(pressed));
+  }
+  button.append(createIcon(icon), element("span", "", label));
+  return button;
+}
+
 function createNoteCard(note, handlers) {
   const card = element("article", "note-card");
   card.dataset.noteId = note.id;
   if (note.pinned) card.classList.add("note-card--pinned");
 
   const header = element("div", "note-card__header");
-  const title = element("h2", "note-card__title", note.title);
+  const title = element("h3", "note-card__title", note.title);
   header.append(title);
-  if (note.pinned) header.append(element("span", "note-card__badge", "Disematkan"));
+
+  if (note.pinned) {
+    const badge = element("span", "note-card__badge");
+    badge.append(createIcon("bookmark-filled"), element("span", "", "Disematkan"));
+    header.append(badge);
+  }
 
   const bodyWrap = element("div", "note-card__body-wrap");
   const hasBody = note.body.trim() !== "";
@@ -179,53 +312,63 @@ function createNoteCard(note, handlers) {
     bodyWrap.append(toggle);
   }
 
-  const meta = element("div", "note-card__meta");
   const updated = element("time", "note-card__time");
   updated.dateTime = note.updatedAt;
+  updated.title = `Dibuat ${formatDateTime(note.createdAt)}`;
   updated.textContent = `Diperbarui ${formatDateTime(note.updatedAt)}`;
-  const created = element("p", "note-card__created", `Dibuat ${formatDateTime(note.createdAt)}`);
-  meta.append(updated, created);
 
   const actions = element("div", "note-card__actions");
 
-  const pinButton = element(
-    "button",
-    "button button--quiet button--small",
-    note.pinned ? "Lepas sematan" : "Sematkan",
-  );
-  pinButton.type = "button";
-  pinButton.dataset.action = "pin";
-  pinButton.setAttribute("aria-pressed", String(note.pinned));
-  pinButton.setAttribute(
-    "aria-label",
-    `${note.pinned ? "Lepas sematan" : "Sematkan"} catatan: ${note.title}`,
-  );
-  pinButton.classList.toggle("is-active", note.pinned);
+  const pinButton = createActionButton({
+    label: note.pinned ? "Lepas" : "Sematkan",
+    icon: note.pinned ? "bookmark-filled" : "bookmark",
+    action: "pin",
+    ariaLabel: `${note.pinned ? "Lepas" : "Sematkan"} catatan: ${note.title}`,
+    pressed: note.pinned,
+  });
   pinButton.addEventListener("click", () => handlers.onTogglePin(note));
 
-  const editButton = element("button", "button button--quiet button--small", "Ubah");
-  editButton.type = "button";
-  editButton.dataset.action = "edit";
-  editButton.setAttribute("aria-label", `Ubah catatan: ${note.title}`);
+  const copyButton = createActionButton({
+    label: "Salin",
+    icon: "copy",
+    action: "copy",
+    ariaLabel: `Salin catatan: ${note.title}`,
+  });
+  copyButton.addEventListener("click", () => handlers.onCopy(note));
+
+  const editButton = createActionButton({
+    label: "Ubah",
+    icon: "edit",
+    action: "edit",
+    ariaLabel: `Ubah catatan: ${note.title}`,
+  });
   editButton.addEventListener("click", () => handlers.onEdit(note));
 
-  const deleteButton = element("button", "button button--quiet button--small", "Hapus");
-  deleteButton.type = "button";
-  deleteButton.dataset.action = "delete";
-  deleteButton.classList.add("button--danger-quiet");
-  deleteButton.setAttribute("aria-label", `Hapus catatan: ${note.title}`);
+  const deleteButton = createActionButton({
+    label: "Hapus",
+    icon: "trash",
+    action: "delete",
+    variant: "button--danger-quiet",
+    ariaLabel: `Hapus catatan: ${note.title}`,
+  });
   deleteButton.addEventListener("click", () => handlers.onDelete(note));
 
-  actions.append(pinButton, editButton, deleteButton);
+  actions.append(pinButton, copyButton, editButton, deleteButton);
 
   const footer = element("div", "note-card__footer");
-  footer.append(meta, actions);
+  footer.append(updated, actions);
 
   card.append(header, bodyWrap, footer);
   return card;
 }
 
+export function setLoadingSkeleton(visible) {
+  if (refs.skeleton) refs.skeleton.hidden = !visible;
+  refs.list.hidden = visible;
+}
+
 export function renderNotes(notes, handlers) {
+  setLoadingSkeleton(false);
   refs.list.replaceChildren(...notes.map((note) => createNoteCard(note, handlers)));
   scheduleOverflowRefresh();
 }
@@ -265,20 +408,53 @@ export function setFilter(activeFilter) {
   });
 }
 
+export function setFilterCounts({ all = 0, pinned = 0 }) {
+  if (refs.filterCounts.all) refs.filterCounts.all.textContent = String(all);
+  if (refs.filterCounts.pinned) refs.filterCounts.pinned.textContent = String(pinned);
+}
+
+export function setSearchState(hasQuery) {
+  if (refs.searchClear) refs.searchClear.hidden = !hasQuery;
+  if (refs.searchKbd) refs.searchKbd.hidden = hasQuery;
+}
+
+function statusIconForState(state) {
+  switch (state) {
+    case "ready":
+      return "check-circle";
+    case "error":
+      return "alert-circle";
+    case "warning":
+      return "wifi-off";
+    case "unsupported":
+      return "info";
+    default:
+      return "clock";
+  }
+}
+
 export function setStorageStatus(state, label) {
-  if (refs.storageStatus.dataset.state === state && refs.storageStatus.textContent === label) {
+  if (
+    refs.storageStatus.dataset.state === state &&
+    refs.storageStatusText.textContent === label
+  ) {
     return;
   }
   refs.storageStatus.dataset.state = state;
-  refs.storageStatus.textContent = label;
+  refs.storageStatusText.textContent = label;
+  refs.storageStatusIcon.replaceChildren(createIcon(statusIconForState(state)));
 }
 
 export function setOfflineStatus(state, label) {
-  if (refs.offlineStatus.dataset.state === state && refs.offlineStatus.textContent === label) {
+  if (
+    refs.offlineStatus.dataset.state === state &&
+    refs.offlineStatusText.textContent === label
+  ) {
     return;
   }
   refs.offlineStatus.dataset.state = state;
-  refs.offlineStatus.textContent = label;
+  refs.offlineStatusText.textContent = label;
+  refs.offlineStatusIcon.replaceChildren(createIcon(statusIconForState(state)));
 }
 
 export function showDatabaseBanner(message) {
@@ -323,25 +499,81 @@ export function setControlsDisabled(disabled) {
   });
 }
 
-export function showToast(message, type = "info") {
-  refs.toast.textContent = message;
-  refs.toast.dataset.type = type;
-  refs.toast.hidden = false;
+function scheduleToastHide() {
   window.clearTimeout(toastTimer);
+  if (toastHovered || toastFocused) return;
   toastTimer = window.setTimeout(() => {
-    refs.toast.hidden = true;
+    hideToast();
   }, 5000);
 }
 
+export function hideToast() {
+  window.clearTimeout(toastTimer);
+  if (typeof refs.toast.hidePopover === "function") {
+    try {
+      if (refs.toast.matches(":popover-open")) {
+        refs.toast.hidePopover();
+      }
+    } catch {
+      // Abaikan jika state popover sudah tertutup.
+    }
+  }
+  refs.toast.classList.remove("is-open");
+}
+
+export function showToast(message, type = "info") {
+  refs.toastMessage.textContent = message;
+  refs.toast.dataset.type = type;
+  const iconName =
+    type === "success" ? "check-circle" : type === "error" ? "alert-circle" : "info";
+  refs.toastIcon.replaceChildren(createIcon(iconName));
+
+  if (typeof refs.toast.showPopover === "function") {
+    try {
+      if (!refs.toast.matches(":popover-open")) {
+        refs.toast.showPopover();
+      }
+    } catch {
+      refs.toast.classList.add("is-open");
+    }
+  } else {
+    refs.toast.classList.add("is-open");
+  }
+
+  scheduleToastHide();
+}
+
+function counterState(length, max) {
+  if (length >= max) return "limit";
+  if (length >= Math.floor(max * 0.9)) return "warn";
+  return "";
+}
+
 function updateCharCount() {
-  refs.noteCharCount.textContent = `${refs.noteBody.value.length} / ${LIMITS.body}`;
+  const titleLen = refs.noteTitle.value.length;
+  refs.noteTitleCount.textContent = `${titleLen} / ${LIMITS.title}`;
+  const titleState = counterState(titleLen, LIMITS.title);
+  if (titleState) {
+    refs.noteTitleCount.dataset.state = titleState;
+  } else {
+    delete refs.noteTitleCount.dataset.state;
+  }
+
+  const bodyLen = refs.noteBody.value.length;
+  refs.noteCharCount.textContent = `${bodyLen} / ${LIMITS.body}`;
+  const bodyState = counterState(bodyLen, LIMITS.body);
+  if (bodyState) {
+    refs.noteCharCount.dataset.state = bodyState;
+  } else {
+    delete refs.noteCharCount.dataset.state;
+  }
 }
 
 export function clearFormErrors() {
   refs.noteTitleError.textContent = "";
   refs.noteBodyError.textContent = "";
-  refs.noteTitle.setAttribute("aria-invalid", "false");
-  refs.noteBody.setAttribute("aria-invalid", "false");
+  refs.noteTitle.removeAttribute("aria-invalid");
+  refs.noteBody.removeAttribute("aria-invalid");
   refs.noteFormError.textContent = "";
   refs.noteFormError.hidden = true;
 }
@@ -352,8 +584,18 @@ export function showFormErrors(errors = {}) {
 
   refs.noteTitleError.textContent = titleError;
   refs.noteBodyError.textContent = bodyError;
-  refs.noteTitle.setAttribute("aria-invalid", titleError ? "true" : "false");
-  refs.noteBody.setAttribute("aria-invalid", bodyError ? "true" : "false");
+
+  if (titleError) {
+    refs.noteTitle.setAttribute("aria-invalid", "true");
+  } else {
+    refs.noteTitle.removeAttribute("aria-invalid");
+  }
+
+  if (bodyError) {
+    refs.noteBody.setAttribute("aria-invalid", "true");
+  } else {
+    refs.noteBody.removeAttribute("aria-invalid");
+  }
 
   if (titleError) {
     refs.noteTitle.focus();
@@ -368,14 +610,39 @@ export function showFormError(message) {
   refs.noteFormError.focus();
 }
 
+export function showDiscardConfirm() {
+  refs.noteDiscardBar.hidden = false;
+  refs.noteDiscardKeep.focus();
+}
+
+export function hideDiscardConfirm() {
+  refs.noteDiscardBar.hidden = true;
+}
+
+export function isDiscardConfirmVisible() {
+  return !refs.noteDiscardBar.hidden;
+}
+
 export function openNoteEditor(note) {
   if (refs.noteDialog.open) return;
   refs.noteForm.reset();
+  titleTouched = false;
+  hideDiscardConfirm();
+
   refs.noteId.value = note?.id ?? "";
   refs.noteTitle.value = note?.title ?? "";
   refs.noteBody.value = note?.body ?? "";
   refs.noteDialogTitle.textContent = note ? "Ubah catatan" : "Catatan baru";
   refs.noteSubmit.textContent = note ? "Simpan perubahan" : "Simpan catatan";
+
+  if (note) {
+    refs.noteDialogMeta.textContent = `Dibuat ${formatDateTime(note.createdAt)} · Diperbarui ${formatDateTime(note.updatedAt)}`;
+    refs.noteDialogMeta.hidden = false;
+  } else {
+    refs.noteDialogMeta.textContent = "";
+    refs.noteDialogMeta.hidden = true;
+  }
+
   clearFormErrors();
   updateCharCount();
   refs.noteDialog.showModal();
@@ -394,6 +661,8 @@ export function setSaving(isSaving, isEditing) {
   refs.noteSubmit.disabled = isSaving;
   refs.noteCancel.disabled = isSaving;
   refs.noteClose.disabled = isSaving;
+  refs.noteDiscardConfirm.disabled = isSaving;
+  refs.noteDiscardKeep.disabled = isSaving;
   refs.noteSubmit.textContent = isSaving
     ? "Menyimpan…"
     : isEditing
@@ -402,6 +671,7 @@ export function setSaving(isSaving, isEditing) {
 }
 
 export function closeNoteEditor() {
+  hideDiscardConfirm();
   if (refs.noteDialog.open) refs.noteDialog.close();
 }
 
@@ -436,7 +706,81 @@ export function focusSearch() {
   refs.search.focus();
 }
 
-refs.noteBody.addEventListener("input", updateCharCount);
+refs.noteTitle.addEventListener("input", () => {
+  titleTouched = true;
+  updateCharCount();
+  if (refs.noteTitleError.textContent) {
+    const check = validateNoteInput({ title: refs.noteTitle.value, body: refs.noteBody.value });
+    if (!check.errors.title) {
+      refs.noteTitleError.textContent = "";
+      refs.noteTitle.removeAttribute("aria-invalid");
+    }
+  }
+  if (!refs.noteDiscardBar.hidden) hideDiscardConfirm();
+});
+
+refs.noteTitle.addEventListener("blur", () => {
+  if (!titleTouched) return;
+  const check = validateNoteInput({ title: refs.noteTitle.value, body: refs.noteBody.value });
+  if (check.errors.title) {
+    refs.noteTitleError.textContent = check.errors.title;
+    refs.noteTitle.setAttribute("aria-invalid", "true");
+  }
+});
+
+refs.noteBody.addEventListener("input", () => {
+  updateCharCount();
+  if (refs.noteBodyError.textContent) {
+    const check = validateNoteInput({ title: refs.noteTitle.value, body: refs.noteBody.value });
+    if (!check.errors.body) {
+      refs.noteBodyError.textContent = "";
+      refs.noteBody.removeAttribute("aria-invalid");
+    }
+  }
+  if (!refs.noteDiscardBar.hidden) hideDiscardConfirm();
+});
+
+refs.toastClose.addEventListener("click", hideToast);
+refs.toast.addEventListener("pointerenter", () => {
+  toastHovered = true;
+  window.clearTimeout(toastTimer);
+});
+refs.toast.addEventListener("pointerleave", () => {
+  toastHovered = false;
+  scheduleToastHide();
+});
+refs.toast.addEventListener("focusin", () => {
+  toastFocused = true;
+  window.clearTimeout(toastTimer);
+});
+refs.toast.addEventListener("focusout", () => {
+  toastFocused = false;
+  scheduleToastHide();
+});
+
+// Fallback light-dismiss untuk browser yang belum mendukung <dialog closedby="any">.
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const isOutside = (event, dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+  let pressedOutside = false;
+  refs.deleteDialog.addEventListener("pointerdown", (event) => {
+    pressedOutside = isOutside(event, refs.deleteDialog);
+  });
+  refs.deleteDialog.addEventListener("pointerup", (event) => {
+    if (pressedOutside && isOutside(event, refs.deleteDialog)) {
+      refs.deleteDialog.close();
+    }
+    pressedOutside = false;
+  });
+}
+
 window.addEventListener("resize", scheduleOverflowRefresh, { passive: true });
 window.addEventListener("orientationchange", scheduleOverflowRefresh, { passive: true });
 

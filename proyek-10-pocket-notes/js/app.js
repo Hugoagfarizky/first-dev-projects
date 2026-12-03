@@ -1,13 +1,23 @@
-import { addNote, deleteNote, getAllNotes, setNotePinned, updateNote } from "./db.js";
+import {
+  addNote,
+  deleteNote,
+  getAllNotes,
+  seedStarterNotes,
+  setNotePinned,
+  updateNote,
+} from "./db.js";
 import {
   FILTERS,
   createNote,
+  createStarterNotes,
   filterNotes,
   normalizeNote,
   sortNotes,
   validateNoteInput,
 } from "./notes.js";
 import * as ui from "./ui.js";
+
+const STARTER_SEED_KEY = "pocket-notes:starter-seeded-v1";
 
 const state = {
   notes: [],
@@ -26,17 +36,22 @@ const state = {
   storageWriteError: false,
   editorNoteId: null,
   editorExpectedUpdatedAt: null,
+  editorInitialTitle: "",
+  editorInitialBody: "",
 };
 
 const cardHandlers = {
   onEdit: (note) => openEditor(note),
   onDelete: (note) => requestDelete(note),
   onTogglePin: (note) => handleTogglePin(note),
+  onCopy: (note) => handleCopyNote(note),
 };
 
 let announceTimer = 0;
 let swRegistration = null;
 let swInitialized = false;
+let swCacheReady = false;
+let swStatusNote = null;
 let deferredPrompt = null;
 let applyingUpdate = false;
 let reloadWhenIdle = false;
@@ -47,6 +62,23 @@ let refreshTimer = 0;
 let refreshPending = false;
 let refreshInFlight = false;
 let lastRefreshErrorAt = 0;
+
+function readStarterFlag() {
+  try {
+    return window.localStorage.getItem(STARTER_SEED_KEY) === "1";
+  } catch {
+    return null;
+  }
+}
+
+function writeStarterFlag() {
+  try {
+    window.localStorage.setItem(STARTER_SEED_KEY, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function buildCountLabel(visibleCount) {
   if (!state.dbReady) return state.loading ? "Memuat catatan…" : "Penyimpanan tidak tersedia";
@@ -101,7 +133,11 @@ function render() {
   const visible = filterNotes(state.notes, { filter: state.filter, query: state.query });
   state.visibleNotes = visible;
 
+  const pinnedCount = state.notes.reduce((count, note) => count + (note.pinned ? 1 : 0), 0);
+
   ui.setFilter(state.filter);
+  ui.setFilterCounts({ all: state.notes.length, pinned: pinnedCount });
+  ui.setSearchState(state.query.length > 0);
   ui.setNotesCount(buildCountLabel(visible.length));
   ui.renderNotes(visible, cardHandlers);
   ui.renderEmptyState(buildEmptyState(visible.length));
@@ -321,12 +357,25 @@ async function loadNotes() {
   state.loading = true;
   state.dbReady = false;
   ui.setControlsDisabled(true);
+  ui.setLoadingSkeleton(true);
   ui.setStorageStatus("loading", "Memuat catatan…");
   ui.setNotesCount("Memuat catatan…");
   ui.renderEmptyState(null);
 
   try {
-    const { notes, skipped } = await readNotesFromDatabase();
+    let { notes, skipped } = await readNotesFromDatabase();
+
+    // Isi catatan pemula satu kali saat pemasangan pertama agar layar awal langsung hidup.
+    if (notes.length === 0 && readStarterFlag() === false) {
+      if (writeStarterFlag()) {
+        const seedResult = await seedStarterNotes(createStarterNotes());
+        if (seedResult?.seeded) {
+          ({ notes, skipped } = await readNotesFromDatabase());
+        }
+      }
+    } else if (notes.length > 0 && readStarterFlag() === false) {
+      writeStarterFlag();
+    }
 
     state.notes = notes;
     state.dbReady = true;
@@ -360,7 +409,25 @@ function openEditor(note = null) {
 
   state.editorNoteId = note?.id ?? null;
   state.editorExpectedUpdatedAt = note?.updatedAt ?? null;
+  state.editorInitialTitle = note?.title ?? "";
+  state.editorInitialBody = note?.body ?? "";
   ui.openNoteEditor(note);
+}
+
+function isEditorDirty() {
+  return (
+    ui.refs.noteTitle.value !== state.editorInitialTitle ||
+    ui.refs.noteBody.value !== state.editorInitialBody
+  );
+}
+
+function requestCloseEditor() {
+  if (state.saving) return;
+  if (!isEditorDirty()) {
+    ui.closeNoteEditor();
+    return;
+  }
+  ui.showDiscardConfirm();
 }
 
 async function handleSave(event) {
@@ -550,7 +617,7 @@ async function handleTogglePin(note) {
     render();
     focusCardOrFallback(updated.id, "pin");
     ui.showToast(
-      updated.pinned ? "Catatan disematkan." : "Sematan catatan dilepas.",
+      updated.pinned ? "Catatan disematkan di atas." : "Sematan catatan dilepas.",
       "success",
     );
     broadcastNotesChanged("pin", updated.id);
@@ -561,6 +628,22 @@ async function handleTogglePin(note) {
     state.pinPending.delete(note.id);
     flushPendingRefresh();
     if (reloadWhenIdle) tryReload();
+  }
+}
+
+async function handleCopyNote(note) {
+  const payload = note.body.trim() ? `${note.title}\n\n${note.body}` : note.title;
+
+  if (!navigator.clipboard?.writeText) {
+    ui.showToast("Browser ini tidak mengizinkan penyalinan otomatis.", "error");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(payload);
+    ui.showToast("Catatan disalin ke papan klip.", "success");
+  } catch {
+    ui.showToast("Gagal menyalin catatan ke papan klip.", "error");
   }
 }
 
@@ -597,6 +680,21 @@ function handleSearchInput() {
   state.query = ui.refs.search.value;
   render();
   announceResults(500);
+}
+
+function refreshOfflineBadge() {
+  if (swCacheReady) {
+    if (!navigator.onLine) {
+      ui.setOfflineStatus("ready", "Mode offline · Siap");
+    } else {
+      ui.setOfflineStatus("ready", "Siap offline");
+    }
+    return;
+  }
+
+  if (swStatusNote) {
+    ui.setOfflineStatus(swStatusNote.state, swStatusNote.label);
+  }
 }
 
 function waitForController(timeout = 15000) {
@@ -665,7 +763,6 @@ function handleUpdateFound() {
     }
 
     if (worker.state === "redundant" && navigator.serviceWorker.controller) {
-      // Beri kesempatan pesan install-failed yang menyebut aset tiba lebih dahulu.
       window.setTimeout(() => {
         if (worker.state !== "redundant" || swInstallFailureNotified) return;
         notifyUpdateFailure(
@@ -710,7 +807,8 @@ function handleServiceWorkerMessage(event) {
     return;
   }
 
-  ui.setOfflineStatus("warning", "Cache offline gagal");
+  swStatusNote = { state: "warning", label: "Cache offline gagal" };
+  refreshOfflineBadge();
   ui.showToast(
     `Cache offline gagal: ${detail} tidak dapat disimpan. Aplikasi tetap dapat dipakai selama terhubung ke server.`,
     "error",
@@ -722,16 +820,19 @@ async function initServiceWorker() {
   swInitialized = true;
 
   if (!("serviceWorker" in navigator)) {
-    ui.setOfflineStatus("unsupported", "Offline tidak didukung");
+    swStatusNote = { state: "unsupported", label: "Offline tidak didukung" };
+    refreshOfflineBadge();
     return;
   }
 
   if (!window.isSecureContext) {
-    ui.setOfflineStatus("unsupported", "Offline butuh localhost/HTTPS");
+    swStatusNote = { state: "unsupported", label: "Offline butuh localhost/HTTPS" };
+    refreshOfflineBadge();
     return;
   }
 
-  ui.setOfflineStatus("checking", "Menyiapkan cache…");
+  swStatusNote = { state: "checking", label: "Menyiapkan cache…" };
+  refreshOfflineBadge();
   navigator.serviceWorker.addEventListener("message", handleServiceWorkerMessage);
 
   try {
@@ -744,9 +845,12 @@ async function initServiceWorker() {
     const status = await queryCacheStatus();
 
     if (status?.cached) {
-      ui.setOfflineStatus("ready", "Siap offline");
+      swCacheReady = true;
+      swStatusNote = null;
+      refreshOfflineBadge();
     } else {
-      ui.setOfflineStatus("warning", "Cache belum siap");
+      swStatusNote = { state: "warning", label: "Cache belum siap" };
+      refreshOfflineBadge();
       if (!swInstallFailureNotified) {
         ui.showToast(
           "Cache offline belum siap. Aplikasi tetap dapat dipakai selama terhubung ke server.",
@@ -758,12 +862,15 @@ async function initServiceWorker() {
     if (navigator.serviceWorker.controller) {
       const status = await queryCacheStatus();
       if (status?.cached) {
-        ui.setOfflineStatus("ready", "Siap offline");
+        swCacheReady = true;
+        swStatusNote = null;
+        refreshOfflineBadge();
         return;
       }
     }
 
-    ui.setOfflineStatus("warning", "Offline belum siap");
+    swStatusNote = { state: "warning", label: "Offline belum siap" };
+    refreshOfflineBadge();
     if (!swInstallFailureNotified) {
       ui.showToast(
         "Cache offline belum siap. Aplikasi tetap dapat dipakai selama terhubung ke server.",
@@ -946,22 +1053,53 @@ function setupCrossTabSync() {
 function bindEvents() {
   ui.refs.newNote.addEventListener("click", () => openEditor(null));
   ui.refs.search.addEventListener("input", handleSearchInput);
+  ui.refs.searchClear.addEventListener("click", clearSearch);
 
   ui.refs.filterButtons.forEach((button) => {
     button.addEventListener("click", () => setFilter(button.dataset.filter));
   });
 
   ui.refs.noteForm.addEventListener("submit", handleSave);
-  ui.refs.noteCancel.addEventListener("click", ui.closeNoteEditor);
-  ui.refs.noteClose.addEventListener("click", ui.closeNoteEditor);
+  ui.refs.noteCancel.addEventListener("click", requestCloseEditor);
+  ui.refs.noteClose.addEventListener("click", requestCloseEditor);
+  ui.refs.noteDiscardKeep.addEventListener("click", () => {
+    ui.hideDiscardConfirm();
+    ui.refs.noteTitle.focus();
+  });
+  ui.refs.noteDiscardConfirm.addEventListener("click", ui.closeNoteEditor);
+
+  let notePressedOutside = false;
+  const isOutsideNoteDialog = (event) => {
+    const rect = ui.refs.noteDialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+  ui.refs.noteDialog.addEventListener("pointerdown", (event) => {
+    notePressedOutside = isOutsideNoteDialog(event);
+  });
+  ui.refs.noteDialog.addEventListener("pointerup", (event) => {
+    if (notePressedOutside && isOutsideNoteDialog(event)) {
+      requestCloseEditor();
+    }
+    notePressedOutside = false;
+  });
 
   ui.refs.noteDialog.addEventListener("cancel", (event) => {
-    if (state.saving) event.preventDefault();
+    if (state.saving || isEditorDirty()) {
+      event.preventDefault();
+      if (!state.saving) ui.showDiscardConfirm();
+    }
   });
 
   ui.refs.noteDialog.addEventListener("close", () => {
     state.editorNoteId = null;
     state.editorExpectedUpdatedAt = null;
+    state.editorInitialTitle = "";
+    state.editorInitialBody = "";
   });
 
   ui.refs.deleteCancel.addEventListener("click", ui.closeDeleteDialog);
@@ -979,10 +1117,47 @@ function bindEvents() {
 
   ui.refs.dbRetry.addEventListener("click", () => loadNotes());
   ui.refs.updateReload.addEventListener("click", applyUpdate);
+
+  window.addEventListener("online", refreshOfflineBadge);
+  window.addEventListener("offline", refreshOfflineBadge);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (ui.refs.noteDialog.open || ui.refs.deleteDialog.open) return;
+
+    const active = document.activeElement;
+    const isTypingField =
+      active?.tagName === "INPUT" ||
+      active?.tagName === "TEXTAREA" ||
+      active?.tagName === "SELECT" ||
+      active?.isContentEditable;
+
+    if (event.key === "Escape" && active === ui.refs.search) {
+      if (ui.refs.search.value) {
+        event.preventDefault();
+        clearSearch();
+      } else {
+        ui.refs.search.blur();
+      }
+      return;
+    }
+
+    if (isTypingField) return;
+
+    if (event.key === "/") {
+      event.preventDefault();
+      ui.focusSearch();
+      ui.refs.search.select();
+    } else if (event.key.toLowerCase() === "n" && active?.tagName !== "BUTTON" && state.dbReady) {
+      event.preventDefault();
+      openEditor(null);
+    }
+  });
 }
 
 function init() {
   ui.setStorageStatus("loading", "Memuat catatan…");
+  ui.setOfflineStatus("checking", "Memeriksa offline…");
   ui.setControlsDisabled(true);
   bindEvents();
   setupInstallPrompt();

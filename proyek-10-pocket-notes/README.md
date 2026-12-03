@@ -4,24 +4,23 @@ Pocket Notes is a personal notes app that stores data in IndexedDB and can be re
 
 ## Features
 
-- **Create, edit, and delete notes** with title and body.
-- **Pin notes** to keep important ones at the top.
-- **Search notes** by title and body.
-- **Filter** by all or pinned.
-- **Character count** for note body (up to 8000 characters).
-- **Offline support** via Service Worker caching of the app shell.
-- **Installable** as a PWA (install button when supported).
-- **Update notification** when a new version is available.
-- **Storage status** indicator (loading, ready, error).
-- **Empty state** with contextual messages.
-- **Toast notifications** for actions.
-- **Responsive** layout for desktop and mobile.
-- **Accessibility**: semantic HTML, ARIA labels, keyboard navigation, focus management.
+- **Create, edit, copy, and delete notes** with title and body.
+- **Pin notes** to keep important ones sorted at the top without altering edit timestamps.
+- **One-time starter notes** seeded on first launch so the workspace can be explored right away (never re-added once removed).
+- **Search notes** by title and body with instant filtering and a quick clear button.
+- **Filter** by all or pinned with live item counts.
+- **Unsaved draft protection** that warns before discarding edits when closing the editor.
+- **Character counts** for both note title (120) and body (8000) with near-limit indicators.
+- **Keyboard shortcuts**: `/` focuses search, `Esc` clears or blurs search, and `n` opens a new note.
+- **Offline support** via Service Worker caching of the app shell, plus live online/offline indicator.
+- **Installable** as a PWA with vector and PNG app icons (`any` and `maskable`) plus `apple-touch-icon`.
+- **Update notification** when a new Service Worker version is ready.
+- **Responsive & accessible**: semantic HTML (`<search>`, native `<dialog>`, Top-Layer `popover="manual"` toast), WCAG-compliant contrast, 44×44px touch targets, reduced-motion support, and forced-colors compatibility.
 
 ## Tech stack
 
 - HTML5
-- CSS3 (custom properties, grid, flexbox, reduced motion)
+- CSS3 (custom properties, grid, flexbox, forced-colors, reduced motion)
 - Vanilla JavaScript with ES Modules
 - IndexedDB for note storage
 - Service Worker for offline caching
@@ -32,19 +31,22 @@ Pocket Notes is a personal notes app that stores data in IndexedDB and can be re
 
 ```text
 proyek-10-pocket-notes/
-├── index.html             # Page structure and dialogs
-├── style.css              # Theme, layout, responsive rules
-├── manifest.webmanifest   # PWA manifest
-├── sw.js                  # Service Worker for offline caching
+├── index.html                 # Page structure and dialogs
+├── style.css                  # Theme, layout, responsive rules
+├── manifest.webmanifest       # PWA manifest
+├── sw.js                      # Service Worker for offline caching
 ├── README.md
 ├── assets/
-│   ├── icon.svg           # App icon
-│   └── icon-maskable.svg  # Maskable icon for PWA
+│   ├── icon.svg               # Primary app icon
+│   ├── icon-maskable.svg      # Maskable icon for PWA
+│   ├── icon-192.png           # Raster fallback icon (192x192)
+│   ├── icon-512.png           # Raster fallback icon (512x512)
+│   └── apple-touch-icon.png   # iOS home screen icon (180x180)
 └── js/
-    ├── app.js             # State, events, dialogs, and rendering
-    ├── db.js              # IndexedDB wrapper
-    ├── notes.js           # Note model and CRUD
-    └── ui.js              # DOM rendering helpers
+    ├── app.js                 # State, events, dialogs, shortcuts, and SW sync
+    ├── db.js                  # IndexedDB wrapper
+    ├── notes.js               # Note model, sorting, starter seed, and validation
+    └── ui.js                  # DOM rendering, icons, and accessibility helpers
 ```
 
 ## Prerequisites
@@ -83,21 +85,21 @@ Do not open `index.html` directly via `file://` — the Service Worker will not 
 
 This repository includes no automated test suite. Suggested manual checks:
 
-1. Create, edit, and delete a note.
-2. Pin and unpin notes.
-3. Search notes by title and body.
-4. Filter by all or pinned.
-5. Reload the page and confirm notes persist.
-6. Test offline by disconnecting and reloading.
-7. Test install prompt (if supported by browser).
-8. Test on desktop and phone widths.
+1. Open the app on a fresh browser profile and confirm the 4 starter notes appear with `Penyimpanan siap` and `Siap offline`.
+2. Create, edit, copy, and delete a note; verify empty-title validation clears as soon as text is entered.
+3. Verify unsaved-changes confirmation triggers when closing a dirty editor dialog via `Esc`, `Batal`, `×`, or backdrop click.
+4. Pin an older note, edit an unpinned note, and confirm the pinned note remains at the top; unpin it and verify it returns to chronological order.
+5. Search notes (using `/` shortcut and clear button) and toggle `Semua` / `Disematkan` filters.
+6. Delete all notes, reload, and confirm starter notes do not reappear and the empty state renders properly.
+7. Reload the page offline (DevTools Network Offline) and confirm the app shell and notes still load.
+8. Inspect desktop (`1440px`, `1024px`), tablet (`768px`), and phone (`390px`, `320px`) widths for zero overflow and 44×44px touch targets.
 
 ## Limitations
 
 - Notes are stored locally in IndexedDB on the user's device and are not synced automatically to the cloud or other devices.
 - Deleting site/browser data can remove notes.
 - Offline support depends on the Service Worker cache succeeding.
-- The PWA installation flow has not been verified end-to-end.
+- The end-to-end PWA installation flow has not been verified in a standalone OS install prompt.
 - No backend, cloud sync, or multi-device support.
 - Storage capacity follows browser limits.
 
