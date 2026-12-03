@@ -3,7 +3,12 @@ const byId = (id) => document.getElementById(id);
 export const elements = {
   apiChip: byId("api-chip"),
   apiStatusText: byId("api-status-text"),
+  apiReconnectButton: byId("api-reconnect-button"),
   newTaskButton: byId("new-task-button"),
+  previewBanner: byId("preview-banner"),
+  previewResetButton: byId("preview-reset-button"),
+  previewRetryButton: byId("preview-retry-button"),
+  summaryCards: Array.from(document.querySelectorAll(".summary-card[data-status-filter]")),
   summaryTotal: byId("summary-total"),
   summaryTodo: byId("summary-todo"),
   summaryProgress: byId("summary-progress"),
@@ -31,10 +36,13 @@ export const elements = {
   paginationPrev: byId("pagination-prev"),
   paginationNext: byId("pagination-next"),
   pageButtons: byId("page-buttons"),
+  apiLogList: byId("api-log-list"),
   taskDialog: byId("task-dialog"),
   taskForm: byId("task-form"),
-  taskDialogEyebrow: byId("task-dialog-eyebrow"),
   taskDialogTitle: byId("task-dialog-title"),
+  dirtyConfirm: byId("dirty-confirm"),
+  dirtyKeep: byId("dirty-keep"),
+  dirtyDiscard: byId("dirty-discard"),
   taskTitle: byId("task-title"),
   taskDescription: byId("task-description"),
   taskStatus: byId("task-status"),
@@ -43,11 +51,25 @@ export const elements = {
   taskSubmit: byId("task-submit"),
   descriptionCount: byId("description-count"),
   taskFormError: byId("task-form-error"),
+  detailDialog: byId("detail-dialog"),
+  detailPriority: byId("detail-priority"),
+  detailStatus: byId("detail-status"),
+  detailTitle: byId("detail-title"),
+  detailDescription: byId("detail-description"),
+  detailDue: byId("detail-due"),
+  detailCreated: byId("detail-created"),
+  detailUpdated: byId("detail-updated"),
+  detailId: byId("detail-id"),
+  detailCopyId: byId("detail-copy-id"),
+  detailEdit: byId("detail-edit"),
+  detailDelete: byId("detail-delete"),
   deleteDialog: byId("delete-dialog"),
   deleteCopy: byId("delete-copy"),
   deleteError: byId("delete-error"),
+  deleteClose: byId("delete-close"),
   deleteCancel: byId("delete-cancel"),
   deleteConfirm: byId("delete-confirm"),
+  formAnnouncer: byId("form-announcer"),
   toast: byId("toast"),
   toastMessage: byId("toast-message"),
   toastIconUse: byId("toast-icon-use"),
@@ -85,6 +107,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const XLINK_NS = "http://www.w3.org/1999/xlink";
 
 let toastTimer = null;
+let toastRemainingMs = 4_500;
+let toastStartedAt = 0;
+let toastPaused = false;
+let announceTimer = null;
+let supportsDisplayTransition;
 
 function createIcon(name, className = "icon") {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -157,16 +184,31 @@ export function isOverdue(task) {
   );
 }
 
+export function isDueToday(task) {
+  return Boolean(
+    task.due_date &&
+      task.status !== "done" &&
+      task.due_date === todayKey(),
+  );
+}
+
 export function setApiStatus(state, text) {
   elements.apiChip.dataset.state = state;
   elements.apiStatusText.textContent = text;
+  elements.apiReconnectButton.hidden = state === "online" || state === "loading";
+  elements.previewBanner.hidden = state !== "preview";
 }
 
-export function renderSummary(summary) {
+export function renderSummary(summary, activeStatus = "") {
   elements.summaryTotal.textContent = formatCount(summary.total);
   elements.summaryTodo.textContent = formatCount(summary.todo);
   elements.summaryProgress.textContent = formatCount(summary.in_progress);
   elements.summaryDone.textContent = formatCount(summary.done);
+
+  for (const card of elements.summaryCards) {
+    const matches = (card.dataset.statusFilter || "") === activeStatus;
+    card.setAttribute("aria-pressed", String(matches));
+  }
 }
 
 export function setSummaryLoading() {
@@ -221,10 +263,10 @@ export function setListBusy(busy) {
   elements.taskList.classList.toggle("is-busy", busy);
 }
 
-function buildMetaItem(iconName, text, { overdue = false, title = "" } = {}) {
+function buildMetaItem(iconName, text, { tone = "", title = "" } = {}) {
   const item = createElement(
     "span",
-    `task-meta-item${overdue ? " is-overdue" : ""}`,
+    `task-meta-item${tone ? ` is-${tone}` : ""}`,
   );
   item.append(createIcon(iconName));
   const copy = createElement("span", "", text);
@@ -234,12 +276,13 @@ function buildMetaItem(iconName, text, { overdue = false, title = "" } = {}) {
 }
 
 function buildTaskCard(task) {
+  const item = document.createElement("li");
+  const isDone = task.status === "done";
   const card = createElement(
     "article",
-    `task-card task-priority-${task.priority}`,
+    `task-card${isDone ? " is-done" : ""}`,
   );
   card.dataset.id = task.id;
-  card.setAttribute("role", "listitem");
   card.setAttribute("aria-labelledby", `task-title-${task.id}`);
 
   const top = createElement("div", "task-card-top");
@@ -251,6 +294,12 @@ function buildTaskCard(task) {
   top.append(priority);
 
   const actions = createElement("div", "task-actions");
+  const detail = createButton("icon-button", "", "eye", {
+    "data-action": "detail",
+    "data-id": task.id,
+    "aria-label": `Lihat detail tugas ${task.title}`,
+    title: "Lihat detail",
+  });
   const edit = createButton("icon-button", "", "edit", {
     "data-action": "edit",
     "data-id": task.id,
@@ -263,16 +312,20 @@ function buildTaskCard(task) {
     "aria-label": `Hapus tugas ${task.title}`,
     title: "Hapus tugas",
   });
-  actions.append(edit, remove);
+  actions.append(detail, edit, remove);
   top.append(actions);
   card.append(top);
 
   const title = createElement(
     "h3",
-    `task-title${task.status === "done" ? " is-done" : ""}`,
-    task.title,
+    `task-title${isDone ? " is-done" : ""}`,
   );
   title.id = `task-title-${task.id}`;
+  const titleButton = createButton("task-title-button", task.title, "", {
+    "data-action": "detail",
+    "data-id": task.id,
+  });
+  title.append(titleButton);
   card.append(title);
 
   const description = createElement(
@@ -289,10 +342,20 @@ function buildTaskCard(task) {
   }
   if (task.due_date) {
     const overdue = isOverdue(task);
-    const dueText = `${overdue ? "Lewat tenggat" : "Tenggat"} ${formatDateOnly(task.due_date)}`;
+    const today = isDueToday(task);
+    const formatted = formatDateOnly(task.due_date);
+    let dueText = `Tenggat ${formatted}`;
+    let tone = "";
+    if (overdue) {
+      dueText = `Lewat tenggat ${formatted}`;
+      tone = "overdue";
+    } else if (today) {
+      dueText = `Hari ini (${formatted})`;
+      tone = "today";
+    }
     meta.append(
       buildMetaItem("calendar", dueText, {
-        overdue,
+        tone,
         title: `Tenggat ${task.due_date}`,
       }),
     );
@@ -301,10 +364,15 @@ function buildTaskCard(task) {
 
   const footer = createElement("div", "task-footer");
   const statusField = createElement("div", "status-field");
-  statusField.append(createElement("span", "", "Status"));
+  const statusLabel = createElement("label", "", "Status");
+  const selectId = `status-${task.id}`;
+  statusLabel.setAttribute("for", selectId);
+  statusField.append(statusLabel);
+
   const control = createElement("span", "status-control");
   control.dataset.status = task.status;
   const select = document.createElement("select");
+  select.id = selectId;
   select.className = "status-select";
   select.dataset.action = "status";
   select.dataset.id = task.id;
@@ -321,16 +389,17 @@ function buildTaskCard(task) {
   statusField.append(control);
   footer.append(statusField);
 
-  const idLabel = createElement(
-    "span",
-    "task-id",
-    `#${task.id.slice(0, 8)}`,
-  );
-  idLabel.title = task.id;
-  footer.append(idLabel);
+  const idButton = createButton("task-id-button", `#${task.id.slice(0, 8)}`, "copy", {
+    "data-action": "copy-id",
+    "data-id": task.id,
+    "aria-label": `Salin ID tugas ${task.title}`,
+    title: `Salin ID: ${task.id}`,
+  });
+  footer.append(idButton);
   card.append(footer);
 
-  return card;
+  item.append(card);
+  return item;
 }
 
 export function renderTasks(tasks) {
@@ -413,14 +482,77 @@ export function renderPagination(pagination, visibleCount) {
   elements.pagination.hidden = false;
 }
 
+export function renderApiLogs(logs) {
+  if (!elements.apiLogList) return;
+  if (!logs || logs.length === 0) {
+    const empty = createElement("li", "api-log-empty", "Belum ada aktivitas permintaan tercatat.");
+    elements.apiLogList.replaceChildren(empty);
+    return;
+  }
+
+  const nodes = logs.map((entry) => {
+    const li = createElement("li", "api-log-item");
+    const left = createElement("div", "api-log-left");
+    left.append(createElement("span", "api-log-method", entry.method));
+    const path = createElement("span", "api-log-path", entry.path);
+    path.title = entry.path;
+    left.append(path);
+
+    const statusText = entry.status ? String(entry.status) : "ERR";
+    const meta = createElement(
+      "span",
+      `api-log-meta${entry.status >= 400 || entry.status === 0 ? " is-error" : ""}`,
+      `${statusText} · ${entry.durationMs}ms · ${entry.mode} · ${entry.timestamp}`,
+    );
+    li.append(left, meta);
+    return li;
+  });
+
+  elements.apiLogList.replaceChildren(...nodes);
+}
+
+export function renderDetailDialog(task) {
+  elements.detailPriority.className = `priority-badge priority-${task.priority}`;
+  elements.detailPriority.textContent = PRIORITY_LABELS[task.priority] || task.priority;
+
+  elements.detailStatus.dataset.status = task.status;
+  elements.detailStatus.textContent = STATUS_LABELS[task.status] || task.status;
+
+  elements.detailTitle.textContent = task.title;
+  elements.detailDescription.textContent = task.description || "Tidak ada deskripsi.";
+  elements.detailDescription.classList.toggle("is-empty", !task.description);
+
+  if (task.due_date) {
+    const base = formatDateOnly(task.due_date);
+    if (isOverdue(task)) elements.detailDue.textContent = `${base} (Lewat tenggat)`;
+    else if (isDueToday(task)) elements.detailDue.textContent = `${base} (Hari ini)`;
+    else elements.detailDue.textContent = base;
+  } else {
+    elements.detailDue.textContent = "Tidak ada tenggat";
+  }
+
+  elements.detailCreated.textContent = formatDateTime(task.created_at) || "—";
+  elements.detailUpdated.textContent = formatDateTime(task.updated_at) || "—";
+  elements.detailId.textContent = task.id;
+  elements.detailCopyId.dataset.id = task.id;
+  elements.detailEdit.dataset.id = task.id;
+  elements.detailDelete.dataset.id = task.id;
+}
+
 export function setTaskDialogMode(editing) {
-  elements.taskDialogEyebrow.textContent = editing ? "Edit tugas" : "Tugas baru";
   elements.taskDialogTitle.textContent = editing ? "Perbarui tugas" : "Tambah tugas";
   elements.taskSubmit.textContent = editing ? "Simpan perubahan" : "Simpan tugas";
 }
 
 export function setDescriptionCount() {
   elements.descriptionCount.textContent = `${elements.taskDescription.value.length}/2000`;
+}
+
+export function showDirtyConfirm(show) {
+  elements.dirtyConfirm.hidden = !show;
+  if (show) {
+    elements.dirtyKeep.focus();
+  }
 }
 
 export function resetTaskForm() {
@@ -432,6 +564,7 @@ export function resetTaskForm() {
   elements.taskDueDate.value = "";
   setDescriptionCount();
   clearTaskFormErrors();
+  showDirtyConfirm(false);
   elements.taskSubmit.disabled = false;
   elements.taskSubmit.textContent = "Simpan tugas";
 }
@@ -445,16 +578,54 @@ export function fillTaskForm(task) {
   elements.taskDueDate.value = task.due_date || "";
   setDescriptionCount();
   clearTaskFormErrors();
+  showDirtyConfirm(false);
   elements.taskSubmit.disabled = false;
   elements.taskSubmit.textContent = "Simpan perubahan";
 }
 
+function linkError(control, shown) {
+  const errorId = control?.dataset?.error;
+  if (!errorId) return;
+  const ids = (control.getAttribute("aria-describedby") || "")
+    .split(/\s+/)
+    .filter((id) => id && id !== errorId);
+  if (shown) ids.push(errorId);
+  if (ids.length) control.setAttribute("aria-describedby", ids.join(" "));
+  else control.removeAttribute("aria-describedby");
+}
+
+function announceValidation(control, message) {
+  if (!elements.formAnnouncer) return;
+  clearTimeout(announceTimer);
+  elements.formAnnouncer.textContent = "";
+  if (!message) return;
+  const labelText = control?.labels?.[0]?.textContent?.replace("*", "").trim();
+  const prefix = labelText ? `${labelText}: ` : "";
+  announceTimer = setTimeout(() => {
+    elements.formAnnouncer.textContent = `${prefix}${message}`;
+  }, 320);
+}
+
+export function setFieldValidation(control, message = "", { announce = false } = {}) {
+  if (!control) return;
+  const errorNode = control.dataset?.error ? byId(control.dataset.error) : null;
+  if (message) {
+    control.setAttribute("aria-invalid", "true");
+    linkError(control, true);
+    if (errorNode) errorNode.textContent = message;
+    if (announce) announceValidation(control, message);
+  } else {
+    control.setAttribute("aria-invalid", "false");
+    linkError(control, false);
+    if (errorNode) errorNode.textContent = "";
+    clearTimeout(announceTimer);
+    if (elements.formAnnouncer) elements.formAnnouncer.textContent = "";
+  }
+}
+
 export function clearTaskFormErrors() {
   for (const field of elements.taskForm.querySelectorAll("input, textarea, select")) {
-    field.removeAttribute("aria-invalid");
-  }
-  for (const node of elements.taskForm.querySelectorAll("[data-error-for]")) {
-    node.textContent = "";
+    setFieldValidation(field, "");
   }
   elements.taskFormError.textContent = "";
   elements.taskFormError.hidden = true;
@@ -468,10 +639,13 @@ export function showTaskFormErrors(fieldErrors = {}, generalMessage = "") {
     const field = node.dataset.errorFor;
     const message = fieldErrors[field];
     if (!message) continue;
-    node.textContent = message;
     const control = elements.taskForm.querySelector(`[name="${field}"]`);
-    control?.setAttribute("aria-invalid", "true");
-    if (!firstField && control) firstField = control;
+    if (control) {
+      setFieldValidation(control, message, { announce: false });
+      if (!firstField) firstField = control;
+    } else {
+      node.textContent = message;
+    }
   }
 
   if (generalMessage) {
@@ -510,6 +684,7 @@ export function setDeleteTarget(task) {
 export function showDeleteError(message) {
   elements.deleteError.textContent = message;
   elements.deleteError.hidden = false;
+  elements.deleteError.focus();
 }
 
 export function setDeleteBusy(busy) {
@@ -518,33 +693,95 @@ export function setDeleteBusy(busy) {
   elements.deleteCancel.disabled = busy;
 }
 
+function scheduleToastHide(delay) {
+  if (toastTimer) clearTimeout(toastTimer);
+  toastStartedAt = Date.now();
+  toastRemainingMs = delay;
+  toastTimer = setTimeout(() => {
+    hideToast();
+  }, delay);
+}
+
+export function pauseToastTimer() {
+  if (!toastTimer || toastPaused) return;
+  toastPaused = true;
+  clearTimeout(toastTimer);
+  toastTimer = null;
+  toastRemainingMs = Math.max(800, toastRemainingMs - (Date.now() - toastStartedAt));
+}
+
+export function resumeToastTimer() {
+  if (!toastPaused || elements.toast.hidden) return;
+  toastPaused = false;
+  scheduleToastHide(toastRemainingMs);
+}
+
 export function showToast(message, tone = "success") {
   if (toastTimer) {
     clearTimeout(toastTimer);
     toastTimer = null;
   }
+  toastPaused = false;
   elements.toastMessage.textContent = message;
   elements.toast.dataset.tone = tone;
-  elements.toastIconUse.setAttribute(
-    "href",
-    tone === "error" ? "#icon-alert" : "#icon-check",
-  );
+  if (tone === "error") {
+    elements.toast.setAttribute("role", "alert");
+    elements.toast.setAttribute("aria-live", "assertive");
+  } else {
+    elements.toast.setAttribute("role", "status");
+    elements.toast.setAttribute("aria-live", "polite");
+  }
+  const iconHref = tone === "error" ? "#icon-alert" : "#icon-check";
+  elements.toastIconUse.setAttribute("href", iconHref);
+  elements.toastIconUse.setAttributeNS(XLINK_NS, "xlink:href", iconHref);
   elements.toast.hidden = false;
-  toastTimer = setTimeout(() => {
-    hideToast();
-  }, 4_500);
+  scheduleToastHide(4_500);
 }
 
 export function hideToast() {
   elements.toast.hidden = true;
+  toastPaused = false;
   if (toastTimer) {
     clearTimeout(toastTimer);
     toastTimer = null;
   }
 }
 
-export function closeDialog(dialog) {
-  if (dialog?.open) dialog.close();
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+    supportsDisplayTransition = false;
+    return false;
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransition = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+}
+
+export async function closeDialog(dialog) {
+  if (!dialog?.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute("data-closing", "");
+    const animations = dialog.getAnimations?.({ subtree: true }) || [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((animation) => animation.finished)),
+        new Promise((resolve) => setTimeout(resolve, 400)),
+      ]);
+    }
+    if (!dialog.hasAttribute("data-closing")) return;
+    dialog.removeAttribute("data-closing");
+  }
+  if (dialog.open) dialog.close();
 }
 
 export { createIcon };

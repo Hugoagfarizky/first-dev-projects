@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="TaskFlow API — kelola tugas dengan frontend vanilla JavaScript, REST API Express, dan database SQLite.">
+  <meta name="description" content="TaskFlow API — kelola tugas dengan frontend vanilla JavaScript, REST API Express 5, dan database SQLite.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0f766e">
   <title>TaskFlow API — Manajemen Tugas</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230f766e'/%3E%3Cpath d='M18 33l9 9 19-22' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f766e'/%3E%3Cpath d='M18 33l9 9 19-22' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
 
   <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="icon-logo" viewBox="0 0 24 24">
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect>
       <path d="M7.5 12.5l3 3 6-7"></path>
     </symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24">
@@ -78,28 +78,56 @@
       <path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"></path>
       <path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"></path>
     </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"></path>
+      <circle cx="12" cy="12" r="2.7"></circle>
+    </symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24">
+      <rect x="3" y="4.5" width="18" height="15" rx="2"></rect>
+      <path d="M7 9.5l3 2.5-3 2.5M12 14.5h5"></path>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"></path>
+    </symbol>
   </svg>
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="/" aria-label="TaskFlow API, muat ulang halaman">
+      <a class="brand" href="./" aria-label="TaskFlow API, muat ulang halaman">
         <span class="brand-mark" aria-hidden="true">
           <svg class="icon"><use href="#icon-logo"></use></svg>
         </span>
         <span class="brand-copy">
           <span class="brand-name">TaskFlow</span>
-          <span class="brand-sub">API workspace</span>
+          <span class="brand-sub">API Workspace</span>
         </span>
       </a>
 
       <div class="header-actions">
-        <span class="api-chip" id="api-chip" data-state="loading" role="status" aria-live="polite">
-          <span class="api-dot" aria-hidden="true"></span>
-          <span id="api-status-text">Menghubungkan…</span>
-        </span>
+        <div class="api-status-group">
+          <span class="api-chip" id="api-chip" data-state="loading" role="status" aria-live="polite">
+            <span class="api-dot" aria-hidden="true"></span>
+            <span id="api-status-text">Menghubungkan…</span>
+          </span>
+          <button
+            class="icon-button api-reconnect"
+            id="api-reconnect-button"
+            type="button"
+            aria-label="Cek ulang koneksi ke REST API lokal"
+            title="Cek ulang API lokal"
+            hidden
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+          </button>
+        </div>
+
         <button class="button button-primary" id="new-task-button" type="button" aria-label="Tambah tugas baru">
           <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-          <span>Tugas baru</span>
+          <span class="button-label">Tugas baru</span>
         </button>
       </div>
     </div>
@@ -108,64 +136,80 @@
   <main class="shell" id="main-content" tabindex="-1">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">REST API + SQLite</p>
-        <h1 id="page-title">Kerja rapi, data tetap tersimpan.</h1>
+        <h1 id="page-title">TaskFlow API</h1>
         <p class="hero-description">
-          Kelola tugas dari antarmuka yang terhubung langsung ke Express API dan database SQLite.
-          Setiap perubahan benar-benar tersimpan di server.
+          Kelola tugas via Express 5 REST API dan SQLite dengan validasi skema ketat.
         </p>
       </div>
-      <div class="hero-meta" aria-label="Teknologi aplikasi">
-        <span class="meta-pill">
+      <div class="hero-meta" aria-label="Spesifikasi runtime">
+        <span class="meta-tag">
           <svg class="icon" aria-hidden="true"><use href="#icon-database"></use></svg>
           SQLite
         </span>
-        <span class="meta-pill">
+        <span class="meta-tag">
           <svg class="icon" aria-hidden="true"><use href="#icon-tasks"></use></svg>
           Express 5
         </span>
+        <span class="meta-tag meta-endpoint">/api/v1/tasks</span>
       </div>
     </section>
 
-    <section class="summary-grid" aria-label="Ringkasan tugas">
-      <article class="summary-card summary-total">
+    <section class="preview-banner" id="preview-banner" aria-label="Informasi mode preview" hidden>
+      <div class="preview-banner-copy">
+        <span class="preview-badge">Mode preview</span>
+        <p>
+          Data tersimpan di <code>localStorage</code> browser. Jalankan <code>npm start</code> secara lokal untuk SQLite penuh.
+        </p>
+      </div>
+      <div class="preview-banner-actions">
+        <button class="button button-secondary button-compact" id="preview-reset-button" type="button">
+          Reset contoh
+        </button>
+        <button class="button button-secondary button-compact" id="preview-retry-button" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+          Cek API lokal
+        </button>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Ringkasan dan filter cepat status tugas">
+      <button class="summary-card summary-total" type="button" data-status-filter="" aria-pressed="true">
         <div class="summary-top">
           <span class="summary-label">Total tugas</span>
           <span class="summary-icon" aria-hidden="true"><svg class="icon"><use href="#icon-tasks"></use></svg></span>
         </div>
-        <strong class="summary-value" id="summary-total">—</strong>
-        <p class="summary-note">Seluruh tugas di database</p>
-      </article>
-      <article class="summary-card summary-todo">
+        <strong class="summary-value" id="summary-total">0</strong>
+        <span class="summary-note">Tampilkan semua status</span>
+      </button>
+      <button class="summary-card summary-todo" type="button" data-status-filter="todo" aria-pressed="false">
         <div class="summary-top">
           <span class="summary-label">Belum mulai</span>
           <span class="summary-icon" aria-hidden="true"><svg class="icon"><use href="#icon-inbox"></use></svg></span>
         </div>
-        <strong class="summary-value" id="summary-todo">—</strong>
-        <p class="summary-note">Berstatus todo</p>
-      </article>
-      <article class="summary-card summary-progress">
+        <strong class="summary-value" id="summary-todo">0</strong>
+        <span class="summary-note">Filter status todo</span>
+      </button>
+      <button class="summary-card summary-progress" type="button" data-status-filter="in_progress" aria-pressed="false">
         <div class="summary-top">
           <span class="summary-label">Dikerjakan</span>
           <span class="summary-icon" aria-hidden="true"><svg class="icon"><use href="#icon-loader"></use></svg></span>
         </div>
-        <strong class="summary-value" id="summary-progress">—</strong>
-        <p class="summary-note">Sedang berjalan</p>
-      </article>
-      <article class="summary-card summary-done">
+        <strong class="summary-value" id="summary-progress">0</strong>
+        <span class="summary-note">Filter sedang berjalan</span>
+      </button>
+      <button class="summary-card summary-done" type="button" data-status-filter="done" aria-pressed="false">
         <div class="summary-top">
           <span class="summary-label">Selesai</span>
           <span class="summary-icon" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
         </div>
-        <strong class="summary-value" id="summary-done">—</strong>
-        <p class="summary-note">Sudah diselesaikan</p>
-      </article>
+        <strong class="summary-value" id="summary-done">0</strong>
+        <span class="summary-note">Filter tugas selesai</span>
+      </button>
     </section>
 
     <section class="workspace" id="workspace" aria-labelledby="workspace-title">
       <div class="workspace-head">
         <div>
-          <p class="eyebrow">Ruang kerja</p>
           <h2 id="workspace-title">Daftar tugas</h2>
           <p class="result-summary" id="result-summary" aria-live="polite">Memuat tugas…</p>
         </div>
@@ -180,7 +224,14 @@
           <label for="search-input">Cari judul</label>
           <div class="search-control">
             <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-            <input id="search-input" name="q" type="search" placeholder="Contoh: laporan bulanan" autocomplete="off" maxlength="100">
+            <input
+              id="search-input"
+              name="q"
+              type="search"
+              placeholder="Cari judul tugas… (tekan /)"
+              autocomplete="off"
+              maxlength="100"
+            >
           </div>
         </div>
         <div class="field">
@@ -201,7 +252,7 @@
             <option value="low">Rendah</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field field-sort">
           <label for="sort-select">Urutkan</label>
           <select id="sort-select" name="sort">
             <option value="created_at:desc">Terbaru dibuat</option>
@@ -255,7 +306,7 @@
           </div>
         </div>
 
-        <div class="task-grid" id="task-list" role="list" hidden></div>
+        <ul class="task-grid" id="task-list" hidden></ul>
 
         <nav class="pagination" id="pagination" aria-label="Navigasi halaman tugas" hidden>
           <p class="pagination-summary" id="pagination-summary"></p>
@@ -270,38 +321,90 @@
           </div>
         </nav>
       </div>
+
+      <details class="api-inspector" id="api-inspector">
+        <summary class="api-inspector-summary">
+          <span class="api-inspector-title">
+            <svg class="icon" aria-hidden="true"><use href="#icon-terminal"></use></svg>
+            <span>Inspeksi Endpoint &amp; Log Request</span>
+          </span>
+          <span class="api-inspector-chevron" aria-hidden="true">
+            <svg class="icon"><use href="#icon-chevron-down"></use></svg>
+          </span>
+        </summary>
+        <div class="api-inspector-body">
+          <div class="endpoint-list" aria-label="Daftar endpoint REST API">
+            <div class="endpoint-item"><code>GET</code><span>/api/health</span></div>
+            <div class="endpoint-item"><code>GET</code><span>/api/v1/tasks</span></div>
+            <div class="endpoint-item"><code>POST</code><span>/api/v1/tasks</span></div>
+            <div class="endpoint-item"><code>PATCH</code><span>/api/v1/tasks/:id</span></div>
+            <div class="endpoint-item"><code>DELETE</code><span>/api/v1/tasks/:id</span></div>
+          </div>
+          <div class="api-log-wrap">
+            <p class="api-log-heading">Aktivitas sesi terbaru</p>
+            <ul class="api-log-list" id="api-log-list">
+              <li class="api-log-empty">Belum ada aktivitas permintaan tercatat.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <p><strong>TaskFlow API</strong> — frontend vanilla JavaScript, Express, dan SQLite.</p>
-      <p class="footer-note">Data tersimpan di server lokal. Tidak ada akun, sinkronisasi cloud, atau autentikasi.</p>
+      <p><strong>TaskFlow API</strong>: frontend vanilla JavaScript, Express 5, dan SQLite.</p>
+      <p class="footer-note">Persistensi SQLite berjalan di server lokal; hosting statis memakai penyimpanan preview browser.</p>
     </div>
   </footer>
 
   <dialog class="modal" id="task-dialog" aria-labelledby="task-dialog-title">
     <form class="modal-card" id="task-form" novalidate>
       <div class="modal-head">
-        <div>
-          <p class="eyebrow" id="task-dialog-eyebrow">Tugas baru</p>
-          <h2 id="task-dialog-title">Tambah tugas</h2>
-        </div>
+        <h2 id="task-dialog-title">Tambah tugas</h2>
         <button class="icon-button" type="button" data-close-dialog="task-dialog" aria-label="Tutup formulir tugas">
           <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
         </button>
       </div>
 
+      <div class="dirty-confirm" id="dirty-confirm" role="region" aria-labelledby="dirty-confirm-title" hidden>
+        <div class="dirty-confirm-copy">
+          <strong id="dirty-confirm-title">Perubahan belum disimpan</strong>
+          <p>Draf pada formulir ini akan hilang jika dialog ditutup sekarang.</p>
+        </div>
+        <div class="dirty-confirm-actions">
+          <button class="button button-secondary button-compact" id="dirty-keep" type="button">Lanjutkan edit</button>
+          <button class="button button-danger button-compact" id="dirty-discard" type="button">Buang perubahan</button>
+        </div>
+      </div>
+
       <div class="modal-body">
         <div class="field">
           <label for="task-title">Judul <span class="required-mark" aria-hidden="true">*</span></label>
-          <input id="task-title" name="title" type="text" maxlength="200" required autocomplete="off" aria-describedby="task-title-error">
+          <input
+            id="task-title"
+            name="title"
+            type="text"
+            maxlength="200"
+            required
+            autocomplete="off"
+            aria-invalid="false"
+            data-error="task-title-error"
+          >
           <p class="field-error" id="task-title-error" data-error-for="title"></p>
         </div>
 
         <div class="field">
           <label for="task-description">Deskripsi <span class="optional">(opsional)</span></label>
-          <textarea id="task-description" name="description" rows="4" maxlength="2000" aria-describedby="task-description-hint task-description-error"></textarea>
+          <textarea
+            id="task-description"
+            name="description"
+            rows="4"
+            maxlength="2000"
+            aria-invalid="false"
+            aria-describedby="task-description-hint"
+            data-error="task-description-error"
+          ></textarea>
           <div class="field-meta">
             <span id="task-description-hint">Konteks singkat agar tugas mudah dikerjakan.</span>
             <span id="description-count">0/2000</span>
@@ -312,7 +415,12 @@
         <div class="form-grid">
           <div class="field">
             <label for="task-status">Status</label>
-            <select id="task-status" name="status" aria-describedby="task-status-error">
+            <select
+              id="task-status"
+              name="status"
+              aria-invalid="false"
+              data-error="task-status-error"
+            >
               <option value="todo">Belum mulai</option>
               <option value="in_progress">Dikerjakan</option>
               <option value="done">Selesai</option>
@@ -321,7 +429,12 @@
           </div>
           <div class="field">
             <label for="task-priority">Prioritas</label>
-            <select id="task-priority" name="priority" aria-describedby="task-priority-error">
+            <select
+              id="task-priority"
+              name="priority"
+              aria-invalid="false"
+              data-error="task-priority-error"
+            >
               <option value="low">Rendah</option>
               <option value="medium" selected>Sedang</option>
               <option value="high">Tinggi</option>
@@ -332,8 +445,17 @@
 
         <div class="field">
           <label for="task-due-date">Tenggat <span class="optional">(opsional)</span></label>
-          <input id="task-due-date" name="due_date" type="date" min="1900-01-01" max="2200-12-31" aria-describedby="task-due-date-error">
-          <p class="field-hint">Disimpan sebagai tanggal kalender lokal, bukan timestamp.</p>
+          <input
+            id="task-due-date"
+            name="due_date"
+            type="date"
+            min="1900-01-01"
+            max="2200-12-31"
+            aria-invalid="false"
+            aria-describedby="task-due-date-hint"
+            data-error="task-due-date-error"
+          >
+          <p class="field-hint" id="task-due-date-hint">Disimpan sebagai tanggal kalender lokal, bukan timestamp.</p>
           <p class="field-error" id="task-due-date-error" data-error-for="due_date"></p>
         </div>
 
@@ -347,14 +469,82 @@
     </form>
   </dialog>
 
+  <dialog class="modal" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="detail-head-copy">
+          <div class="detail-badges">
+            <span class="priority-badge" id="detail-priority">Sedang</span>
+            <span class="detail-status-badge" id="detail-status">Belum mulai</span>
+          </div>
+          <h2 id="detail-title">Detail tugas</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="detail-dialog" aria-label="Tutup detail tugas">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body detail-body">
+        <div class="detail-description-block">
+          <p class="detail-section-label">Deskripsi</p>
+          <p class="detail-description" id="detail-description"></p>
+        </div>
+
+        <dl class="detail-meta-grid">
+          <div class="detail-meta-item">
+            <dt>Tenggat</dt>
+            <dd id="detail-due">-</dd>
+          </div>
+          <div class="detail-meta-item">
+            <dt>Dibuat</dt>
+            <dd id="detail-created">-</dd>
+          </div>
+          <div class="detail-meta-item">
+            <dt>Terakhir diubah</dt>
+            <dd id="detail-updated">-</dd>
+          </div>
+          <div class="detail-meta-item">
+            <dt>ID Resource</dt>
+            <dd class="detail-id-row">
+              <code id="detail-id">-</code>
+              <button class="icon-button detail-copy-btn" id="detail-copy-id" type="button" aria-label="Salin ID lengkap tugas">
+                <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+              </button>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="modal-actions detail-actions">
+        <button class="button button-danger-ghost" id="detail-delete" type="button">Hapus</button>
+        <div class="detail-actions-right">
+          <button class="button button-secondary" type="button" data-close-dialog="detail-dialog">Tutup</button>
+          <button class="button button-primary" id="detail-edit" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
+            Edit tugas
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="modal modal-small" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-copy">
     <div class="modal-card">
-      <div class="delete-symbol" aria-hidden="true">
-        <svg class="icon"><use href="#icon-trash"></use></svg>
+      <div class="modal-head">
+        <div class="delete-head-title">
+          <span class="delete-symbol" aria-hidden="true">
+            <svg class="icon"><use href="#icon-trash"></use></svg>
+          </span>
+          <h2 id="delete-title">Hapus tugas?</h2>
+        </div>
+        <button class="icon-button" type="button" id="delete-close" aria-label="Tutup konfirmasi hapus">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
       </div>
-      <h2 id="delete-title">Hapus tugas?</h2>
-      <p class="delete-copy" id="delete-copy">Tugas ini akan dihapus permanen dari database.</p>
-      <p class="form-error" id="delete-error" role="alert" hidden></p>
+      <div class="modal-body">
+        <p class="delete-copy" id="delete-copy">Tugas ini akan dihapus permanen dari database.</p>
+        <p class="form-error delete-error" id="delete-error" role="alert" tabindex="-1" hidden></p>
+      </div>
       <div class="modal-actions">
         <button class="button button-secondary" id="delete-cancel" type="button">Batal</button>
         <button class="button button-danger" id="delete-confirm" type="button">Hapus tugas</button>
@@ -362,7 +552,9 @@
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <div class="visually-hidden" id="form-announcer" aria-live="polite"></div>
+
+  <div class="toast" id="toast" hidden>
     <span class="toast-icon" aria-hidden="true">
       <svg class="icon"><use id="toast-icon-use" href="#icon-check"></use></svg>
     </span>
