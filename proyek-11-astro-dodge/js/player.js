@@ -87,17 +87,17 @@ export class Player {
   ensureGradients(context) {
     if (!this.bodyGradient) {
       const bodyGradient = context.createLinearGradient(0, -24, 0, 18);
-      bodyGradient.addColorStop(0, "#f0f9ff");
-      bodyGradient.addColorStop(0.38, "#6eeaff");
-      bodyGradient.addColorStop(1, "#187aa8");
+      bodyGradient.addColorStop(0, "#faf8f2");
+      bodyGradient.addColorStop(0.45, "#e6e1d6");
+      bodyGradient.addColorStop(1, "#b6afa1");
       this.bodyGradient = bodyGradient;
     }
 
     if (!this.glowGradient) {
-      const glowGradient = context.createRadialGradient(0, 2, 4, 0, 2, 32);
-      glowGradient.addColorStop(0, "rgba(76, 232, 255, 0.28)");
-      glowGradient.addColorStop(0.6, "rgba(76, 232, 255, 0.08)");
-      glowGradient.addColorStop(1, "rgba(76, 232, 255, 0)");
+      const glowGradient = context.createRadialGradient(0, 6, 4, 0, 6, 32);
+      glowGradient.addColorStop(0, "rgba(239, 91, 37, 0.24)");
+      glowGradient.addColorStop(0.55, "rgba(255, 170, 51, 0.08)");
+      glowGradient.addColorStop(1, "rgba(255, 170, 51, 0)");
       this.glowGradient = glowGradient;
     }
   }
@@ -105,20 +105,20 @@ export class Player {
   draw(context, visualTime, reducedMotion) {
     this.ensureGradients(context);
 
-    const baseFlame = this.isMoving ? 13 : 9;
+    const baseFlame = this.isMoving ? 14 : 9.5;
     const flameLength = reducedMotion ? baseFlame : baseFlame + Math.sin(visualTime * 18) * 3.5;
 
     context.save();
     context.translate(this.x, this.y);
     context.rotate(this.tilt);
 
-    // Lightweight radial ship halo (replaces expensive per-frame shadowBlur)
+    // Subtle warm thruster illumination
     context.fillStyle = this.glowGradient;
     context.beginPath();
-    context.arc(0, 2, 32, 0, Math.PI * 2);
+    context.arc(0, 6, 32, 0, Math.PI * 2);
     context.fill();
 
-    // Primary delta hull
+    // Primary Apollo ceramic delta hull
     context.beginPath();
     context.moveTo(0, -PLAYER_HEIGHT / 2);
     context.lineTo(PLAYER_WIDTH / 2, PLAYER_HEIGHT / 2 - 8);
@@ -128,44 +128,61 @@ export class Player {
 
     context.fillStyle = this.bodyGradient;
     context.fill();
-    context.strokeStyle = "rgba(218, 250, 255, 0.85)";
-    context.lineWidth = 1.25;
-    context.stroke();
-
-    // Wing telemetry trim lines
-    context.beginPath();
-    context.moveTo(-4, -10);
-    context.lineTo(-14, 11);
-    context.moveTo(4, -10);
-    context.lineTo(14, 11);
-    context.strokeStyle = "rgba(4, 19, 29, 0.35)";
+    context.strokeStyle = "rgba(255, 255, 255, 0.85)";
     context.lineWidth = 1.2;
     context.stroke();
 
-    // Cockpit canopy
+    // Safety Orange nose-cone chevron
     context.beginPath();
-    context.ellipse(0, -4, 4.8, 7.6, 0, 0, Math.PI * 2);
-    context.fillStyle = "#061421";
+    context.moveTo(0, -PLAYER_HEIGHT / 2);
+    context.lineTo(6.8, -10.5);
+    context.lineTo(-6.8, -10.5);
+    context.closePath();
+    context.fillStyle = "#ef5b25";
     context.fill();
-    context.strokeStyle = "rgba(186, 246, 255, 0.78)";
+
+    // Wing telemetry trim lines
+    context.beginPath();
+    context.moveTo(-6.2, -9.5);
+    context.lineTo(-14.5, 11);
+    context.moveTo(6.2, -9.5);
+    context.lineTo(14.5, 11);
+    context.strokeStyle = "rgba(24, 27, 32, 0.34)";
+    context.lineWidth = 1.25;
+    context.stroke();
+
+    // Matte charcoal cockpit canopy
+    context.beginPath();
+    context.ellipse(0, -3.5, 4.6, 7.2, 0, 0, Math.PI * 2);
+    context.fillStyle = "#15191f";
+    context.fill();
+    context.strokeStyle = "rgba(244, 241, 234, 0.72)";
     context.lineWidth = 1;
     context.stroke();
 
-    // Outer amber flame + bright core
+    // Multi-stage booster flame (Safety Orange -> Amber -> Cream core)
     context.beginPath();
-    context.moveTo(-5.2, 16.5);
+    context.moveTo(-5.4, 16.5);
     context.lineTo(0, 16.5 + flameLength);
-    context.lineTo(5.2, 16.5);
+    context.lineTo(5.4, 16.5);
     context.closePath();
-    context.fillStyle = "#ffbe55";
+    context.fillStyle = "#ef5b25";
     context.fill();
 
     context.beginPath();
-    context.moveTo(-2.4, 16.5);
-    context.lineTo(0, 16.5 + flameLength * 0.55);
-    context.lineTo(2.4, 16.5);
+    context.moveTo(-3.4, 16.5);
+    context.lineTo(0, 16.5 + flameLength * 0.75);
+    context.lineTo(3.4, 16.5);
     context.closePath();
-    context.fillStyle = "#fff5d6";
+    context.fillStyle = "#ffbe42";
+    context.fill();
+
+    context.beginPath();
+    context.moveTo(-1.8, 16.5);
+    context.lineTo(0, 16.5 + flameLength * 0.42);
+    context.lineTo(1.8, 16.5);
+    context.closePath();
+    context.fillStyle = "#fff7db";
     context.fill();
 
     context.restore();

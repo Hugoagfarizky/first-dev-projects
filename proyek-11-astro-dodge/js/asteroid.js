@@ -1,19 +1,19 @@
 const ASTEROID_PALETTES = [
   {
-    base: "#536076",
-    highlight: "#899ab5",
-    shadow: "#242c3b",
-    rim: "rgba(208, 226, 250, 0.44)",
-    crater: "rgba(15, 20, 32, 0.44)",
-    craterRim: "rgba(182, 202, 232, 0.18)",
+    base: "#69635c",
+    highlight: "#9e968c",
+    shadow: "#2e2b28",
+    rim: "rgba(244, 241, 234, 0.42)",
+    crater: "rgba(18, 16, 15, 0.46)",
+    craterRim: "rgba(218, 211, 200, 0.2)",
   },
   {
-    base: "#63626a",
-    highlight: "#94929a",
-    shadow: "#2b2c34",
-    rim: "rgba(226, 224, 230, 0.4)",
-    crater: "rgba(20, 20, 26, 0.44)",
-    craterRim: "rgba(202, 200, 208, 0.16)",
+    base: "#7a6657",
+    highlight: "#b39782",
+    shadow: "#362c25",
+    rim: "rgba(248, 234, 218, 0.4)",
+    crater: "rgba(24, 18, 14, 0.46)",
+    craterRim: "rgba(226, 204, 184, 0.18)",
   },
 ];
 
@@ -94,19 +94,19 @@ export class Asteroid {
     if (isImpact) {
       context.beginPath();
       context.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
-      context.strokeStyle = "rgba(255, 104, 125, 0.85)";
+      context.strokeStyle = "rgba(255, 90, 54, 0.88)";
       context.lineWidth = 2;
       context.stroke();
     }
 
     context.rotate(this.rotation);
 
-    // Base rocky body
+    // Base lunar basalt / ochre meteoroid silhouette
     this.traceOutline(context);
     context.fillStyle = palette.shadow;
     context.fill();
 
-    // Lit upper-left facet clipped inside asteroid silhouette
+    // Sunlit upper-left rock face clipped inside silhouette
     context.save();
     context.clip();
 
@@ -141,7 +141,7 @@ export class Asteroid {
 
     // Crisp outer rim
     this.traceOutline(context);
-    context.strokeStyle = isImpact ? "#ff687d" : palette.rim;
+    context.strokeStyle = isImpact ? "#ff5a36" : palette.rim;
     context.lineWidth = isImpact ? 1.8 : 1.2;
     context.stroke();
 

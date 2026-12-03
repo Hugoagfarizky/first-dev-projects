@@ -1,8 +1,8 @@
 # Project 11 — Astro Dodge
 
-Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. The ship sits at the bottom of the arena, asteroids fall from the top, and the player must survive as long as possible to increase the score.
+Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. Styled after **NASA 70s / Braun Industrial Hardware**, it pairs a cool matte aluminum-ceramic console casing and International Safety Orange tactile buttons with a recessed dark flight-scope Canvas display.
 
-This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — ship, asteroids, stars, planets, particles, and the inline SVG Orbital Interceptor emblem — are rendered directly in the browser without external assets.
+This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — Apollo ceramic shuttle, lunar basalt & ochre meteoroids, stars, ringed planet, particles, calibration reticles, and the inline SVG flight-patch emblem — are rendered directly in the browser without external assets.
 
 ## Learning goals
 
@@ -16,14 +16,14 @@ This game was built as an exercise in building a 2D game without frameworks, a g
 
 ## Gameplay features
 
-- The ship moves horizontally at the bottom of the arena with subtle lateral banking and reactive thruster flame, and cannot leave the bounds.
-- Asteroids spawn from the top with varying position, size, speed, and rocky/iron palette variants, with lightweight anti-clustering across consecutive spawns.
-- Spawn interval shortens and speed increases gradually during the first ~75 seconds, surfaced in the HUD as hazard wave level (`Lv 1` to `Lv 5`).
+- The Apollo ceramic shuttle moves horizontally at the bottom of the flight scope with subtle lateral banking and a multi-stage booster flame, and cannot leave the bounds.
+- Lunar basalt and ferrous ochre meteoroids spawn from the top with varying position, size, and speed, with lightweight anti-clustering across consecutive spawns.
+- Spawn interval shortens and speed increases gradually during the first ~75 seconds, surfaced in the unified digital HUD readout as hazard wave level (`Lv 1` to `Lv 5`).
 - Asteroids that pass the bottom of the arena are removed from the object list.
 - The number of active asteroids is capped at 26 so objects cannot pile up without limit.
 - Score increases by 10 points per second of survival.
 - The opening menu renders an ambient space patrol scene (static when `prefers-reduced-motion` is enabled).
-- A collision ends the game, highlights the colliding asteroid and impact ring, and shows the final score, survival duration, peak wave level, and record status.
+- A collision ends the game, highlights the colliding asteroid and crosshair impact ring, and shows the final score, survival duration, peak wave level, and record status.
 - The high score is stored in `localStorage` (`astroDodgeHighScore`) and is only updated on game over if the new score is higher.
 - Pause stops the simulation and the score; restart reuses the same loop instead of creating a new one.
 - An inactive tab automatically pauses the game.
@@ -34,8 +34,8 @@ This game was built as an exercise in building a 2D game without frameworks, a g
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move left | `ArrowLeft` or `A` | **Kiri** button |
-| Move right | `ArrowRight` or `D` | **Kanan** button |
+| Move left | `ArrowLeft` or `A` | **Kiri** rocker button |
+| Move right | `ArrowRight` or `D` | **Kanan** rocker button |
 | Pause / resume | `P` or `Escape` (works even while focus is on **Lanjutkan**), or `Space` when focus is on the arena | **Jeda** / **Lanjutkan** button |
 | Start / play again | `Enter` or `Space` when focus is not on another interactive button, or **Mulai permainan** / **Main lagi** | Same button |
 
@@ -43,8 +43,8 @@ The movement keys do not move the ship when focus is on an interactive button. W
 
 ## Tech stack
 
-- HTML5 (inline SVG brand emblem & favicon, semantic landmarks, skip link, `inert`)
-- CSS3 (Orbital Cockpit Telemetry tokens, `dvh` viewport sizing, `@media (forced-colors: active)`)
+- HTML5 (inline SVG flight-patch logo & favicon, semantic landmarks, skip link, `inert`)
+- CSS3 (NASA 70s / Braun aluminum-ceramic light chassis + recessed dark scope tokens, `dvh` viewport sizing, `@media (forced-colors: active)`)
 - Vanilla JavaScript with ES Modules
 - Canvas 2D API
 - `requestAnimationFrame`
@@ -67,12 +67,12 @@ proyek-11-astro-dodge/
     └── collision.js
 ```
 
-- `index.html`: UI structure, inline SVG logo & favicon, skip link, canvas, modal overlay cards, HUD (`Skor`, `Rekor`, `Gelombang`), and SVG touch buttons.
-- `style.css`: Orbital Cockpit Telemetry theme, responsive `dvh` layout, crisp non-capsule control geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
+- `index.html`: hardware console markup, inline SVG flight-patch logo & favicon, skip link, canvas, dialog overlays, unified telemetry HUD (`Skor`, `Rekor`, `Gelombang`), and SVG rocker touch buttons.
+- `style.css`: NASA 70s / Braun Industrial Hardware theme, responsive `dvh` layout, crisp tactile button geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
 - `js/app.js`: DOM references, keyboard/pointer input, overlay focus isolation, UI state, high score in `localStorage`, resize, and visibility handling.
-- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, spawning, score, hazard wave level, impact marker, cached background gradients, and rendering.
-- `js/player.js`: position, movement bounds, banking tilt, hitbox, cached ship gradients, and drawing.
-- `js/asteroid.js`: rocky/iron palette variants, layered polygon shading, rotation, impact highlight, and cleanup.
+- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
+- `js/player.js`: position, movement bounds, banking tilt, hitbox, cached ceramic shuttle gradients, and multi-stage thruster drawing.
+- `js/asteroid.js`: lunar basalt & ferrous ochre palette variants, layered polygon shading, rotation, impact highlight, and cleanup.
 - `js/collision.js`: clamp helper, circle-vs-rectangle detection, and player-asteroid collision.
 
 ## Running
@@ -122,7 +122,7 @@ Collision checks run on every 1/120-second fixed step. Asteroids that leave the 
 - Skip link at the start of the document jumps directly to the game stage.
 - Inline SVG logo and button icons use `aria-hidden="true"` and `focusable="false"`, while controls carry explicit Indonesian labels.
 - Active modal overlays apply `role="dialog"` / `aria-modal="true"`, isolate `#game-canvas` (`tabIndex = -1`), and set `inert` on touch controls.
-- `#game-canvas:focus-visible` uses a CSS `outline` (rather than `box-shadow`) plus `@media (forced-colors: active)` rules so focus stays visible in Windows High Contrast Mode.
+- `#game-canvas:focus-visible` uses a high-contrast `outline` (rather than `box-shadow`) plus `@media (forced-colors: active)` rules so focus stays visible in Windows High Contrast Mode.
 - Game state is announced through `#live-status` (`role="status"` / `aria-live="polite"`) on start, pause, resume, and game over without spamming score frames.
 - Dynamic text is written with `textContent`; there is no use of `innerHTML`.
 - `localStorage` is wrapped in `try/catch` so storage failures do not stop the game.
@@ -133,24 +133,26 @@ Verification was run on 3 December 2026 after the final code and style edits usi
 
 - Node.js `v24.21.0` (`node --check` on all 5 JS modules + CDP headless verification scripts)
 - Python `3.14.8` + Pillow `13.0.0` (WebP preview encoding)
+- Impeccable mechanical detector (`impeccable detect --json --changed`)
 - Google Chrome in headless mode with isolated temporary profiles
 - Emulated `prefers-reduced-motion: reduce` and `forced-colors: active`
 - Desktop viewports `1440×900`, `1280×800`, and `1280×720`, tablet `768×1024`, and mobile `390×844` and `320×568`
 
-Observed results (32 automated checks passed across both verification runs, plus `node --check` on all 5 modules):
+Observed results (32 automated browser checks passed across both verification runs, plus `node --check` on all 5 modules):
 
 - `node --check` passed on `app.js`, `game.js`, `player.js`, `asteroid.js`, and `collision.js`.
+- `impeccable detect` reported zero contrast, cramped-padding, grid-background, cream-palette, or border-accent-on-rounded warnings on `proyek-11-astro-dodge` after the final CSS pass.
 - Zero console/runtime exceptions and zero failed HTTP requests (`4xx`/`5xx`).
-- Inline SVG logo, data-URI SVG favicon, and ambient menu canvas rendering verified visually and via pixel check.
+- Inline SVG flight-patch logo, data-URI SVG favicon, and ambient menu canvas rendering verified visually and via pixel check.
 - Zero `999px` capsule radii on buttons or status badges; all UI/micro font sizes measured `>= 12px`.
-- Zero horizontal overflow across `1440×900`, `1280×800`, `1280×720`, `768×1024`, `390×844`, and `320×568`, with complete first-viewport fit at `1280×800` (`footerBottom=782 <= 800`) and `1280×720` (`footerBottom=702 <= 720`).
+- Zero horizontal overflow across `1440×900`, `1280×800`, `1280×720`, `768×1024`, `390×844`, and `320×568`, with complete first-viewport fit at `1280×800` (`footerBottom=784 <= 800`) and `1280×720` (`footerBottom=704 <= 720`).
 - First `Tab` focuses `.skip-link`; `#game-canvas` has `tabIndex === -1` while overlays are open and `tabIndex === 0` during `playing`.
 - **Mulai permainan** and `Enter` key both transition from `menu` to `playing`; `ArrowRight` shifts ship horizontal centroid; `ArrowLeft` while focused on **Jeda** leaves ship centroid unchanged.
 - **Jeda** and `P` pause the game, freeze score, and focus **Lanjutkan**; pressing `Escape` or `P` while focus is on **Lanjutkan** resumes to `playing`.
-- Simulated `visibilitychange` (`hidden`) auto-pauses the game; **Ulangi misi** resets score and level and restarts cleanly with a single `requestAnimationFrame` loop (`after/before` frame ratio `0.97`).
+- Simulated `visibilitychange` (`hidden`) auto-pauses the game; **Ulangi misi** resets score and level and restarts cleanly with a single `requestAnimationFrame` loop (`after/before` frame ratio `1.0`).
 - Mobile touch buttons (`390×844`) measure `166×58px` with `12px` gap; pointer press toggles `.is-pressed` and moves the ship left.
 - Deterministic collision check on `Game` verified transition to `gameover`, level progression (`Lv 2` at 20 s), `onGameOver` summary payload, and impact marker state; `localStorage` key `astroDodgeHighScore` persisted across page reload.
-- `prefers-reduced-motion: reduce` keeps non-motion CSS transitions (`0.15s`) active instead of a global `0.01ms` kill.
+- `prefers-reduced-motion: reduce` keeps non-motion CSS transitions (`0.14s`) active instead of a global `0.01ms` kill.
 
 ## Unresolved limitations
 
