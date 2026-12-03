@@ -1,10 +1,58 @@
 /**
- * High-DPI Canvas renderers for:
- * 1) OscilloscopeChart: real-time Tokens/s and Tunnel RTT dual-trace oscilloscope.
- * 2) RadarTopologyCanvas: 4-node orbital signal relay & animated packet bursts.
+ * High-DPI Canvas renderers adapted for Modern Light & Executive Dark themes:
+ * 1) OscilloscopeChart: smooth dual-trace Tokens/s & Tunnel RTT chart.
+ * 2) RadarTopologyCanvas: 4-node edge relay mesh with curved packet paths.
  */
 
 const REDUCED_MOTION_QUERY = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function getChartPalette() {
+  const isDark = document.documentElement.dataset.theme === "dark";
+  if (isDark) {
+    return {
+      isDark: true,
+      grid: "rgba(255, 255, 255, 0.06)",
+      axisLine: "rgba(255, 255, 255, 0.14)",
+      label: "#71717a",
+      primary: "#3b82f6",
+      primaryGlow: "rgba(59, 130, 246, 0.25)",
+      primaryFade: "rgba(59, 130, 246, 0.01)",
+      secondary: "#10b981",
+      crosshair: "rgba(255, 255, 255, 0.28)",
+      dotCenter: "#fafafa",
+      ring: "rgba(255, 255, 255, 0.08)",
+      ringOuter: "rgba(59, 130, 246, 0.25)",
+      link: "rgba(161, 161, 170, 0.24)",
+      hubBg: "#18181b",
+      hubStroke: "#3b82f6",
+      hubText: "#fafafa",
+      pillBg: "#18181b",
+      pillBorder: "rgba(255, 255, 255, 0.14)",
+      pillText: "#fafafa",
+    };
+  }
+  return {
+    isDark: false,
+    grid: "rgba(15, 23, 42, 0.06)",
+    axisLine: "rgba(15, 23, 42, 0.14)",
+    label: "#64748b",
+    primary: "#2563eb",
+    primaryGlow: "rgba(37, 99, 235, 0.18)",
+    primaryFade: "rgba(37, 99, 235, 0.01)",
+    secondary: "#059669",
+    crosshair: "rgba(15, 23, 42, 0.25)",
+    dotCenter: "#0f172a",
+    ring: "rgba(15, 23, 42, 0.07)",
+    ringOuter: "rgba(37, 99, 235, 0.18)",
+    link: "rgba(100, 116, 139, 0.24)",
+    hubBg: "#ffffff",
+    hubStroke: "#2563eb",
+    hubText: "#0f172a",
+    pillBg: "#ffffff",
+    pillBorder: "#cbd5e1",
+    pillText: "#0f172a",
+  };
+}
 
 function fitCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
@@ -21,6 +69,18 @@ function fitCanvas(canvas) {
   return { ctx, width: rect.width, height: rect.height };
 }
 
+function traceSmoothCurve(ctx, points) {
+  if (points.length === 0) return;
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const midX = (points[i].x + points[i + 1].x) / 2;
+    const midY = (points[i].y + points[i + 1].y) / 2;
+    ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+  }
+  const last = points[points.length - 1];
+  ctx.lineTo(last.x, last.y);
+}
+
 export class OscilloscopeChart {
   constructor(canvas, readoutEl) {
     this.canvas = canvas;
@@ -29,13 +89,11 @@ export class OscilloscopeChart {
     this.windowSize = 60;
     this.samples = [];
     this.hoverIndex = null;
-    this.needsDraw = true;
 
     this.#seedInitialSamples();
     this.#bindEvents();
 
     this.resizeObserver = new ResizeObserver(() => {
-      this.needsDraw = true;
       this.draw(performance.now());
     });
     this.resizeObserver.observe(this.canvas);
@@ -45,8 +103,8 @@ export class OscilloscopeChart {
     const now = Date.now();
     for (let i = this.maxSamples - 1; i >= 0; i -= 1) {
       const wave = Math.sin(i * 0.24) * 18 + Math.cos(i * 0.11) * 11;
-      const tps = Math.max(25, Math.round((138 + wave + (Math.random() - 0.5) * 12) * 10) / 10);
-      const rtt = Math.max(11, Math.round(19 + Math.sin(i * 0.19) * 3 + (Math.random() - 0.5) * 3));
+      const tps = Math.max(25, Math.round((138 + wave + (Math.random() - 0.5) * 10) * 10) / 10);
+      const rtt = Math.max(11, Math.round(19 + Math.sin(i * 0.19) * 3 + (Math.random() - 0.5) * 2.5));
       this.samples.push({ tps, rtt, ts: now - i * 1000 });
     }
   }
@@ -54,20 +112,18 @@ export class OscilloscopeChart {
   #bindEvents() {
     this.canvas.addEventListener("pointermove", (e) => {
       const rect = this.canvas.getBoundingClientRect();
-      const padLeft = 42;
-      const padRight = 14;
+      const padLeft = 44;
+      const padRight = 16;
       const plotW = Math.max(1, rect.width - padLeft - padRight);
       const relX = Math.min(Math.max(e.clientX - rect.left - padLeft, 0), plotW);
       const visibleCount = Math.min(this.windowSize, this.samples.length);
       if (visibleCount < 2) return;
       this.hoverIndex = Math.round((relX / plotW) * (visibleCount - 1));
-      this.needsDraw = true;
     });
 
     this.canvas.addEventListener("pointerleave", () => {
       this.hoverIndex = null;
       if (this.readoutEl) this.readoutEl.hidden = true;
-      this.needsDraw = true;
     });
   }
 
@@ -75,7 +131,6 @@ export class OscilloscopeChart {
     this.windowSize = seconds;
     this.hoverIndex = null;
     if (this.readoutEl) this.readoutEl.hidden = true;
-    this.needsDraw = true;
   }
 
   pushSample(tps, rtt) {
@@ -83,34 +138,48 @@ export class OscilloscopeChart {
     if (this.samples.length > this.maxSamples) {
       this.samples.shift();
     }
-    this.needsDraw = true;
+  }
+
+  getSummary() {
+    const slice = this.samples.slice(-this.windowSize);
+    if (slice.length === 0) return { peakTps: 0, avgRtt: 0 };
+    let peakTps = 0;
+    let sumRtt = 0;
+    for (const pt of slice) {
+      if (pt.tps > peakTps) peakTps = pt.tps;
+      sumRtt += pt.rtt;
+    }
+    return {
+      peakTps,
+      avgRtt: Math.round(sumRtt / slice.length),
+    };
   }
 
   draw(nowMs) {
     const fit = fitCanvas(this.canvas);
     if (!fit) return;
     const { ctx, width, height } = fit;
+    const pal = getChartPalette();
 
-    const padTop = 18;
-    const padBottom = 26;
-    const padLeft = 42;
+    const padTop = 20;
+    const padBottom = 28;
+    const padLeft = 44;
     const padRight = 16;
     const plotW = Math.max(10, width - padLeft - padRight);
     const plotH = Math.max(10, height - padTop - padBottom);
 
     ctx.clearRect(0, 0, width, height);
 
-    // Grid lines & Y-axis labels
     const maxTps = 280;
     const maxRtt = 70;
     const rows = 4;
 
-    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.font = '500 10.5px "JetBrains Mono", monospace';
     ctx.textBaseline = "middle";
 
     for (let r = 0; r <= rows; r += 1) {
       const y = padTop + (plotH * r) / rows;
-      ctx.strokeStyle = r === rows ? "rgba(148, 163, 184, 0.25)" : "rgba(148, 163, 184, 0.1)";
+      ctx.strokeStyle = r === rows ? pal.axisLine : pal.grid;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padLeft, y);
@@ -118,24 +187,24 @@ export class OscilloscopeChart {
       ctx.stroke();
 
       const labelVal = Math.round(maxTps - (maxTps * r) / rows);
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = pal.label;
       ctx.textAlign = "right";
-      ctx.fillText(String(labelVal), padLeft - 7, y);
+      ctx.fillText(String(labelVal), padLeft - 8, y);
     }
 
     const cols = 6;
     for (let c = 0; c <= cols; c += 1) {
       const x = padLeft + (plotW * c) / cols;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.strokeStyle = pal.grid;
       ctx.beginPath();
       ctx.moveTo(x, padTop);
       ctx.lineTo(x, padTop + plotH);
       ctx.stroke();
 
       const secOffset = Math.round(((cols - c) / cols) * this.windowSize);
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = pal.label;
       ctx.textAlign = c === cols ? "right" : "center";
-      ctx.fillText(secOffset === 0 ? "NOW" : `-${secOffset}s`, x, height - 10);
+      ctx.fillText(secOffset === 0 ? "Now" : `-${secOffset}s`, x, height - 11);
     }
 
     const slice = this.samples.slice(-this.windowSize);
@@ -145,84 +214,86 @@ export class OscilloscopeChart {
     const getTpsY = (v) => padTop + plotH - Math.min(1, Math.max(0, v / maxTps)) * plotH;
     const getRttY = (v) => padTop + plotH - Math.min(1, Math.max(0, v / maxRtt)) * plotH;
 
-    // Area gradient under Tokens/s
+    const tpsPoints = slice.map((pt, i) => ({ x: getX(i), y: getTpsY(pt.tps) }));
+    const rttPoints = slice.map((pt, i) => ({ x: getX(i), y: getRttY(pt.rtt) }));
+
+    // Soft gradient fill under primary trace
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, "rgba(34, 211, 238, 0.28)");
-    grad.addColorStop(1, "rgba(34, 211, 238, 0.01)");
+    grad.addColorStop(0, pal.primaryGlow);
+    grad.addColorStop(1, pal.primaryFade);
 
     ctx.beginPath();
-    ctx.moveTo(getX(0), padTop + plotH);
-    slice.forEach((pt, i) => ctx.lineTo(getX(i), getTpsY(pt.tps)));
-    ctx.lineTo(getX(slice.length - 1), padTop + plotH);
+    ctx.moveTo(tpsPoints[0].x, padTop + plotH);
+    ctx.lineTo(tpsPoints[0].x, tpsPoints[0].y);
+    for (let i = 1; i < tpsPoints.length - 1; i += 1) {
+      const midX = (tpsPoints[i].x + tpsPoints[i + 1].x) / 2;
+      const midY = (tpsPoints[i].y + tpsPoints[i + 1].y) / 2;
+      ctx.quadraticCurveTo(tpsPoints[i].x, tpsPoints[i].y, midX, midY);
+    }
+    const lastTpsPt = tpsPoints[tpsPoints.length - 1];
+    ctx.lineTo(lastTpsPt.x, lastTpsPt.y);
+    ctx.lineTo(lastTpsPt.x, padTop + plotH);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Primary trace: Tokens/s (cyan)
+    // Primary smooth line (Tokens/s)
     ctx.beginPath();
-    slice.forEach((pt, i) => {
-      const x = getX(i);
-      const y = getTpsY(pt.tps);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 2;
+    traceSmoothCurve(ctx, tpsPoints);
+    ctx.strokeStyle = pal.primary;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Secondary trace: Tunnel RTT (emerald)
+    // Secondary smooth line (Tunnel RTT)
     ctx.beginPath();
-    slice.forEach((pt, i) => {
-      const x = getX(i);
-      const y = getRttY(pt.rtt);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = "#34d399";
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([4, 3]);
+    traceSmoothCurve(ctx, rttPoints);
+    ctx.strokeStyle = pal.secondary;
+    ctx.lineWidth = 1.65;
+    ctx.setLineDash([5, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Pulsing head markers
-    const last = slice[slice.length - 1];
-    const headX = getX(slice.length - 1);
-    const headTpsY = getTpsY(last.tps);
-    const headRttY = getRttY(last.rtt);
-    const pulse = REDUCED_MOTION_QUERY.matches ? 4 : 3.5 + Math.sin(nowMs * 0.006) * 1.4;
+    // Active head markers
+    const headX = lastTpsPt.x;
+    const headTpsY = lastTpsPt.y;
+    const headRttY = rttPoints[rttPoints.length - 1].y;
+    const pulse = REDUCED_MOTION_QUERY.matches ? 5 : 4.5 + Math.sin(nowMs * 0.0055) * 1.5;
 
-    ctx.fillStyle = "rgba(34, 211, 238, 0.28)";
+    ctx.fillStyle = pal.primaryGlow;
     ctx.beginPath();
     ctx.arc(headX, headTpsY, pulse + 3, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#22d3ee";
+    ctx.fillStyle = pal.primary;
     ctx.beginPath();
-    ctx.arc(headX, headTpsY, 3, 0, Math.PI * 2);
+    ctx.arc(headX, headTpsY, 3.3, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#34d399";
+    ctx.fillStyle = pal.secondary;
     ctx.beginPath();
-    ctx.arc(headX, headRttY, 2.8, 0, Math.PI * 2);
+    ctx.arc(headX, headRttY, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Interactive crosshair & readout
+    // Interactive crosshair & tooltip
     if (this.hoverIndex !== null && slice[this.hoverIndex]) {
       const pt = slice[this.hoverIndex];
       const hx = getX(this.hoverIndex);
       const hy = getTpsY(pt.tps);
 
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+      ctx.strokeStyle = pal.crosshair;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(hx, padTop);
       ctx.lineTo(hx, padTop + plotH);
       ctx.stroke();
 
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = pal.dotCenter;
       ctx.beginPath();
-      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = pal.primary;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
 
       if (this.readoutEl) {
         const timeStr = new Date(pt.ts).toLocaleTimeString("id-ID", {
@@ -244,12 +315,13 @@ export class RadarTopologyCanvas {
     this.sweepAngle = 0;
     this.packets = [];
     this.paused = false;
+    this.burstFlash = 0;
 
     this.nodes = [
-      { id: "iphone", label: "IPHONE PWA", angle: -Math.PI * 0.75, radiusFactor: 0.72, color: "#22d3ee" },
-      { id: "relay", label: "SGP1 RELAY", angle: -Math.PI * 0.25, radiusFactor: 0.72, color: "#34d399" },
-      { id: "gemini", label: "GEMINI 4", angle: Math.PI * 0.25, radiusFactor: 0.72, color: "#a78bfa" },
-      { id: "host", label: "WIN11 HOST", angle: Math.PI * 0.75, radiusFactor: 0.72, color: "#f59e0b" },
+      { id: "iphone", label: "iPhone PWA", angle: -Math.PI * 0.76, radiusFactor: 0.73, color: "#2563eb" },
+      { id: "relay", label: "SGP1 Edge", angle: -Math.PI * 0.24, radiusFactor: 0.73, color: "#059669" },
+      { id: "gemini", label: "Gemini 4", angle: Math.PI * 0.24, radiusFactor: 0.73, color: "#6366f1" },
+      { id: "host", label: "WIN11 Host", angle: Math.PI * 0.76, radiusFactor: 0.73, color: "#d97706" },
     ];
 
     this.resizeObserver = new ResizeObserver(() => this.draw(0));
@@ -260,8 +332,8 @@ export class RadarTopologyCanvas {
     this.paused = paused;
   }
 
-  /** Spawn animated packet pulses traversing the 4-node remote loop. */
   triggerBurst(count = 5) {
+    this.burstFlash = 1;
     const routes = [
       [0, 1],
       [1, 3],
@@ -275,12 +347,12 @@ export class RadarTopologyCanvas {
         from: route[0],
         to: route[1],
         progress: -i * 0.14,
-        speed: 0.016 + Math.random() * 0.008,
-        color: i % 2 === 0 ? "#22d3ee" : "#34d399",
+        speed: 0.017 + Math.random() * 0.008,
+        color: i % 2 === 0 ? "#2563eb" : "#059669",
       });
     }
-    if (this.packets.length > 28) {
-      this.packets.splice(0, this.packets.length - 28);
+    if (this.packets.length > 26) {
+      this.packets.splice(0, this.packets.length - 26);
     }
   }
 
@@ -288,88 +360,80 @@ export class RadarTopologyCanvas {
     const fit = fitCanvas(this.canvas);
     if (!fit) return;
     const { ctx, width, height } = fit;
+    const pal = getChartPalette();
 
     const cx = width / 2;
     const cy = height / 2;
-    const maxR = Math.max(48, Math.min(width, height) * 0.42);
+    const maxR = Math.max(52, Math.min(width, height) * 0.41);
 
     if (!this.paused && !REDUCED_MOTION_QUERY.matches) {
-      this.sweepAngle = (this.sweepAngle + (deltaMs || 16) * 0.0012) % (Math.PI * 2);
-      if (Math.random() < 0.035 && this.packets.length < 10) {
+      this.sweepAngle = (this.sweepAngle + (deltaMs || 16) * 0.0009) % (Math.PI * 2);
+      if (this.burstFlash > 0) this.burstFlash = Math.max(0, this.burstFlash - 0.025);
+      if (Math.random() < 0.032 && this.packets.length < 8) {
         this.triggerBurst(1);
       }
     }
 
     ctx.clearRect(0, 0, width, height);
 
-    // Concentric radar rings
-    [0.34, 0.68, 1].forEach((scale, idx) => {
-      ctx.strokeStyle = idx === 2 ? "rgba(34, 211, 238, 0.24)" : "rgba(148, 163, 184, 0.13)";
+    // Subtle orbital rings
+    [0.36, 0.68, 1].forEach((scale, idx) => {
+      ctx.strokeStyle = idx === 2 ? pal.ringOuter : pal.ring;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, maxR * scale, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // Crosshair axes
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-    ctx.beginPath();
-    ctx.moveTo(cx - maxR, cy);
-    ctx.lineTo(cx + maxR, cy);
-    ctx.moveTo(cx, cy - maxR);
-    ctx.lineTo(cx, cy + maxR);
-    ctx.stroke();
-
-    // Rotating radar sweep sector
+    // Subtle radar pulse arc
     if (!REDUCED_MOTION_QUERY.matches) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(this.sweepAngle);
       const sweepGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, maxR);
-      sweepGrad.addColorStop(0, "rgba(34, 211, 238, 0.02)");
-      sweepGrad.addColorStop(1, "rgba(34, 211, 238, 0.2)");
+      sweepGrad.addColorStop(0, "rgba(37, 99, 235, 0.0)");
+      sweepGrad.addColorStop(1, pal.isDark ? "rgba(59, 130, 246, 0.14)" : "rgba(37, 99, 235, 0.09)");
       ctx.fillStyle = sweepGrad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, maxR, -0.45, 0);
+      ctx.arc(0, 0, maxR, -0.5, 0);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(maxR, 0);
-      ctx.stroke();
       ctx.restore();
     }
 
-    // Compute node coordinates
     const coords = this.nodes.map((node) => ({
       ...node,
       x: cx + Math.cos(node.angle) * maxR * node.radiusFactor,
       y: cy + Math.sin(node.angle) * maxR * node.radiusFactor,
     }));
 
-    // Link lines (ring + hub spokes)
-    ctx.strokeStyle = "rgba(52, 211, 153, 0.24)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
+    // Curved mesh links through center
+    const getControlPoint = (a, b) => ({
+      x: (a.x + b.x) / 2 + (cx - (a.x + b.x) / 2) * 0.35,
+      y: (a.y + b.y) / 2 + (cy - (a.y + b.y) / 2) * 0.35,
+    });
+
+    ctx.strokeStyle = pal.link;
+    ctx.lineWidth = 1.2;
     for (let i = 0; i < coords.length; i += 1) {
-      const next = coords[(i + 1) % coords.length];
+      const a = coords[i];
+      const b = coords[(i + 1) % coords.length];
+      const cp = getControlPoint(a, b);
       ctx.beginPath();
-      ctx.moveTo(coords[i].x, coords[i].y);
-      ctx.lineTo(next.x, next.y);
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(cp.x, cp.y, b.x, b.y);
       ctx.stroke();
 
       ctx.beginPath();
+      ctx.setLineDash([3, 3]);
       ctx.moveTo(cx, cy);
-      ctx.lineTo(coords[i].x, coords[i].y);
+      ctx.lineTo(a.x, a.y);
       ctx.stroke();
+      ctx.setLineDash([]);
     }
-    ctx.setLineDash([]);
 
-    // Update & render moving packets
+    // Animated packets along quadratic curves
     for (let i = this.packets.length - 1; i >= 0; i -= 1) {
       const pkt = this.packets[i];
       if (!this.paused && !REDUCED_MOTION_QUERY.matches) {
@@ -383,41 +447,67 @@ export class RadarTopologyCanvas {
 
       const a = coords[pkt.from];
       const b = coords[pkt.to];
-      const px = a.x + (b.x - a.x) * pkt.progress;
-      const py = a.y + (b.y - a.y) * pkt.progress;
+      const cp = getControlPoint(a, b);
+      const t = pkt.progress;
+      const omt = 1 - t;
+      const px = omt * omt * a.x + 2 * omt * t * cp.x + t * t * b.x;
+      const py = omt * omt * a.y + 2 * omt * t * cp.y + t * t * b.y;
 
-      ctx.fillStyle = pkt.color;
+      ctx.fillStyle = pal.isDark && pkt.color === "#2563eb" ? "#60a5fa" : pkt.color;
       ctx.beginPath();
-      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.arc(px, py, 3.4, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Center E2E hub
-    ctx.fillStyle = "#0c1118";
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 1.5;
+    if (this.burstFlash > 0) {
+      ctx.strokeStyle = `rgba(37, 99, 235, ${this.burstFlash * 0.45})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14 + (1 - this.burstFlash) * 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = pal.hubBg;
+    ctx.strokeStyle = pal.hubStroke;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Node markers and labels
-    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+    ctx.font = '600 8.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = pal.hubText;
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.fillText("E2E", cx, cy + 0.5);
 
+    // Node pills
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
     coords.forEach((node) => {
-      ctx.fillStyle = "#0c1118";
-      ctx.strokeStyle = node.color;
-      ctx.lineWidth = 2;
+      const textW = ctx.measureText(node.label).width;
+      const pillW = textW + 22;
+      const pillH = 24;
+      const pillX = node.x - pillW / 2;
+      const pillY = node.y - pillH / 2;
+
+      ctx.fillStyle = pal.pillBg;
+      ctx.strokeStyle = pal.pillBorder;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, 5.5, 0, Math.PI * 2);
+      ctx.roundRect(pillX, pillY, pillW, pillH, 6);
       ctx.fill();
       ctx.stroke();
 
-      const labelY = node.y < cy ? node.y - 14 : node.y + 14;
-      ctx.fillStyle = "#e6edf7";
-      ctx.textAlign = "center";
-      ctx.fillText(node.label, node.x, labelY);
+      ctx.fillStyle = node.color;
+      ctx.beginPath();
+      ctx.arc(pillX + 10, node.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pal.pillText;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(node.label, pillX + 17, node.y + 0.5);
     });
   }
 }

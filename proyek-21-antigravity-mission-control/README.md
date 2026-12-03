@@ -1,20 +1,21 @@
-# Proyek 21 — Antigravity Remote Control Telemetry HUD
+# Proyek 21 — Antigravity Remote Control Telemetry
 
-Dashboard telemetri taktis (*mission control*) tanpa dependensi eksternal yang mensimulasikan pemantauan **Antigravity Remote Control** dari HP (iPhone PWA) ke workstation lokal, lengkap dengan kartu **Discord Rich Presence** interaktif, osiloskop grafik *real-time*, radar topologi sinyal, dan simulator injeksi prompt.
+Dashboard observabilitas modern (*enterprise observability style*) tanpa dependensi eksternal untuk mensimulasikan pemantauan **Antigravity Remote Control** dari HP (iPhone PWA) ke workstation lokal, dengan tema default **Modern Light** dan opsi **Executive Dark** (`T`).
 
 ## Fitur Utama
 
-- **Discord Rich Presence Monitor**: Replika kartu aktivitas Discord (`Playing antigravity` · `Remote Control from iPhone · firstdev` · `Agen bekerja · Gemini 4 Neon` · timer berdetak mulai `5:23:36`) lengkap dengan panel **Edit RPC** untuk mengubah device, workspace, model, status, reset timer, atau menyalin payload JSON.
-- **Neural Throughput & Tunnel Latency Oscilloscope**: Grafik Canvas beresolusi tinggi (*High-DPI*) yang menampilkan dual-trace `Tokens/s` dan `Tunnel RTT (ms)` dengan rentang `60S` / `3M` serta *crosshair* interaktif saat hover.
-- **Orbital Signal Relay Radar**: Radar topologi 4-node (`IPHONE PWA` → `SGP1 RELAY` → `WIN11 HOST` → `GEMINI 4`) dengan animasi sapuan radar dan *burst* paket saat prompt dikirim.
-- **Remote Prompt Injector & Agent Pipeline**: Kirim prompt kustom atau jalankan *Quick-Ops* untuk memicu urutan eksekusi 5 tahap, lonjakan telemetri, pembaruan status Discord Rich Presence, dan stream log di terminal.
-- **Web Audio Telemetry Synth**: Efek suara taktis opsional (`SFX: ON/OFF`, muted by default).
+- **Discord Rich Presence Monitor**: Replika kartu aktivitas Discord (`Playing antigravity` · `Remote Control from iPhone · firstdev` · `Agen bekerja · Gemini 4 Neon` · timer berdetak mulai `5:23:36`) lengkap dengan panel **Configure** untuk mengubah controller, workspace, model, status, reset timer, atau menyalin payload JSON.
+- **Throughput & Latency Chart**: Grafik Canvas beresolusi tinggi (*High-DPI*) dengan kurva halus `Tokens/s` dan `RTT ms`, rentang `60S` / `3M`, crosshair hover interaktif, serta ringkasan *Peak Throughput* dan *Average RTT*.
+- **Edge Relay Topology**: Peta topologi 4-node (`iPhone PWA`, `SGP1 Edge`, `WIN11 Host`, `Gemini 4`) melalui hub `E2E` dengan animasi paket data melengkung saat perintah dikirim.
+- **Execution Pipeline & Remote Command Dispatch**: Kirim prompt kustom atau jalankan *Quick Actions* untuk memicu lonjakan token, packet burst, progres 5 tahap pipeline, dan stream log di terminal.
+- **Tema Light & Dark + Web Audio**: Beralih antara tampilan studio terang dan mode gelap eksekutif (`Dark`/`Light`), serta efek suara opsional (`Audio: Off/On`).
 
 ## Pintasan Keyboard
 
 - `Space` — Pause / Resume stream telemetri
 - `F` — Masuk / keluar mode Fullscreen
-- `1` – `4` — Ganti preset simulasi (`ACTIVE OPS`, `DEEP SWARM`, `OVERDRIVE`, `STANDBY`)
+- `T` — Ganti tema Light / Dark
+- `1` – `4` — Ganti preset simulasi (`Active Ops`, `Deep Swarm`, `Overdrive`, `Standby`)
 
 ## Menjalankan Secara Lokal
 

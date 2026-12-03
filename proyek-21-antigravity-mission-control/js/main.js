@@ -3,21 +3,25 @@ import { OscilloscopeChart, RadarTopologyCanvas } from "./charts.js";
 import { PresenceController } from "./presence.js";
 
 const PRESETS = {
-  active: { label: "ACTIVE OPS", tpsBase: 142, tpsSpread: 26, rttBase: 19, opsBase: 18.4, ctxPct: 24.1 },
-  swarm: { label: "DEEP SWARM", tpsBase: 196, tpsSpread: 34, rttBase: 24, opsBase: 29.2, ctxPct: 48.6 },
-  overdrive: { label: "OVERDRIVE", tpsBase: 238, tpsSpread: 30, rttBase: 27, opsBase: 36.8, ctxPct: 67.4 },
-  standby: { label: "STANDBY", tpsBase: 34, tpsSpread: 10, rttBase: 15, opsBase: 3.2, ctxPct: 12.8 },
+  active: { label: "Active Ops", tpsBase: 142, tpsSpread: 24, rttBase: 19, opsBase: 18.4, ctxPct: 24.1 },
+  swarm: { label: "Deep Swarm", tpsBase: 196, tpsSpread: 30, rttBase: 24, opsBase: 29.2, ctxPct: 48.6 },
+  overdrive: { label: "Overdrive", tpsBase: 238, tpsSpread: 26, rttBase: 27, opsBase: 36.8, ctxPct: 67.4 },
+  standby: { label: "Standby", tpsBase: 34, tpsSpread: 9, rttBase: 15, opsBase: 3.2, ctxPct: 12.8 },
 };
 
 const el = {
   announcer: document.getElementById("live-announcer"),
+  metaThemeColor: document.getElementById("meta-theme-color"),
+  crumbWorkspace: document.getElementById("crumb-workspace"),
   uplinkBadge: document.getElementById("uplink-badge"),
   uplinkText: document.getElementById("uplink-text"),
   hdrRtt: document.getElementById("hdr-rtt"),
   missionClock: document.getElementById("mission-clock"),
   btnPause: document.getElementById("btn-pause"),
   btnSfx: document.getElementById("btn-sfx"),
+  btnTheme: document.getElementById("btn-theme"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
+  btnFocusInjector: document.getElementById("btn-focus-injector"),
   presetButtons: Array.from(document.querySelectorAll("[data-preset]")),
   timeframeButtons: Array.from(document.querySelectorAll("[data-window]")),
 
@@ -32,7 +36,7 @@ const el = {
   btnResetTimer: document.getElementById("btn-reset-timer"),
   btnCopyRpc: document.getElementById("btn-copy-rpc"),
 
-  // KPIs
+  // KPIs & chart summary
   kpiTps: document.getElementById("kpi-tps"),
   kpiTpsDelta: document.getElementById("kpi-tps-delta"),
   kpiRtt: document.getElementById("kpi-rtt"),
@@ -41,8 +45,10 @@ const el = {
   kpiCtxDelta: document.getElementById("kpi-ctx-delta"),
   kpiOps: document.getElementById("kpi-ops"),
   kpiOpsDelta: document.getElementById("kpi-ops-delta"),
+  statPeakTps: document.getElementById("stat-peak-tps"),
+  statAvgRtt: document.getElementById("stat-avg-rtt"),
 
-  // Charts & radar
+  // Charts & topology
   telemetryCanvas: document.getElementById("telemetry-chart"),
   chartReadout: document.getElementById("chart-readout"),
   radarCanvas: document.getElementById("radar-canvas"),
@@ -120,6 +126,26 @@ function updateClock() {
   if (el.missionClock) el.missionClock.textContent = nowWib();
 }
 
+function applyTheme(theme, shouldAnnounce = false) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  if (el.metaThemeColor) {
+    el.metaThemeColor.content = next === "dark" ? "#09090b" : "#f5f7fb";
+  }
+  if (el.btnTheme) {
+    el.btnTheme.textContent = next === "dark" ? "Light" : "Dark";
+    el.btnTheme.setAttribute("aria-pressed", String(next === "dark"));
+  }
+  try {
+    localStorage.setItem("agy-hud-theme", next);
+  } catch {
+    // Ignore storage restrictions
+  }
+  if (shouldAnnounce) {
+    announce(next === "dark" ? "Tema gelap diaktifkan" : "Tema terang diaktifkan");
+  }
+}
+
 function addLog(tag, message) {
   state.logs.push({ ts: nowWib(), tag, message });
   if (state.logs.length > 120) state.logs.shift();
@@ -131,7 +157,7 @@ function renderLogs() {
     state.logFilter === "ALL" ? state.logs : state.logs.filter((entry) => entry.tag === state.logFilter);
 
   if (el.logCount) {
-    el.logCount.textContent = `${filtered.length} EVENTS`;
+    el.logCount.textContent = `${filtered.length} events`;
   }
 
   const fragment = document.createDocumentFragment();
@@ -165,13 +191,13 @@ function setPipelineStage(activeStage) {
     const badge = stepEl.querySelector(".pipe-badge");
     if (idx < activeStage) {
       stepEl.dataset.state = "done";
-      if (badge) badge.textContent = "DONE";
+      if (badge) badge.textContent = "Done";
     } else if (idx === activeStage) {
       stepEl.dataset.state = "active";
-      if (badge) badge.textContent = "ACTIVE";
+      if (badge) badge.textContent = "Active";
     } else {
       stepEl.dataset.state = "queued";
-      if (badge) badge.textContent = "QUEUED";
+      if (badge) badge.textContent = "Queued";
     }
   });
 }
@@ -199,9 +225,9 @@ function togglePause() {
   state.paused = !state.paused;
   radar.setPaused(state.paused);
   el.btnPause.setAttribute("aria-pressed", String(state.paused));
-  el.btnPause.textContent = state.paused ? "RESUME" : "PAUSE";
+  el.btnPause.textContent = state.paused ? "Resume" : "Pause";
   el.uplinkBadge.dataset.state = state.paused ? "paused" : "locked";
-  el.uplinkText.textContent = state.paused ? "STREAM PAUSED" : "UPLINK LOCKED";
+  el.uplinkText.textContent = state.paused ? "Paused" : "Connected";
   audio.playClick();
   announce(state.paused ? "Telemetri dijeda" : "Telemetri dilanjutkan");
 }
@@ -223,7 +249,7 @@ function dispatchRemotePrompt(rawPrompt) {
 
   state.cycle += 1;
   if (el.pipelineCycle) {
-    el.pipelineCycle.textContent = `CYCLE #${String(state.cycle).padStart(3, "0")}`;
+    el.pipelineCycle.textContent = `Cycle #${String(state.cycle).padStart(3, "0")}`;
   }
 
   state.spikeRemaining = 9;
@@ -250,14 +276,14 @@ function dispatchRemotePrompt(rawPrompt) {
       stage: 1,
       rpcState: "Membaca konteks",
       tag: "TOOL",
-      msg: `read_file & rg scan pada workspace ${presence.data.workspace || "firstdev"} selesai.`,
+      msg: `read_file & workspace scan pada ${presence.data.workspace || "firstdev"} selesai.`,
     },
     {
       delayTicks: 4,
       stage: 2,
       rpcState: "Menulis kode",
       tag: "GEMINI",
-      msg: `Gemini 4 Neon streaming synthesis untuk "${promptText}".`,
+      msg: `${presence.data.model || "Gemini 4 Neon"} streaming synthesis untuk "${promptText}".`,
     },
     {
       delayTicks: 6,
@@ -296,19 +322,24 @@ function runTelemetryTick() {
   const ctxK = Math.round((cfg.ctxPct * 2 + Math.random() * 1.4) * 10) / 10;
 
   oscilloscope.pushSample(tps, rtt);
+  const summary = oscilloscope.getSummary();
 
-  // Update header & KPIs
+  // Header & KPIs
   el.hdrRtt.textContent = `${rtt} ms`;
   el.kpiTps.textContent = tps.toFixed(1);
-  el.kpiTpsDelta.textContent = spikeBoost > 0 ? "BURST +38%" : `${tps >= cfg.tpsBase ? "+" : ""}${(tps - cfg.tpsBase).toFixed(1)} Δ`;
+  el.kpiTpsDelta.textContent =
+    spikeBoost > 0 ? "Burst +38%" : `${tps >= cfg.tpsBase ? "+" : ""}${(tps - cfg.tpsBase).toFixed(1)} Δ`;
   el.kpiRtt.textContent = `${rtt} ms`;
-  el.kpiRttDelta.textContent = rtt <= 24 ? "NOMINAL" : "ELEVATED";
+  el.kpiRttDelta.textContent = rtt <= 24 ? "Nominal" : "Elevated";
   el.kpiCtx.textContent = `${ctxK}K`;
-  el.kpiCtxDelta.textContent = `${cfg.ctxPct.toFixed(1)}% USED`;
+  el.kpiCtxDelta.textContent = `${cfg.ctxPct.toFixed(1)}% used`;
   el.kpiOps.textContent = ops.toFixed(1);
-  el.kpiOpsDelta.textContent = state.preset === "standby" ? "IDLE BUS" : "TOOL BUS";
+  el.kpiOpsDelta.textContent = state.preset === "standby" ? "Idle bus" : "Tool bus";
 
-  // Update radar stats & signal dBm
+  if (el.statPeakTps) el.statPeakTps.textContent = `${summary.peakTps.toFixed(1)} tok/s`;
+  if (el.statAvgRtt) el.statAvgRtt.textContent = `${summary.avgRtt} ms`;
+
+  // Topology & signal
   const txDelta = state.preset === "standby" ? 1 : spikeBoost > 0 ? 9 : 3;
   state.pktTx += txDelta;
   state.pktRx += txDelta;
@@ -325,7 +356,6 @@ function runTelemetryTick() {
   setMeter(el.meterCpu, el.valCpu, cpuLoad);
   setMeter(el.meterSandbox, el.valSandbox, sandboxLoad);
 
-  // Process scripted sequence if active
   if (state.sequenceQueue.length > 0) {
     const nextStep = state.sequenceQueue[0];
     nextStep.delayTicks -= 1;
@@ -351,7 +381,6 @@ function runTelemetryTick() {
       }
     }
   } else if (Math.random() < 0.35) {
-    // Ambient organic telemetry log
     const ambientEvents = [
       ["TUNNEL", `Heartbeat ACK diterima dari ${presence.data.device || "iPhone"} PWA (${rtt} ms).`],
       ["GEMINI", `${presence.data.model || "Gemini 4 Neon"} streaming ${tps.toFixed(1)} tok/s pada workspace ${presence.data.workspace || "firstdev"}.`],
@@ -382,9 +411,25 @@ el.btnPause.addEventListener("click", togglePause);
 el.btnSfx.addEventListener("click", () => {
   const on = audio.toggle();
   el.btnSfx.setAttribute("aria-pressed", String(on));
-  el.btnSfx.textContent = on ? "SFX: ON" : "SFX: OFF";
+  el.btnSfx.textContent = on ? "Audio: On" : "Audio: Off";
   announce(on ? "Efek suara telemetri aktif" : "Efek suara telemetri dimatikan");
 });
+
+if (el.btnTheme) {
+  el.btnTheme.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    applyTheme(current === "dark" ? "light" : "dark", true);
+    audio.playClick();
+  });
+}
+
+if (el.btnFocusInjector) {
+  el.btnFocusInjector.addEventListener("click", () => {
+    el.promptInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.promptInput.focus();
+    audio.playClick();
+  });
+}
 
 el.btnFullscreen.addEventListener("click", async () => {
   audio.playClick();
@@ -402,7 +447,7 @@ el.btnFullscreen.addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", () => {
   const active = Boolean(document.fullscreenElement);
   el.btnFullscreen.setAttribute("aria-pressed", String(active));
-  el.btnFullscreen.textContent = active ? "EXIT FULL" : "FULLSCREEN";
+  el.btnFullscreen.textContent = active ? "Exit Full" : "Fullscreen";
 });
 
 el.btnToggleRpc.addEventListener("click", toggleRpcEditor);
@@ -417,6 +462,9 @@ el.btnDiscordMore.addEventListener("click", toggleRpcEditor);
   if (!inputEl) return;
   inputEl.addEventListener("input", () => {
     presence.update({ [key]: inputEl.value });
+    if (key === "workspace" && el.crumbWorkspace) {
+      el.crumbWorkspace.textContent = inputEl.value.trim() || "firstdev";
+    }
   });
 });
 
@@ -478,6 +526,9 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "f" || e.key === "F") {
     e.preventDefault();
     el.btnFullscreen.click();
+  } else if (e.key === "t" || e.key === "T") {
+    e.preventDefault();
+    el.btnTheme?.click();
   } else if (e.key === "1") {
     setPreset("active");
   } else if (e.key === "2") {
@@ -490,6 +541,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Initial bootstrap
+applyTheme(document.documentElement.dataset.theme || "light", false);
 updateClock();
 addLog("TUNNEL", "Uplink encrypted via sgp1.tunnel.antigravity.google (ChaCha20-Poly1305).");
 addLog("IPHONE", "Remote Control session attached: iPhone · workspace firstdev.");
