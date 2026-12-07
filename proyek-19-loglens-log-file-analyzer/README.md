@@ -39,8 +39,9 @@ LogLens is a local developer tool for reading and analyzing log files in the bro
 - Structured errors for invalid files, files over 20 MiB, files over 200,000 lines, cancellation, and read failures.
 - The previous dataset stays active when a new load fails or is cancelled; a newer load always wins over late async results.
 - Case-insensitive literal search on `raw` and `message`, multi-select level filter including `UNKNOWN`, inclusive time filter, and filter reset.
-- Pagination at 100 records per page with physical line numbers and original source index preserved.
+- Pagination at 100 records per page (First/Previous/Next/Last) with physical line numbers and original source index preserved.
 - Previous/next match navigation; navigation is limited to the first 10,000 hits with a warning when that limit is reached.
+- Safe DOM-based literal search highlighting (`<mark>` via `createElement` + `textContent`), `raw` line inspection drawer with copy action, Local/UTC timestamp display toggle synced with the time filter, one-click in-memory sample dataset, level quick presets (`All`, `Error & Fatal`), and keyboard shortcuts (`/`, `Enter`/`Shift+Enter`, `Esc`).
 - Full dataset statistics and statistics for all records matching the filter, not just the current page or first 10,000 results. Full dataset statistics do not change when filters change.
 - Export of all filtered results through `buildExport()`. The `Blob` and download are only created after the export button is pressed; the object URL is revoked afterwards.
 - Log data rendering uses `textContent`, `createElement`, and `DocumentFragment`. HTML/JavaScript payloads inside logs are shown as text, not executed.
@@ -68,11 +69,11 @@ Open `http://localhost:8000/`, then pick a log file or drag a file onto the drop
 
 ### Using the app
 
-1. Pick a file via the **Choose log file** button or drag-and-drop. Limits: 20 MiB, 200,000 lines, and 64 KiB UTF-8 bytes per line.
-2. Wait for read progress. The **Cancel** button is available while loading.
-3. Use literal search, level checkboxes, and the time range to filter. The **Reset filters** button restores the full dataset.
-4. Use pagination or the previous/next match buttons to move through results.
-5. Press **Export all results** to download the filtered results as a `.log` file. Statistics and export cover all matches, including those beyond the 10,000-hit navigation limit.
+1. Pick a file via the **Choose log file** button, drag-and-drop, or click **Muat contoh log** to inspect an in-memory sample dataset. Limits: 20 MiB, 200,000 lines, and 64 KiB UTF-8 bytes per line.
+2. Wait for read progress. The **Cancel** button is available while loading without replacing an already-loaded dataset.
+3. Use literal search (`/` shortcut), level checkboxes or presets (`All`, `Error & Fatal`), the Local/UTC timestamp toggle, and the time range (with **Isi rentang log** helper) to filter. The **Reset filters** button restores the full dataset.
+4. Use pagination, the previous/next match buttons (`Enter`/`Shift+Enter` in search), or expand **Detail** on any row to inspect and copy its raw log line.
+5. Press **Export results** to download the filtered results as a sanitized `.log` file. Statistics and export cover all matches, including those beyond the 10,000-hit navigation limit.
 6. Press **Clear dataset** to remove the file and filters from state and UI.
 
 Files are not uploaded and not stored. Do not load logs that should not be read on this device.

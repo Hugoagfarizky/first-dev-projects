@@ -3,6 +3,7 @@ import { LOG_LEVELS } from './log-model.js';
 import {
   announceStatus,
   formatNumber,
+  getLocalTimezoneLabel,
   renderFileMeta,
   renderLevelFilters,
   renderLoadError,
@@ -21,12 +22,20 @@ let dragDepth = 0;
 let lastRowsKey = '';
 let previousLoadStatus = 'idle';
 let lastDatasetFileName = null;
+let lastDatasetRevision = 0;
+let timeDisplayMode = 'local';
+const expandedIndices = new Set();
 
 const elements = {};
 
 function collectElements() {
   elements.appStatus = document.querySelector('[data-app-status]');
+  elements.timezoneToggle = document.querySelector('[data-timezone-toggle]');
+  elements.timeColLabel = document.querySelector('[data-time-col-label]');
+  elements.fromLabel = document.querySelector('[data-from-label]');
+  elements.toLabel = document.querySelector('[data-to-label]');
   elements.chooseFile = document.querySelector('[data-choose-file]');
+  elements.loadSample = document.querySelector('[data-load-sample]');
   elements.fileInput = document.querySelector('[data-file-input]');
   elements.dropzone = document.querySelector('[data-dropzone]');
   elements.cancelLoad = document.querySelector('[data-cancel-load]');
@@ -42,9 +51,11 @@ function collectElements() {
   elements.searchInput = document.querySelector('[data-search-input]');
   elements.levelFieldset = document.querySelector('[data-level-fieldset]');
   elements.levelFilters = document.querySelector('[data-level-filters]');
+  elements.levelPresets = [...document.querySelectorAll('[data-level-preset]')];
   elements.fromTime = document.querySelector('[data-from-time]');
   elements.toTime = document.querySelector('[data-to-time]');
   elements.timeRangeError = document.querySelector('[data-time-range-error]');
+  elements.fillTimeRange = document.querySelector('[data-fill-time-range]');
   elements.resetFilters = document.querySelector('[data-reset-filters]');
   elements.exportButton = document.querySelector('[data-export]');
   elements.fullStats = document.querySelector('[data-stats-panel="full"]');
@@ -58,8 +69,47 @@ function collectElements() {
   elements.logRows = document.querySelector('[data-log-rows]');
   elements.pageTag = document.querySelector('[data-page-tag]');
   elements.pageStatus = document.querySelector('[data-page-status]');
+  elements.pageFirst = document.querySelector('[data-first-page]');
   elements.pagePrevious = document.querySelector('[data-prev-page]');
   elements.pageNext = document.querySelector('[data-next-page]');
+  elements.pageLast = document.querySelector('[data-last-page]');
+}
+
+function createSampleLogFile() {
+  const sampleLines = [
+    '2026-12-07T08:15:02.114Z INFO api-gateway Listening on 127.0.0.1:8080 (worker=2)',
+    '2026-12-07T08:15:04.402Z DEBUG auth-service Checking signing key rotation policy',
+    '2026-12-07T08:15:05.890Z TRACE cache-redis GET session:usr_8841 miss (1.8ms)',
+    '{"timestamp":"2026-12-07T08:15:07.015Z","level":"INFO","message":"User login succeeded","requestId":"req_9012","userId":"usr_8841"}',
+    '2026-12-07T08:15:09.250Z WARN billing-worker Retry queue depth reached 85% threshold',
+    '2026-12-07T08:15:11.610Z ERROR db-pool Connection timeout to replica-02 after 3000ms',
+    '{"timestamp":"2026-12-07T08:15:12.004Z","level":"ERROR","message":"Payment webhook signature mismatch","requestId":"req_9019","provider":"stripe"}',
+    '2026-12-07T08:15:14.775Z INFO order-service Order ORD-4410 marked as pending_review',
+    '2026-12-07T08:15:16.102Z DEBUG search-index Batch flushed 420 documents in 19ms',
+    '2026-12-07T08:15:18.330Z WARN rate-limiter Client 198.51.100.24 approached burst limit',
+    '[2026-12-07 15:15:21.500] CRITICAL storage-node Disk /var/log/wal mounted read-only',
+    '{"timestamp":"2026-12-07T08:15:22.910Z","level":"FATAL","message":"Circuit breaker opened for primary database","requestId":"req_9025"}',
+    '2026-12-07T08:15:25.120Z INFO healthcheck Failover replica-01 promoted to primary',
+    '2026-12-07T08:15:27.455Z TRACE metrics-exporter Flushed 64 telemetry counters locally',
+    '',
+    'Plain diagnostic note without timestamp: manual checkpoint triggered',
+    '2026-12-07T08:15:31.080Z WARNING mailer-queue SMTP relay latency elevated (1420ms)',
+    '{"timestamp":"2026-12-07T08:15:33.245Z","level":"INFO","message":"Recovery verification completed","requestId":"req_9031","status":"healthy"}',
+  ];
+
+  const encoded = new TextEncoder().encode(`${sampleLines.join('\n')}\n`);
+  return {
+    name: 'sample-service.log',
+    size: encoded.byteLength,
+    stream() {
+      return new ReadableStream({
+        start(streamController) {
+          streamController.enqueue(encoded);
+          streamController.close();
+        },
+      });
+    },
+  };
 }
 
 function toDateTimeLocal(timestampMs) {
@@ -81,11 +131,34 @@ function fromDateTimeLocal(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function deriveExportFilename(fileName) {
+  if (typeof fileName !== 'string' || fileName.trim() === '') {
+    return 'loglens-filtered.log';
+  }
+
+  const stem = fileName.trim().replace(/\.(?:log|txt|jsonl|ndjson)$/i, '');
+  return stem ? `${stem}-filtered.log` : 'loglens-filtered.log';
+}
+
 function syncFilterInputs(state) {
   elements.searchInput.value = state.filters.query;
   elements.fromTime.value = toDateTimeLocal(state.filters.fromMs);
   elements.toTime.value = toDateTimeLocal(state.filters.toMs);
   syncLevelFilters(elements.levelFilters, state.filters.levels);
+}
+
+function syncTimezoneLabels() {
+  const localLabel = getLocalTimezoneLabel();
+  const isUtc = timeDisplayMode === 'utc';
+
+  if (elements.timezoneToggle) {
+    elements.timezoneToggle.textContent = isUtc ? 'Waktu: UTC' : `Waktu: Lokal (${localLabel})`;
+    elements.timezoneToggle.setAttribute('aria-pressed', isUtc ? 'true' : 'false');
+  }
+
+  setText(elements.timeColLabel, isUtc ? 'Waktu (UTC)' : `Waktu (${localLabel})`);
+  setText(elements.fromLabel, `Dari waktu (${localLabel})`);
+  setText(elements.toLabel, `Sampai waktu (${localLabel})`);
 }
 
 function selectedLevels() {
@@ -97,7 +170,7 @@ function emptyStateFor(state) {
   if (!state.hasDataset) {
     return {
       title: 'Belum ada log yang dimuat.',
-      description: 'Pilih atau jatuhkan file log lokal untuk mulai membaca dan menganalisis.',
+      description: 'Pilih file log lokal di atas, jatuhkan file ke area unggah, atau klik Muat contoh log.',
     };
   }
 
@@ -110,7 +183,7 @@ function emptyStateFor(state) {
 
   return {
     title: 'Tidak ada baris yang cocok.',
-    description: 'Ubah pencarian, level, atau rentang waktu, lalu coba lagi.',
+    description: 'Ubah kata kunci, filter level, atau rentang waktu, lalu coba lagi.',
   };
 }
 
@@ -131,14 +204,14 @@ function renderFilteredNote(state) {
   if (state.filters.timeFilterActive) {
     setText(
       elements.filteredNote,
-      `${formatNumber(state.query.excludedWithoutTimestamp)} record tanpa timestamp valid dikecualikan karena filter waktu aktif.`,
+      `${formatNumber(state.query.excludedWithoutTimestamp)} baris tanpa timestamp valid dikecualikan karena filter waktu aktif.`,
     );
     return;
   }
 
   setText(
     elements.filteredNote,
-    'Statistik dihitung dari seluruh record yang cocok, bukan hanya halaman yang terlihat.',
+    'Statistik dihitung dari seluruh baris cocok, bukan hanya halaman yang terlihat.',
   );
 }
 
@@ -156,13 +229,16 @@ function renderTimeRangeError(state) {
 
     if (invalid) {
       input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'time-range-error time-filter-hint');
     } else {
       input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', 'time-filter-hint');
     }
   }
 }
 
 function renderRows(state) {
+  const expandedKey = [...expandedIndices].sort((a, b) => a - b).join(',');
   const rowsKey = [
     state.dataset?.fileName ?? '',
     state.dataset?.revision ?? 0,
@@ -175,6 +251,8 @@ function renderRows(state) {
     state.filters.levels.join(','),
     state.filters.fromMs ?? '',
     state.filters.toMs ?? '',
+    timeDisplayMode,
+    expandedKey,
   ].join('|');
 
   if (rowsKey === lastRowsKey) {
@@ -188,11 +266,23 @@ function renderRows(state) {
     state.page.resultIndices,
     state.activeMatch?.resultIndex ?? -1,
     emptyStateFor(state),
+    {
+      query: state.filters.query,
+      timeDisplayMode,
+      expandedIndices,
+    },
   );
 }
 
 function render(state) {
+  syncTimezoneLabels();
   announceStatus(elements.appStatus, state.status.message, state.status.kind);
+
+  const currentRevision = state.dataset?.revision ?? 0;
+  if (currentRevision !== lastDatasetRevision) {
+    expandedIndices.clear();
+  }
+  lastDatasetRevision = currentRevision;
 
   if (state.load.status === 'success' && previousLoadStatus !== 'success') {
     syncFilterInputs(state);
@@ -229,16 +319,24 @@ function render(state) {
       elements.fromTime,
       elements.toTime,
       elements.resetFilters,
+      ...elements.levelPresets,
     ],
     !state.hasDataset,
   );
   elements.levelFieldset.disabled = !state.hasDataset;
+
+  const hasTimestamps = Boolean(
+    state.hasDataset
+    && Number.isFinite(state.stats?.all?.firstTimestampMs)
+    && Number.isFinite(state.stats?.all?.lastTimestampMs),
+  );
+  setDisabled(elements.fillTimeRange, !hasTimestamps);
   setDisabled(elements.exportButton, !state.canExport);
-  setDisabled(elements.clearDataset, !state.hasDataset && state.load.status !== 'loading');
+  setDisabled(elements.clearDataset, !state.hasDataset || state.load.status === 'loading');
   setHidden(elements.cancelLoad, state.load.status !== 'loading');
 
-  renderStatistics(elements.fullStats, state.stats?.all ?? null);
-  renderStatistics(elements.filteredStats, state.stats?.filtered ?? null);
+  renderStatistics(elements.fullStats, state.stats?.all ?? null, { timeDisplayMode });
+  renderStatistics(elements.filteredStats, state.stats?.filtered ?? null, { timeDisplayMode });
   renderFilteredNote(state);
   renderTimeRangeError(state);
 
@@ -266,7 +364,7 @@ function render(state) {
       : '';
     setText(
       elements.resultsSummary,
-      `Menampilkan baris ${formatNumber(state.page.start)}–${formatNumber(state.page.end)} dari ${formatNumber(state.query.returnedCount)} hit${capped}.`,
+      `Menampilkan baris ${formatNumber(state.page.start)}–${formatNumber(state.page.end)} dari ${formatNumber(state.query.returnedCount)} kecocokan${capped}.`,
     );
     setText(
       elements.pageTag,
@@ -280,26 +378,31 @@ function render(state) {
     if (state.activeMatch) {
       setText(
         elements.matchPosition,
-        `Match ${formatNumber(state.activeMatch.position + 1)} / ${formatNumber(state.query.returnedCount)}`,
+        `${formatNumber(state.activeMatch.position + 1)} / ${formatNumber(state.query.returnedCount)}`,
       );
     } else {
-      setText(elements.matchPosition, `${formatNumber(state.query.returnedCount)} hit`);
+      setText(elements.matchPosition, `0 / ${formatNumber(state.query.returnedCount)}`);
     }
 
     setHidden(elements.matchWarning, !state.query.truncated);
     if (state.query.truncated) {
       setText(
         elements.matchWarning,
-        `Navigasi match dibatasi ${formatNumber(state.query.limit)} hit pertama. Statistik dan ekspor tetap mencakup seluruh ${formatNumber(state.query.totalMatches)} hasil filter.`,
+        `Navigasi kecocokan dibatasi ${formatNumber(state.query.limit)} baris pertama. Statistik dan ekspor tetap mencakup seluruh ${formatNumber(state.query.totalMatches)} hasil filter.`,
       );
     }
   }
 
   setDisabled(elements.matchPrevious, state.query.returnedCount < 2);
   setDisabled(elements.matchNext, state.query.returnedCount < 2);
+  setDisabled(elements.pageFirst, state.page.count <= 1 || state.page.index <= 0);
   setDisabled(elements.pagePrevious, state.page.count <= 1 || state.page.index <= 0);
   setDisabled(
     elements.pageNext,
+    state.page.count <= 1 || state.page.index >= state.page.count - 1,
+  );
+  setDisabled(
+    elements.pageLast,
     state.page.count <= 1 || state.page.index >= state.page.count - 1,
   );
 
@@ -323,12 +426,14 @@ function scrollToActiveMatch() {
 function scheduleSearch() {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
+    expandedIndices.clear();
     controller.updateFilters({ query: elements.searchInput.value });
   }, 180);
 }
 
 function startLoad(file) {
   clearTimeout(searchTimer);
+  expandedIndices.clear();
   controller.loadFile(file).then((state) => {
     if (state.load.status === 'success') {
       syncFilterInputs(state);
@@ -343,6 +448,7 @@ function clearPendingSearch() {
 }
 
 function updateTimeRange() {
+  expandedIndices.clear();
   controller.updateFilters({
     fromMs: fromDateTimeLocal(elements.fromTime.value),
     toMs: fromDateTimeLocal(elements.toTime.value),
@@ -377,9 +483,48 @@ function downloadExport(result) {
   }
 }
 
+async function copyRawRecord(resultIndex) {
+  const state = controller.getState();
+  const pos = state.page.resultIndices.indexOf(resultIndex);
+  if (pos === -1) {
+    return;
+  }
+
+  const record = state.page.records[pos];
+  const raw = typeof record?.raw === 'string' ? record.raw : '';
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(raw);
+      announceStatus(
+        elements.appStatus,
+        `Baris ${formatNumber(record.lineNumber)} disalin ke clipboard.`,
+        'success',
+      );
+      return;
+    }
+  } catch {
+    // Fallback announcement below when clipboard API is blocked.
+  }
+
+  announceStatus(
+    elements.appStatus,
+    'Clipboard tidak tersedia di konteks browser ini. Silakan salin teks dari panel detail.',
+    'warning',
+  );
+}
+
 function wireEvents() {
+  elements.timezoneToggle?.addEventListener('click', () => {
+    timeDisplayMode = timeDisplayMode === 'local' ? 'utc' : 'local';
+    render(controller.getState());
+  });
+
   elements.chooseFile.addEventListener('click', () => {
     elements.fileInput.click();
+  });
+
+  elements.loadSample?.addEventListener('click', () => {
+    startLoad(createSampleLogFile());
   });
 
   elements.fileInput.addEventListener('change', () => {
@@ -396,6 +541,7 @@ function wireEvents() {
 
   elements.clearDataset.addEventListener('click', () => {
     clearPendingSearch();
+    expandedIndices.clear();
     const state = controller.clearDataset();
     syncFilterInputs(state);
     render(state);
@@ -445,16 +591,64 @@ function wireEvents() {
   }, true);
 
   elements.searchInput.addEventListener('input', scheduleSearch);
+  elements.searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const state = controller.getState();
+      if (!state.hasDataset || state.query.returnedCount === 0) {
+        return;
+      }
+      event.preventDefault();
+      clearPendingSearch();
+      controller.updateFilters({ query: elements.searchInput.value });
+      controller.nextMatch(event.shiftKey ? -1 : 1);
+      requestAnimationFrame(scrollToActiveMatch);
+    } else if (event.key === 'Escape') {
+      if (elements.searchInput.value !== '') {
+        event.preventDefault();
+        clearPendingSearch();
+        elements.searchInput.value = '';
+        expandedIndices.clear();
+        controller.updateFilters({ query: '' });
+      } else {
+        elements.searchInput.blur();
+      }
+    }
+  });
 
   elements.levelFilters.addEventListener('change', () => {
+    expandedIndices.clear();
     controller.updateFilters({ levels: selectedLevels() });
   });
+
+  for (const presetBtn of elements.levelPresets) {
+    presetBtn.addEventListener('click', () => {
+      const preset = presetBtn.dataset.levelPreset;
+      const levels = preset === 'errors' ? ['ERROR', 'FATAL'] : [...LOG_LEVELS];
+      expandedIndices.clear();
+      const state = controller.updateFilters({ levels });
+      syncFilterInputs(state);
+    });
+  }
 
   elements.fromTime.addEventListener('change', updateTimeRange);
   elements.toTime.addEventListener('change', updateTimeRange);
 
+  elements.fillTimeRange?.addEventListener('click', () => {
+    const state = controller.getState();
+    const firstMs = state.stats?.all?.firstTimestampMs;
+    const lastMs = state.stats?.all?.lastTimestampMs;
+    if (!Number.isFinite(firstMs) || !Number.isFinite(lastMs)) {
+      return;
+    }
+
+    elements.fromTime.value = toDateTimeLocal(firstMs);
+    elements.toTime.value = toDateTimeLocal(lastMs);
+    updateTimeRange();
+  });
+
   elements.resetFilters.addEventListener('click', () => {
     clearPendingSearch();
+    expandedIndices.clear();
     const state = controller.resetFilters();
     syncFilterInputs(state);
     render(state);
@@ -470,21 +664,83 @@ function wireEvents() {
     requestAnimationFrame(scrollToActiveMatch);
   });
 
+  elements.pageFirst?.addEventListener('click', () => {
+    expandedIndices.clear();
+    controller.setPage(0);
+    elements.logRows.closest('.table-wrap')?.scrollTo({ top: 0 });
+  });
+
   elements.pagePrevious.addEventListener('click', () => {
     const state = controller.getState();
+    expandedIndices.clear();
     controller.setPage(state.page.index - 1);
     elements.logRows.closest('.table-wrap')?.scrollTo({ top: 0 });
   });
 
   elements.pageNext.addEventListener('click', () => {
     const state = controller.getState();
+    expandedIndices.clear();
     controller.setPage(state.page.index + 1);
     elements.logRows.closest('.table-wrap')?.scrollTo({ top: 0 });
   });
 
+  elements.pageLast?.addEventListener('click', () => {
+    const state = controller.getState();
+    expandedIndices.clear();
+    controller.setPage(Math.max(0, state.page.count - 1));
+    elements.logRows.closest('.table-wrap')?.scrollTo({ top: 0 });
+  });
+
+  elements.logRows.addEventListener('click', (event) => {
+    const toggleBtn = event.target.closest('[data-toggle-detail]');
+    if (toggleBtn) {
+      const idx = Number.parseInt(toggleBtn.dataset.toggleDetail ?? '', 10);
+      if (Number.isInteger(idx)) {
+        if (expandedIndices.has(idx)) {
+          expandedIndices.delete(idx);
+        } else {
+          expandedIndices.add(idx);
+        }
+        render(controller.getState());
+      }
+      return;
+    }
+
+    const copyBtn = event.target.closest('[data-copy-raw]');
+    if (copyBtn) {
+      const idx = Number.parseInt(copyBtn.dataset.copyRaw ?? '', 10);
+      if (Number.isInteger(idx)) {
+        copyRawRecord(idx);
+      }
+    }
+  });
+
   elements.exportButton.addEventListener('click', () => {
-    const result = controller.exportFilteredResults();
+    const state = controller.getState();
+    const filename = deriveExportFilename(state.dataset?.fileName);
+    const result = controller.exportFilteredResults({ filename });
     downloadExport(result);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== '/'
+      || event.ctrlKey
+      || event.metaKey
+      || event.altKey
+      || elements.searchInput.disabled
+    ) {
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      return;
+    }
+
+    event.preventDefault();
+    elements.searchInput.focus();
+    elements.searchInput.select();
   });
 
   window.addEventListener('pagehide', () => {
