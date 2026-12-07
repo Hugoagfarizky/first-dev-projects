@@ -8,11 +8,11 @@ All processing happens in the browser. There is no backend, database, analytics,
 
 Phases 1–5 have been implemented and through final QA:
 
-- Repository Explorer (metadata, branches, commit timeline, commit details).
-- Commit Graph based on loaded parent SHAs.
-- Branch Comparison with commit pagination and file list.
-- Diff Viewer with add/remove/context line differentiation and display limits.
-- Handling of loading, empty, error, rate limit, cancellation, and late responses.
+- Repository Explorer (metadata, branches, quick public sample presets, commit timeline, commit details with collapsible file patches).
+- Commit Graph based on loaded parent SHAs with merge and missing-parent legend.
+- Branch Comparison with ref swap control, commit pagination, file list, and keyboard-accessible tabs.
+- Diff Viewer with accurate hunk line numbers, add/remove/context line differentiation, and display limits.
+- Accessible mobile navigation drawer, live regions, and handling of loading, empty, error, rate limit, cancellation, and late responses.
 - Unit tests with `node:test` and mocks, without additional testing dependencies.
 
 ## Tech stack

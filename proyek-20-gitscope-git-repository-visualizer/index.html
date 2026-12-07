@@ -3,121 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>GitScope — Git Repository Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <symbol id="icon-git" viewBox="0 0 24 24">
-      <path d="M12 2.5 3.5 11a1.4 1.4 0 0 0 0 2l7.5 7.5a1.4 1.4 0 0 0 2 0L21.5 12a1.4 1.4 0 0 0 0-2L14 2.5a1.4 1.4 0 0 0-2 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-      <circle cx="9" cy="9" r="1.2" fill="currentColor"></circle>
-      <circle cx="15" cy="15" r="1.2" fill="currentColor"></circle>
-      <path d="M9 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      <path d="M7 5v14M7 9c0 3.5 10 2 10 6.5V19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="7" cy="5.5" r="2" fill="currentColor"></circle>
+      <circle cx="7" cy="18.5" r="2" fill="currentColor"></circle>
+      <circle cx="17" cy="15.5" r="2" fill="currentColor"></circle>
     </symbol>
     <symbol id="icon-search" viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-      <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
     </symbol>
     <symbol id="icon-menu" viewBox="0 0 24 24">
-      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
     </symbol>
     <symbol id="icon-overview" viewBox="0 0 24 24">
-      <rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
-      <rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
-      <rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
-      <rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
     </symbol>
     <symbol id="icon-commits" viewBox="0 0 24 24">
-      <circle cx="7" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-      <circle cx="7" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-      <path d="M7 9.2v5.6M13 7h7M13 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <circle cx="7" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <circle cx="7" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <path d="M7 9.2v5.6M13 7h7M13 17h7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
     </symbol>
     <symbol id="icon-graph" viewBox="0 0 24 24">
       <circle cx="6" cy="6" r="2" fill="currentColor"></circle>
       <circle cx="18" cy="12" r="2" fill="currentColor"></circle>
       <circle cx="6" cy="18" r="2" fill="currentColor"></circle>
-      <path d="M8 7.2 16 11M8 16.8 16 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-    </symbol>
-    <symbol id="icon-compare" viewBox="0 0 24 24">
-      <path d="M8 7 3 12l5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <path d="M8 7.2 16 11M8 16.8 16 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
     </symbol>
     <symbol id="icon-detail" viewBox="0 0 24 24">
-      <path d="M5 5h14v14H5z" fill="none" stroke="currentColor" stroke-width="1.8" rx="2"></path>
-      <path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M8 9.5h8M8 13.5h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-compare" viewBox="0 0 24 24">
+      <path d="M8 7 3 12l5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M8.5 12h7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-swap" viewBox="0 0 24 24">
+      <path d="M7 8h11m0 0-3-3m3 3-3 3M17 16H6m0 0 3-3m-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M14 5h5v5M19 5l-8.5 8.5M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-branch" viewBox="0 0 24 24">
+      <circle cx="7" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <circle cx="7" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <circle cx="17" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <path d="M7 8.2v7.6M17 11.2c0 3-3.5 3.8-10 3.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
     </symbol>
   </svg>
 
-  <input class="sidebar-toggle" type="checkbox" id="sidebar-toggle" aria-label="Buka atau tutup navigasi samping">
-  <label class="menu-button" for="sidebar-toggle" aria-label="Buka navigasi">
-    <svg><use href="#icon-menu"></use></svg>
-  </label>
-  <label class="sidebar-backdrop" for="sidebar-toggle" aria-hidden="true"></label>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Navigasi utama">
-      <div class="brand">
-        <span class="brand-mark">
-          <svg><use href="#icon-git"></use></svg>
-        </span>
-        <div>
-          <strong>GitScope</strong>
-          <span>Repository Visualizer</span>
+    <aside id="sidebar-drawer" class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg aria-hidden="true" focusable="false"><use href="#icon-git"></use></svg>
+          </span>
+          <div>
+            <strong>GitScope</strong>
+            <span>Git Visualizer</span>
+          </div>
         </div>
+        <button type="button" id="sidebar-close" class="sidebar-close" aria-label="Tutup menu navigasi">
+          <svg aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+        </button>
       </div>
 
       <div class="sidebar-section">
-        <h2 class="sidebar-heading">Repository aktif</h2>
-        <div id="repository-summary" class="repository-summary sidebar-repository"></div>
+        <h2 class="sidebar-heading">Repositori aktif</h2>
+        <div id="sidebar-repo-pill" class="sidebar-repo-pill">
+          <strong class="sidebar-repo-name">Belum ada repositori</strong>
+          <span class="sidebar-repo-branch">Masukkan URL GitHub publik di atas</span>
+        </div>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Fitur aplikasi">
-        <a class="nav-item is-active" href="#overview">
-          <svg><use href="#icon-overview"></use></svg>
+      <nav class="sidebar-nav" aria-label="Navigasi bagian">
+        <a class="nav-item is-active" href="#overview" aria-current="location">
+          <svg aria-hidden="true" focusable="false"><use href="#icon-overview"></use></svg>
           <span>Overview</span>
         </a>
         <a class="nav-item" href="#commits">
-          <svg><use href="#icon-commits"></use></svg>
-          <span>Commits</span>
+          <svg aria-hidden="true" focusable="false"><use href="#icon-commits"></use></svg>
+          <span>Commit Timeline</span>
         </a>
         <a class="nav-item" href="#graph">
-          <svg><use href="#icon-graph"></use></svg>
+          <svg aria-hidden="true" focusable="false"><use href="#icon-graph"></use></svg>
           <span>Commit Graph</span>
         </a>
-        <a class="nav-item" href="#comparison">
-          <svg><use href="#icon-compare"></use></svg>
-          <span>Branch Comparison</span>
-        </a>
         <a class="nav-item" href="#details">
-          <svg><use href="#icon-detail"></use></svg>
-          <span>Commit Details</span>
+          <svg aria-hidden="true" focusable="false"><use href="#icon-detail"></use></svg>
+          <span>Detail Commit</span>
+        </a>
+        <a class="nav-item" href="#comparison">
+          <svg aria-hidden="true" focusable="false"><use href="#icon-compare"></use></svg>
+          <span>Perbandingan Branch</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
         <span class="status-badge status-public">Public</span>
-        <p>Read-only GitHub API</p>
+        <p>Read-only GitHub REST API</p>
       </div>
     </aside>
 
-    <div class="app-main">
+    <div id="app-main" class="app-main">
       <header class="topbar">
-        <div class="topbar-brand">
-          <span class="brand-mark brand-mark-small">
-            <svg><use href="#icon-git"></use></svg>
-          </span>
-          <div>
-            <strong>GitScope</strong>
-            <span>Developer workspace</span>
+        <div class="topbar-leading">
+          <button type="button" id="sidebar-open" class="menu-button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar-drawer">
+            <svg aria-hidden="true" focusable="false"><use href="#icon-menu"></use></svg>
+          </button>
+          <div class="topbar-brand">
+            <span class="brand-mark brand-mark-small">
+              <svg aria-hidden="true" focusable="false"><use href="#icon-git"></use></svg>
+            </span>
+            <div>
+              <strong>GitScope</strong>
+              <span>Git Visualizer</span>
+            </div>
           </div>
         </div>
 
         <form id="repository-form" class="repository-form" novalidate>
-          <label class="field field-inline">
+          <label class="field field-inline" for="repository-url">
             <span>URL repositori GitHub</span>
             <div class="input-with-icon">
-              <svg><use href="#icon-search"></use></svg>
+              <svg aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
               <input id="repository-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo" aria-describedby="validation-message" required>
             </div>
           </label>
@@ -126,104 +154,160 @@
             <button type="button" id="cancel-button" class="button button-secondary" hidden>Batal</button>
             <button type="button" id="reset-button" class="button button-secondary">Reset</button>
           </div>
-          <p id="validation-message" class="message"></p>
+          <p id="validation-message" class="message" aria-live="polite"></p>
         </form>
 
         <div class="topbar-status">
-          <span class="api-badge">GitHub API</span>
+          <span class="api-badge">GitHub API v3</span>
           <p id="app-status" class="app-status" role="status" aria-live="polite">Siap. Masukkan URL repositori GitHub publik.</p>
         </div>
       </header>
 
-      <main class="workspace">
-        <section id="overview" class="page-header">
-          <div>
-            <p class="eyebrow">Dashboard</p>
-            <h1>Repository Explorer</h1>
-            <p class="page-subtitle">Eksplorasi read-only repositori GitHub publik: metadata, commit timeline, graph ancestry, dan perbandingan branch.</p>
+      <main id="main-content" class="workspace" tabindex="-1">
+        <section id="overview" class="panel overview-panel" tabindex="-1">
+          <div class="overview-header">
+            <div>
+              <h1>Repository Explorer</h1>
+              <p class="page-subtitle">Eksplorasi read-only repositori GitHub publik: metadata, commit timeline, graph ancestry, detail patch, dan perbandingan branch.</p>
+            </div>
+            <div id="rate-limit" class="rate-limit" data-level="idle">Rate limit: menunggu permintaan API</div>
           </div>
-          <div id="rate-limit" class="rate-limit"></div>
+
+          <div class="preset-bar" aria-label="Contoh repositori publik">
+            <span class="preset-label">Coba cepat:</span>
+            <div id="repo-presets" class="preset-list">
+              <button type="button" class="preset-chip" data-repo-url="https://github.com/octocat/Hello-World">octocat/Hello-World</button>
+              <button type="button" class="preset-chip" data-repo-url="https://github.com/expressjs/express">expressjs/express</button>
+              <button type="button" class="preset-chip" data-repo-url="https://github.com/preactjs/preact">preactjs/preact</button>
+            </div>
+          </div>
+
+          <div id="repository-summary" class="repository-summary">
+            <p class="empty-state">Belum ada repositori yang diperiksa. Masukkan URL GitHub publik atau pilih contoh di atas untuk mulai menjelajah.</p>
+          </div>
         </section>
 
         <section id="branch-panel" class="panel branch-panel" hidden>
           <div class="panel-header">
-            <h2>Branch</h2>
+            <div class="panel-title-group">
+              <svg aria-hidden="true" focusable="false"><use href="#icon-branch"></use></svg>
+              <h2>Branch</h2>
+            </div>
             <button type="button" id="load-more-branches" class="button button-secondary" hidden>Muat branch berikutnya</button>
           </div>
-          <label class="field">
-            <span>Branch aktif</span>
-            <select id="branch-select"></select>
-          </label>
-          <p id="branch-status" class="message" role="status" aria-live="polite"></p>
-        </section>
-
-        <section id="commits" class="panel commit-panel">
-          <div class="panel-header">
-            <h2>Commit timeline</h2>
-            <button type="button" id="load-more-commits" class="button button-secondary" hidden>Muat commit berikutnya</button>
+          <div class="branch-controls">
+            <label class="field" for="branch-select">
+              <span>Branch aktif</span>
+              <select id="branch-select"></select>
+            </label>
+            <p id="branch-status" class="message" role="status" aria-live="polite"></p>
           </div>
-          <p id="commit-status" class="message" role="status" aria-live="polite"></p>
-          <ul id="commit-list" class="commit-list"></ul>
         </section>
 
-        <section id="graph" class="panel graph-panel">
-          <div class="panel-header">
-            <h2>Commit graph</h2>
-            <span id="graph-summary" class="graph-summary"></span>
+        <div class="explorer-grid">
+          <div class="explorer-primary">
+            <section id="commits" class="panel commit-panel" tabindex="-1">
+              <div class="panel-header">
+                <h2>Commit Timeline</h2>
+                <button type="button" id="load-more-commits" class="button button-secondary" hidden>Muat commit berikutnya</button>
+              </div>
+              <p id="commit-status" class="message" role="status" aria-live="polite"></p>
+              <ul id="commit-list" class="commit-list">
+                <li class="empty-state">Periksa repositori dan pilih branch untuk melihat daftar commit.</li>
+              </ul>
+            </section>
+
+            <section id="graph" class="panel graph-panel" tabindex="-1">
+              <div class="panel-header">
+                <h2>Commit Graph</h2>
+                <span id="graph-summary" class="graph-summary"></span>
+              </div>
+              <ul class="graph-legend" aria-label="Legenda graph commit">
+                <li><span class="legend-swatch legend-commit" aria-hidden="true"></span>Commit reguler</li>
+                <li><span class="legend-swatch legend-merge" aria-hidden="true"></span>Merge commit</li>
+                <li><span class="legend-swatch legend-selected" aria-hidden="true"></span>Dipilih</li>
+                <li><span class="legend-swatch legend-missing" aria-hidden="true">?</span>Parent belum dimuat</li>
+              </ul>
+              <div id="commit-graph" class="graph-container" role="region" aria-label="Grafik ancestry commit">
+                <p class="empty-state">Belum ada commit untuk divisualisasikan.</p>
+              </div>
+              <p id="graph-status" class="message" role="status" aria-live="polite"></p>
+            </section>
           </div>
-          <div id="commit-graph" class="graph-container" role="region" aria-label="Grafik ancestry commit"></div>
-          <p id="graph-status" class="message" role="status" aria-live="polite"></p>
-        </section>
 
-        <section id="comparison" class="panel comparison-panel">
+          <div class="explorer-inspector">
+            <section id="details" class="panel detail-panel" tabindex="-1">
+              <div class="panel-header">
+                <h2>Detail Commit</h2>
+              </div>
+              <div id="commit-detail" class="commit-detail">
+                <p class="empty-state">Pilih commit dari timeline atau graph untuk melihat detail dan diff file.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section id="comparison" class="panel comparison-panel" tabindex="-1">
           <div class="panel-header">
             <div>
-              <h2>Branch Comparison</h2>
-              <p class="panel-subtitle">Bandingkan dua referensi dan tinjau commit serta file yang berubah.</p>
+              <h2>Perbandingan Branch</h2>
+              <p class="panel-subtitle">Bandingkan dua referensi (branch atau commit SHA) dan tinjau daftar commit serta diff file yang berubah.</p>
             </div>
             <button type="button" id="compare-button" class="button button-primary">Bandingkan</button>
           </div>
 
           <div class="comparison-controls">
-            <label class="field">
+            <label class="field" for="comparison-base">
               <span>Base</span>
-              <select id="comparison-base"></select>
+              <select id="comparison-base" disabled>
+                <option value="">Belum ada referensi</option>
+              </select>
             </label>
-            <label class="field">
+            <button type="button" id="swap-comparison-refs" class="button button-secondary button-icon" aria-label="Tukar referensi Base dan Head" title="Tukar Base dan Head" disabled>
+              <svg aria-hidden="true" focusable="false"><use href="#icon-swap"></use></svg>
+            </button>
+            <label class="field" for="comparison-head">
               <span>Head</span>
-              <select id="comparison-head"></select>
+              <select id="comparison-head" disabled>
+                <option value="">Belum ada referensi</option>
+              </select>
             </label>
           </div>
 
-          <p id="comparison-status" class="message" role="status" aria-live="polite"></p>
-          <div id="comparison-summary" class="comparison-summary"></div>
+          <p id="comparison-status" class="message" role="status" aria-live="polite">Periksa repositori terlebih dahulu.</p>
+          <div id="comparison-summary" class="comparison-summary">
+            <p class="empty-state">Hasil ringkasan perbandingan (ahead, behind, total commit, dan jumlah file berubah) akan muncul di sini.</p>
+          </div>
 
           <div class="comparison-layout">
             <section class="comparison-subpanel comparison-timeline-panel" aria-labelledby="comparison-commits-title">
-              <h3 id="comparison-commits-title">Commit timeline</h3>
-              <ul id="comparison-commit-list" class="commit-list"></ul>
+              <h3 id="comparison-commits-title">Commit Perbandingan</h3>
+              <ul id="comparison-commit-list" class="commit-list">
+                <li class="empty-state">Belum ada perbandingan dijalankan.</li>
+              </ul>
               <button type="button" id="load-more-comparison" class="button button-secondary" hidden>Muat commit berikutnya</button>
             </section>
 
             <section class="comparison-subpanel comparison-detail-panel" aria-labelledby="comparison-detail-title">
-              <h3 id="comparison-detail-title">File changes &amp; diff</h3>
-              <div class="tabs" role="tablist" aria-label="Tampilan perbandingan">
-                <button type="button" id="comparison-files-tab" class="tab is-active" role="tab" aria-selected="true" aria-controls="comparison-files-panel">File Changes</button>
-                <button type="button" id="comparison-diff-tab" class="tab" role="tab" aria-selected="false" aria-controls="comparison-diff-panel">Diff Viewer</button>
+              <div class="comparison-detail-header">
+                <h3 id="comparison-detail-title">File Berubah &amp; Diff</h3>
+                <div class="tabs" role="tablist" aria-label="Tampilan perbandingan">
+                  <button type="button" id="comparison-files-tab" class="tab is-active" role="tab" tabindex="0" aria-selected="true" aria-controls="comparison-files-panel">Daftar File</button>
+                  <button type="button" id="comparison-diff-tab" class="tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="comparison-diff-panel">Diff Viewer</button>
+                </div>
               </div>
-              <div id="comparison-files-panel" class="tab-panel">
-                <ul id="comparison-file-list" class="changed-files"></ul>
+              <div id="comparison-files-panel" class="tab-panel" role="tabpanel" aria-labelledby="comparison-files-tab" tabindex="0">
+                <ul id="comparison-file-list" class="changed-files">
+                  <li class="empty-state">Daftar file berubah akan tampil setelah perbandingan dijalankan.</li>
+                </ul>
               </div>
-              <div id="comparison-diff-panel" class="tab-panel" hidden>
-                <div id="comparison-diff" class="commit-detail diff-viewer"></div>
+              <div id="comparison-diff-panel" class="tab-panel" role="tabpanel" aria-labelledby="comparison-diff-tab" hidden>
+                <div id="comparison-diff" class="commit-detail diff-viewer">
+                  <p class="empty-state">Pilih file dari daftar untuk membaca diff baris demi baris.</p>
+                </div>
               </div>
             </section>
           </div>
-        </section>
-
-        <section id="details" class="panel detail-panel">
-          <h2>Detail commit</h2>
-          <div id="commit-detail" class="commit-detail"></div>
         </section>
       </main>
     </div>

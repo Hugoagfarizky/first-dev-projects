@@ -19,14 +19,28 @@ export function formatDate(value) {
   });
 }
 
+function formatResetTime(value) {
+  if (!value) {
+    return 'tidak tersedia';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+  return date.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export function formatRateLimit(rateLimit) {
   if (!rateLimit) {
     return 'Rate limit: tidak tersedia';
   }
 
-  const remaining = Number.isFinite(rateLimit.remaining) ? rateLimit.remaining : '—';
-  const limit = Number.isFinite(rateLimit.limit) ? rateLimit.limit : '—';
-  const reset = rateLimit.resetAt ? `reset ${rateLimit.resetAt}` : 'reset tidak tersedia';
+  const remaining = Number.isFinite(rateLimit.remaining) ? formatNumber(rateLimit.remaining) : '—';
+  const limit = Number.isFinite(rateLimit.limit) ? formatNumber(rateLimit.limit) : '—';
+  const reset = rateLimit.resetAt ? `reset ${formatResetTime(rateLimit.resetAt)}` : 'reset tidak tersedia';
   return `Rate limit: ${remaining}/${limit} (${reset})`;
 }
 

@@ -1,7 +1,6 @@
 import { createGitScopeController } from './app-controller.js';
 import { validateRepositoryUrl } from './url-validator.js';
 import { createGitHubApiClient } from './github-api-client.js';
-import { normalizeRepository } from './repo-model.js';
 import { buildCommitGraph } from './commit-graph.js';
 import { renderCommitGraph } from './commit-graph-renderer.js';
 import {
@@ -15,8 +14,18 @@ import { formatNumber, formatDate, formatRateLimit, sanitizeExternalUrl } from '
 import { parsePatch } from './patch-viewer.js';
 
 const elements = {};
+let controller = null;
+let selectedComparisonFile = null;
+let drawerMediaQuery = null;
 
 function collectElements() {
+  elements.sidebarDrawer = document.getElementById('sidebar-drawer');
+  elements.sidebarOpen = document.getElementById('sidebar-open');
+  elements.sidebarClose = document.getElementById('sidebar-close');
+  elements.sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  elements.appMain = document.getElementById('app-main');
+  elements.sidebarRepoPill = document.getElementById('sidebar-repo-pill');
+  elements.repoPresets = document.getElementById('repo-presets');
   elements.appStatus = document.getElementById('app-status');
   elements.form = document.getElementById('repository-form');
   elements.urlInput = document.getElementById('repository-url');
@@ -38,6 +47,7 @@ function collectElements() {
   elements.graphSummary = document.getElementById('graph-summary');
   elements.comparisonBase = document.getElementById('comparison-base');
   elements.comparisonHead = document.getElementById('comparison-head');
+  elements.swapComparisonRefs = document.getElementById('swap-comparison-refs');
   elements.compareButton = document.getElementById('compare-button');
   elements.loadMoreComparison = document.getElementById('load-more-comparison');
   elements.comparisonStatus = document.getElementById('comparison-status');
@@ -46,13 +56,12 @@ function collectElements() {
   elements.comparisonFileList = document.getElementById('comparison-file-list');
   elements.comparisonDiff = document.getElementById('comparison-diff');
   elements.commitDetail = document.getElementById('commit-detail');
+  elements.comparisonTabs = document.querySelector('#comparison .tabs');
   elements.comparisonFilesTab = document.getElementById('comparison-files-tab');
   elements.comparisonDiffTab = document.getElementById('comparison-diff-tab');
   elements.comparisonFilesPanel = document.getElementById('comparison-files-panel');
   elements.comparisonDiffPanel = document.getElementById('comparison-diff-panel');
 }
-
-let controller = null;
 
 const SCROLL_TARGETS = [
   { selector: '#commit-list' },
@@ -121,6 +130,60 @@ function restoreFocusKey(key) {
   }
 }
 
+function isDrawerViewport() {
+  return Boolean(drawerMediaQuery?.matches);
+}
+
+function openSidebarDrawer() {
+  if (!isDrawerViewport() || !elements.sidebarDrawer) {
+    return;
+  }
+  elements.sidebarDrawer.classList.add('is-open');
+  elements.sidebarDrawer.setAttribute('role', 'dialog');
+  elements.sidebarDrawer.setAttribute('aria-modal', 'true');
+  if (elements.sidebarBackdrop) {
+    elements.sidebarBackdrop.hidden = false;
+  }
+  elements.sidebarOpen?.setAttribute('aria-expanded', 'true');
+  if (elements.appMain) {
+    elements.appMain.inert = true;
+  }
+  elements.sidebarClose?.focus({ preventScroll: true });
+}
+
+function closeSidebarDrawer({ restoreFocus = true } = {}) {
+  if (!elements.sidebarDrawer) {
+    return;
+  }
+  const wasOpen = elements.sidebarDrawer.classList.contains('is-open');
+  elements.sidebarDrawer.classList.remove('is-open');
+  elements.sidebarDrawer.removeAttribute('role');
+  elements.sidebarDrawer.removeAttribute('aria-modal');
+  if (elements.sidebarBackdrop) {
+    elements.sidebarBackdrop.hidden = true;
+  }
+  elements.sidebarOpen?.setAttribute('aria-expanded', 'false');
+  if (elements.appMain) {
+    elements.appMain.inert = false;
+  }
+  if (wasOpen && restoreFocus) {
+    elements.sidebarOpen?.focus({ preventScroll: true });
+  }
+}
+
+function setActiveNav(href) {
+  if (!href) return;
+  for (const link of document.querySelectorAll('.nav-item')) {
+    const active = link.getAttribute('href') === href;
+    link.classList.toggle('is-active', active);
+    if (active) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+
 function describeError(error, fallback) {
   if (!error) {
     return fallback;
@@ -154,6 +217,79 @@ function appendNotice(container, text, className = 'message warning') {
   container.appendChild(note);
 }
 
+function createSkeleton(label, rows = 3) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'loading-skeleton';
+  wrapper.setAttribute('aria-label', label);
+  wrapper.setAttribute('role', 'status');
+
+  const caption = document.createElement('p');
+  caption.className = 'loading-label';
+  caption.textContent = label;
+  wrapper.appendChild(caption);
+
+  for (let index = 0; index < rows; index += 1) {
+    const bar = document.createElement('span');
+    bar.className = 'skeleton-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    wrapper.appendChild(bar);
+  }
+  return wrapper;
+}
+
+function createExternalLink(href, label) {
+  const link = document.createElement('a');
+  link.className = 'external-link';
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+
+  const text = document.createElement('span');
+  text.textContent = label;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#icon-external');
+  svg.appendChild(use);
+
+  link.append(text, svg);
+  return link;
+}
+
+function normalizeFileStatus(status) {
+  const raw = String(status || 'unknown').toLowerCase();
+  if (raw === 'added' || raw === 'modified' || raw === 'removed' || raw === 'renamed' || raw === 'copied') {
+    return raw;
+  }
+  return 'unknown';
+}
+
+function createFileStatusBadge(statusText) {
+  const badge = document.createElement('span');
+  badge.className = 'file-status';
+  badge.dataset.status = normalizeFileStatus(statusText);
+  badge.textContent = statusText || 'unknown';
+  return badge;
+}
+
+function createFileCounts(additions, deletions) {
+  const counts = document.createElement('span');
+  counts.className = 'file-counts';
+
+  const add = document.createElement('span');
+  add.className = 'count-add';
+  add.textContent = `+${formatNumber(additions)}`;
+
+  const del = document.createElement('span');
+  del.className = 'count-del';
+  del.textContent = `-${formatNumber(deletions)}`;
+
+  counts.append(add, ' ', del);
+  return counts;
+}
+
 function renderPatch(container, patch) {
   const parsed = parsePatch(patch);
   if (!parsed.available) {
@@ -172,7 +308,7 @@ function renderPatch(container, patch) {
   let inHunk = false;
 
   for (const line of parsed.lines) {
-    const hunkMatch = line.text.match(/^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@/);
+    const hunkMatch = line.text.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
     if (hunkMatch) {
       oldLine = Number(hunkMatch[1]);
       newLine = Number(hunkMatch[2]);
@@ -191,17 +327,17 @@ function renderPatch(container, patch) {
     text.className = 'patch-line-text';
 
     if (line.type === 'addition') {
-      number.textContent = String(newLine);
-      newLine += 1;
+      number.textContent = inHunk ? String(newLine) : '+';
+      if (inHunk) newLine += 1;
     } else if (line.type === 'deletion') {
-      number.textContent = String(oldLine);
-      oldLine += 1;
+      number.textContent = inHunk ? String(oldLine) : '-';
+      if (inHunk) oldLine += 1;
     } else if (line.type === 'context' && inHunk) {
       number.textContent = String(newLine);
       oldLine += 1;
       newLine += 1;
     } else if (line.type === 'hunk') {
-      number.textContent = '';
+      number.textContent = '@@';
     } else {
       number.textContent = '';
     }
@@ -217,59 +353,115 @@ function renderPatch(container, patch) {
   }
 }
 
+function renderSidebarRepoPill(state) {
+  if (!elements.sidebarRepoPill) return;
+  clearContainer(elements.sidebarRepoPill);
+
+  const name = document.createElement('strong');
+  name.className = 'sidebar-repo-name';
+  const branch = document.createElement('span');
+  branch.className = 'sidebar-repo-branch';
+
+  if (state.status === 'loading' && !state.repository) {
+    name.textContent = 'Memeriksa repositori...';
+    branch.textContent = 'Menghubungi GitHub REST API';
+  } else if (state.repository) {
+    name.textContent = state.repository.fullName || state.repository.name || 'Repositori aktif';
+    const activeBranch = state.selectedBranch || state.repository.defaultBranch || '—';
+    branch.textContent = `Branch: ${activeBranch}`;
+  } else {
+    name.textContent = 'Belum ada repositori';
+    branch.textContent = 'Masukkan URL GitHub publik di atas';
+  }
+
+  elements.sidebarRepoPill.append(name, branch);
+}
+
 function renderRepository(repository) {
   clearContainer(elements.repositorySummary);
   if (!repository) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
-    empty.textContent = 'Belum ada repositori yang diperiksa.';
+    empty.textContent = 'Belum ada repositori yang diperiksa. Masukkan URL GitHub publik atau pilih contoh di atas untuk mulai menjelajah.';
     elements.repositorySummary.appendChild(empty);
     return;
   }
 
-  const card = document.createElement('section');
+  const card = document.createElement('div');
   card.className = 'repository-card';
 
-  const title = document.createElement('h3');
+  const header = document.createElement('div');
+  header.className = 'repository-card-head';
+
+  const titleGroup = document.createElement('div');
+  titleGroup.className = 'repository-title-group';
+
+  const title = document.createElement('h2');
+  title.className = 'repository-name';
   title.textContent = repository.fullName || repository.name || 'Repositori';
-  card.appendChild(title);
+  titleGroup.appendChild(title);
 
   if (repository.description) {
     const description = document.createElement('p');
+    description.className = 'repository-description';
     description.textContent = repository.description;
-    card.appendChild(description);
+    titleGroup.appendChild(description);
   }
 
-  const meta = document.createElement('div');
-  meta.className = 'repository-meta';
-  for (const item of [
-    `Owner: ${repository.owner || '—'}`,
-    `Default branch: ${repository.defaultBranch || '—'}`,
-    `Stars: ${formatNumber(repository.stars)}`,
-    `Forks: ${formatNumber(repository.forks)}`,
-    `Open issues: ${formatNumber(repository.openIssues)}`,
-    `Language: ${repository.language || '—'}`,
-    `Updated: ${formatDate(repository.updatedAt)}`,
-  ]) {
-    meta.appendChild(createTextElement('span', item));
-  }
-  card.appendChild(meta);
+  header.appendChild(titleGroup);
+
+  const headActions = document.createElement('div');
+  headActions.className = 'repository-card-actions';
+  headActions.appendChild(
+    createTextElement('span', `Diperbarui: ${formatDate(repository.updatedAt)}`, 'repository-updated'),
+  );
 
   const repositoryHref = sanitizeExternalUrl(repository.htmlUrl);
   if (repositoryHref) {
-    const link = document.createElement('a');
-    link.href = repositoryHref;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'Buka di GitHub';
-    card.appendChild(link);
+    headActions.appendChild(createExternalLink(repositoryHref, 'Buka di GitHub'));
   }
+  header.appendChild(headActions);
+
+  card.appendChild(header);
+
+  const kpiGrid = document.createElement('dl');
+  kpiGrid.className = 'repo-kpi-grid';
+  const metrics = [
+    ['Owner', repository.owner || '—'],
+    ['Default branch', repository.defaultBranch || '—'],
+    ['Stars', formatNumber(repository.stars)],
+    ['Forks', formatNumber(repository.forks)],
+    ['Open issues', formatNumber(repository.openIssues)],
+    ['Language', repository.language || '—'],
+  ];
+  for (const [label, value] of metrics) {
+    const cell = document.createElement('div');
+    cell.className = 'repo-kpi-item';
+    const dt = createTextElement('dt', label, 'kpi-label');
+    const dd = createTextElement('dd', value, 'kpi-value');
+    cell.append(dt, dd);
+    kpiGrid.appendChild(cell);
+  }
+  card.appendChild(kpiGrid);
 
   elements.repositorySummary.appendChild(card);
 }
 
 function renderRateLimit(rateLimit) {
-  setText(elements.rateLimit, rateLimit ? formatRateLimit(rateLimit) : '');
+  if (!elements.rateLimit) return;
+  if (!rateLimit) {
+    setText(elements.rateLimit, 'Rate limit: menunggu permintaan API');
+    elements.rateLimit.dataset.level = 'idle';
+    return;
+  }
+  setText(elements.rateLimit, formatRateLimit(rateLimit));
+  if (rateLimit.remaining === 0) {
+    elements.rateLimit.dataset.level = 'exhausted';
+  } else if (Number.isFinite(rateLimit.remaining) && rateLimit.remaining <= 10) {
+    elements.rateLimit.dataset.level = 'warning';
+  } else {
+    elements.rateLimit.dataset.level = 'normal';
+  }
 }
 
 function renderBranches(state) {
@@ -323,7 +515,7 @@ function renderCommits(state) {
 
   if (state.commitsLoading && state.commits.length === 0) {
     const loading = document.createElement('li');
-    loading.textContent = 'Memuat commit...';
+    loading.appendChild(createSkeleton('Memuat daftar commit...', 4));
     elements.commitList.appendChild(loading);
   } else if (state.commitsError) {
     const error = document.createElement('li');
@@ -335,7 +527,7 @@ function renderCommits(state) {
     empty.className = 'empty-state';
     empty.textContent = state.selectedBranch
       ? 'Tidak ada commit pada branch ini.'
-      : 'Pilih branch untuk melihat commit.';
+      : 'Periksa repositori dan pilih branch untuk melihat daftar commit.';
     elements.commitList.appendChild(empty);
   } else {
     for (const commit of state.commits) {
@@ -355,12 +547,14 @@ function renderCommits(state) {
       const sha = document.createElement('code');
       sha.textContent = commit.shortSha;
       const author = document.createElement('span');
+      author.className = 'commit-author';
       author.textContent = commit.authorName || commit.authorLogin || 'Unknown author';
       const date = document.createElement('span');
+      date.className = 'commit-date';
       date.textContent = formatDate(commit.authorDate);
       const message = document.createElement('span');
       message.className = 'commit-message';
-      message.textContent = firstLine(commit.message);
+      message.textContent = firstLine(commit.message) || '(tanpa pesan)';
 
       button.append(sha, author, date, message);
       item.appendChild(button);
@@ -389,11 +583,16 @@ function renderCommitGraphPanel(state) {
 
   if (!state.commits || state.commits.length === 0) {
     clearContainer(elements.commitGraph);
-    const empty = document.createElement('p');
-    empty.className = 'empty-state';
-    empty.textContent = 'Belum ada commit untuk divisualisasikan.';
-    elements.commitGraph.appendChild(empty);
-    setText(elements.graphStatus, '');
+    if (state.commitsLoading) {
+      elements.commitGraph.appendChild(createSkeleton('Membangun graph ancestry...', 3));
+      setText(elements.graphStatus, 'Menunggu data commit...');
+    } else {
+      const empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = 'Belum ada commit untuk divisualisasikan.';
+      elements.commitGraph.appendChild(empty);
+      setText(elements.graphStatus, '');
+    }
     if (elements.graphSummary) elements.graphSummary.textContent = '';
     return;
   }
@@ -430,16 +629,13 @@ function renderCommitDetail(state) {
   if (!state.selectedCommitSha) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
-    empty.textContent = 'Pilih commit untuk melihat detail dan file yang berubah.';
+    empty.textContent = 'Pilih commit dari timeline atau graph untuk melihat detail dan diff file.';
     elements.commitDetail.appendChild(empty);
     return;
   }
 
   if (state.commitDetailStatus === 'loading') {
-    const loading = document.createElement('p');
-    loading.className = 'empty-state';
-    loading.textContent = 'Memuat detail commit...';
-    elements.commitDetail.appendChild(loading);
+    elements.commitDetail.appendChild(createSkeleton('Memuat detail commit dan daftar file...', 4));
     return;
   }
 
@@ -464,9 +660,19 @@ function renderCommitDetail(state) {
     return;
   }
 
-  const title = document.createElement('h4');
+  const detailHeader = document.createElement('div');
+  detailHeader.className = 'commit-detail-head';
+
+  const title = document.createElement('h3');
+  title.className = 'commit-detail-sha';
   title.textContent = detail.sha;
-  elements.commitDetail.appendChild(title);
+  detailHeader.appendChild(title);
+
+  const detailHref = sanitizeExternalUrl(detail.htmlUrl);
+  if (detailHref) {
+    detailHeader.appendChild(createExternalLink(detailHref, 'Buka commit di GitHub'));
+  }
+  elements.commitDetail.appendChild(detailHeader);
 
   const meta = document.createElement('div');
   meta.className = 'repository-meta';
@@ -479,16 +685,6 @@ function renderCommitDetail(state) {
   }
   elements.commitDetail.appendChild(meta);
 
-  const detailHref = sanitizeExternalUrl(detail.htmlUrl);
-  if (detailHref) {
-    const link = document.createElement('a');
-    link.href = detailHref;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'Buka commit di GitHub';
-    elements.commitDetail.appendChild(link);
-  }
-
   const message = document.createElement('pre');
   message.className = 'commit-message-full';
   message.textContent = detail.message || '';
@@ -497,13 +693,42 @@ function renderCommitDetail(state) {
   if (detail.stats) {
     const stats = document.createElement('p');
     stats.className = 'commit-stats';
-    stats.textContent = `+${detail.stats.additions} -${detail.stats.deletions} (${detail.stats.total} changes)`;
+
+    const add = createTextElement('span', `+${formatNumber(detail.stats.additions)}`, 'count-add');
+    const del = createTextElement('span', `-${formatNumber(detail.stats.deletions)}`, 'count-del');
+    const total = createTextElement('span', `(${formatNumber(detail.stats.total)} perubahan)`, 'stats-total');
+
+    stats.append(add, ' ', del, ' ', total);
     elements.commitDetail.appendChild(stats);
   }
 
-  const filesTitle = document.createElement('h4');
-  filesTitle.textContent = 'Changed files';
-  elements.commitDetail.appendChild(filesTitle);
+  const filesHeader = document.createElement('div');
+  filesHeader.className = 'detail-files-header';
+  const filesTitle = document.createElement('h3');
+  filesTitle.className = 'detail-files-title';
+  filesTitle.textContent = `File berubah (${formatNumber(detail.files.length)})`;
+  filesHeader.appendChild(filesTitle);
+
+  const disclosures = [];
+  if (detail.files.length > 1) {
+    const toggleAll = document.createElement('button');
+    toggleAll.type = 'button';
+    toggleAll.className = 'button button-secondary button-sm';
+    toggleAll.textContent = 'Buka semua';
+    toggleAll.addEventListener('click', () => {
+      const shouldOpen = disclosures.some((item) => !item.details.open);
+      for (const item of disclosures) {
+        if (shouldOpen && !item.rendered) {
+          renderPatch(item.patchHolder, item.patch);
+          item.rendered = true;
+        }
+        item.details.open = shouldOpen;
+      }
+      toggleAll.textContent = shouldOpen ? 'Tutup semua' : 'Buka semua';
+    });
+    filesHeader.appendChild(toggleAll);
+  }
+  elements.commitDetail.appendChild(filesHeader);
 
   if (detail.files.length === 0) {
     const empty = document.createElement('p');
@@ -514,27 +739,52 @@ function renderCommitDetail(state) {
   }
 
   const list = document.createElement('ul');
-  list.className = 'changed-files';
-  for (const file of detail.files) {
+  list.className = 'changed-files changed-files-disclosures';
+  detail.files.forEach((file, index) => {
     const item = document.createElement('li');
-    const status = document.createElement('span');
-    status.className = 'file-status';
-    status.textContent = file.status;
+    const details = document.createElement('details');
+    details.className = 'commit-file-disclosure';
+
+    const summary = document.createElement('summary');
+    summary.className = 'commit-file-summary';
+
+    const status = createFileStatusBadge(file.status);
     const name = document.createElement('span');
     name.className = 'file-name';
     name.textContent = file.filename;
-    const counts = document.createElement('span');
-    counts.className = 'file-counts';
-    counts.textContent = `+${file.additions} -${file.deletions}`;
-    item.append(status, name, counts);
+    const counts = createFileCounts(file.additions, file.deletions);
+
+    summary.append(status, name, counts);
+    details.appendChild(summary);
 
     const patchHolder = document.createElement('div');
     patchHolder.className = 'patch-holder';
-    renderPatch(patchHolder, file.patch);
-    item.appendChild(patchHolder);
 
+    const entry = {
+      details,
+      patchHolder,
+      patch: file.patch,
+      rendered: false,
+    };
+
+    if (index === 0 && detail.files.length <= 15) {
+      details.open = true;
+      renderPatch(patchHolder, file.patch);
+      entry.rendered = true;
+    }
+
+    details.addEventListener('toggle', () => {
+      if (details.open && !entry.rendered) {
+        renderPatch(patchHolder, file.patch);
+        entry.rendered = true;
+      }
+    });
+
+    details.appendChild(patchHolder);
+    item.appendChild(details);
     list.appendChild(item);
-  }
+    disclosures.push(entry);
+  });
   elements.commitDetail.appendChild(list);
 
   if (detail.files.length >= 300) {
@@ -545,18 +795,38 @@ function renderCommitDetail(state) {
   }
 }
 
-let selectedComparisonFile = null;
-
-function setComparisonTab(tab) {
+function setComparisonTab(tab, { focusTab = false } = {}) {
   const filesActive = tab === 'files';
   elements.comparisonFilesTab?.classList.toggle('is-active', filesActive);
   elements.comparisonDiffTab?.classList.toggle('is-active', !filesActive);
+
   elements.comparisonFilesTab?.setAttribute('aria-selected', String(filesActive));
   elements.comparisonDiffTab?.setAttribute('aria-selected', String(!filesActive));
-  if (elements.comparisonFilesPanel) elements.comparisonFilesPanel.hidden = !filesActive;
-  if (elements.comparisonDiffPanel) elements.comparisonDiffPanel.hidden = filesActive;
-}
+  elements.comparisonFilesTab?.setAttribute('tabindex', filesActive ? '0' : '-1');
+  elements.comparisonDiffTab?.setAttribute('tabindex', filesActive ? '-1' : '0');
 
+  if (elements.comparisonFilesPanel) {
+    elements.comparisonFilesPanel.hidden = !filesActive;
+    if (filesActive) {
+      elements.comparisonFilesPanel.setAttribute('tabindex', '0');
+    } else {
+      elements.comparisonFilesPanel.removeAttribute('tabindex');
+    }
+  }
+  if (elements.comparisonDiffPanel) {
+    elements.comparisonDiffPanel.hidden = filesActive;
+    if (!filesActive) {
+      elements.comparisonDiffPanel.setAttribute('tabindex', '0');
+    } else {
+      elements.comparisonDiffPanel.removeAttribute('tabindex');
+    }
+  }
+
+  if (focusTab) {
+    const target = filesActive ? elements.comparisonFilesTab : elements.comparisonDiffTab;
+    target?.focus({ preventScroll: true });
+  }
+}
 
 function firstLine(value) {
   return String(value ?? '').split(/\r?\n/, 1)[0] || '';
@@ -587,8 +857,10 @@ function renderComparisonRefs(state) {
   if (!elements.comparisonBase || !elements.comparisonHead) return;
 
   const refs = comparisonRefs(state);
+  const previousBase = elements.comparisonBase.value;
+  const previousHead = elements.comparisonHead.value;
+
   for (const select of [elements.comparisonBase, elements.comparisonHead]) {
-    const previous = select.value;
     select.replaceChildren();
     if (refs.length === 0) {
       const option = document.createElement('option');
@@ -605,15 +877,35 @@ function renderComparisonRefs(state) {
       option.textContent = ref.label;
       select.appendChild(option);
     }
-    if (refs.some((ref) => ref.value === previous)) {
-      select.value = previous;
+  }
+
+  if (refs.length > 0) {
+    if (refs.some((ref) => ref.value === previousBase)) {
+      elements.comparisonBase.value = previousBase;
     } else if (state.comparisonBase && refs.some((ref) => ref.value === state.comparisonBase)) {
-      select.value = state.comparisonBase;
+      elements.comparisonBase.value = state.comparisonBase;
     } else if (state.selectedBranch && refs.some((ref) => ref.value === state.selectedBranch)) {
-      select.value = state.selectedBranch;
+      elements.comparisonBase.value = state.selectedBranch;
     } else {
-      select.value = refs[0].value;
+      elements.comparisonBase.value = refs[0].value;
     }
+
+    const chosenBase = elements.comparisonBase.value;
+    if (refs.some((ref) => ref.value === previousHead)) {
+      elements.comparisonHead.value = previousHead;
+    } else if (state.comparisonHead && refs.some((ref) => ref.value === state.comparisonHead)) {
+      elements.comparisonHead.value = state.comparisonHead;
+    } else {
+      const alternative = refs.find((ref) => ref.value !== chosenBase);
+      elements.comparisonHead.value = alternative ? alternative.value : chosenBase;
+    }
+  }
+
+  if (elements.swapComparisonRefs) {
+    elements.swapComparisonRefs.disabled = refs.length < 2 || state.comparisonLoading;
+  }
+  if (elements.compareButton) {
+    elements.compareButton.disabled = refs.length === 0 || state.comparisonLoading;
   }
 }
 
@@ -622,12 +914,33 @@ function renderComparison(state) {
 
   renderComparisonRefs(state);
 
+  clearContainer(elements.comparisonSummary);
+  clearContainer(elements.comparisonCommitList);
+  clearContainer(elements.comparisonFileList);
+  clearContainer(elements.comparisonDiff);
+
   if (!state.repository) {
     setText(elements.comparisonStatus, 'Periksa repositori terlebih dahulu.');
-    clearContainer(elements.comparisonSummary);
-    clearContainer(elements.comparisonCommitList);
-    clearContainer(elements.comparisonFileList);
-    clearContainer(elements.comparisonDiff);
+    appendNotice(
+      elements.comparisonSummary,
+      'Hasil ringkasan perbandingan (ahead, behind, total commit, dan jumlah file berubah) akan muncul di sini.',
+      'empty-state',
+    );
+    const emptyCommit = document.createElement('li');
+    emptyCommit.className = 'empty-state';
+    emptyCommit.textContent = 'Belum ada perbandingan dijalankan.';
+    elements.comparisonCommitList.appendChild(emptyCommit);
+
+    const emptyFile = document.createElement('li');
+    emptyFile.className = 'empty-state';
+    emptyFile.textContent = 'Daftar file berubah akan tampil setelah perbandingan dijalankan.';
+    elements.comparisonFileList.appendChild(emptyFile);
+
+    appendNotice(
+      elements.comparisonDiff,
+      'Pilih file dari daftar untuk membaca diff baris demi baris.',
+      'empty-state',
+    );
     setHidden(elements.loadMoreComparison, true);
     return;
   }
@@ -641,34 +954,52 @@ function renderComparison(state) {
       ? 'Hasil perbandingan dimuat dari cache.'
       : 'Perbandingan selesai.');
   } else {
-    setText(elements.comparisonStatus, 'Pilih base dan head, lalu tekan Compare.');
+    setText(elements.comparisonStatus, 'Pilih base dan head, lalu tekan Bandingkan.');
   }
-
-  clearContainer(elements.comparisonSummary);
-  clearContainer(elements.comparisonCommitList);
-  clearContainer(elements.comparisonFileList);
-  clearContainer(elements.comparisonDiff);
 
   const comparison = state.comparison;
   if (!comparison) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-state';
-    empty.textContent = 'Belum ada hasil perbandingan.';
-    elements.comparisonSummary.appendChild(empty);
+    if (state.comparisonLoading) {
+      elements.comparisonSummary.appendChild(createSkeleton('Memuat ringkasan perbandingan...', 2));
+    } else {
+      appendNotice(elements.comparisonSummary, 'Belum ada hasil perbandingan.', 'empty-state');
+    }
+    const emptyCommit = document.createElement('li');
+    emptyCommit.className = 'empty-state';
+    emptyCommit.textContent = state.comparisonLoading
+      ? 'Mengambil daftar commit perbandingan...'
+      : 'Tekan Bandingkan untuk memuat commit antara Base dan Head.';
+    elements.comparisonCommitList.appendChild(emptyCommit);
+
+    const emptyFile = document.createElement('li');
+    emptyFile.className = 'empty-state';
+    emptyFile.textContent = state.comparisonLoading
+      ? 'Mengambil daftar file berubah...'
+      : 'Daftar file berubah akan muncul di sini.';
+    elements.comparisonFileList.appendChild(emptyFile);
+
+    appendNotice(elements.comparisonDiff, 'Pilih file untuk melihat diff.', 'empty-state');
     setHidden(elements.loadMoreComparison, true);
     return;
   }
 
   const summary = document.createElement('div');
-  summary.className = 'repository-meta';
-  for (const item of [
-    `Status: ${comparison.status}`,
-    `Ahead: ${formatNumber(comparison.aheadBy)}`,
-    `Behind: ${formatNumber(comparison.behindBy)}`,
-    `Commits: ${formatNumber(comparison.totalCommits)}`,
-    `Files: ${comparison.filesAvailable ? formatNumber(comparison.files.length) : 'tidak tersedia'}`,
-  ]) {
-    summary.appendChild(createTextElement('span', item));
+  summary.className = 'comparison-kpi-grid';
+  const summaryItems = [
+    ['Status', comparison.status],
+    ['Ahead', formatNumber(comparison.aheadBy)],
+    ['Behind', formatNumber(comparison.behindBy)],
+    ['Commits', formatNumber(comparison.totalCommits)],
+    ['Files', comparison.filesAvailable ? formatNumber(comparison.files.length) : 'tidak tersedia'],
+  ];
+  for (const [label, value] of summaryItems) {
+    const cell = document.createElement('div');
+    cell.className = 'repo-kpi-item';
+    cell.append(
+      createTextElement('span', label, 'kpi-label'),
+      createTextElement('strong', value, 'kpi-value'),
+    );
+    summary.appendChild(cell);
   }
   if (comparison.filesPossiblyTruncated) {
     const note = document.createElement('p');
@@ -688,7 +1019,7 @@ function renderComparison(state) {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'commit-button';
+      button.className = 'commit-button commit-button-compact';
       button.dataset.focusKey = `comparison-commit:${commit.sha}`;
       button.addEventListener('click', () => {
         controller.selectCommit(commit.sha);
@@ -697,7 +1028,7 @@ function renderComparison(state) {
       sha.textContent = commit.shortSha;
       const message = document.createElement('span');
       message.className = 'commit-message';
-      message.textContent = firstLine(commit.message);
+      message.textContent = firstLine(commit.message) || '(tanpa pesan)';
       button.append(sha, message);
       item.appendChild(button);
       elements.comparisonCommitList.appendChild(item);
@@ -737,15 +1068,11 @@ function renderComparison(state) {
         restoreFocusKey(focusKey);
       });
 
-      const status = document.createElement('span');
-      status.className = 'file-status';
-      status.textContent = file.status;
+      const status = createFileStatusBadge(file.status);
       const name = document.createElement('span');
       name.className = 'file-name';
       name.textContent = file.filename;
-      const counts = document.createElement('span');
-      counts.className = 'file-counts';
-      counts.textContent = `+${file.additions} -${file.deletions}`;
+      const counts = createFileCounts(file.additions, file.deletions);
       button.append(status, name, counts);
       item.appendChild(button);
       elements.comparisonFileList.appendChild(item);
@@ -755,10 +1082,7 @@ function renderComparison(state) {
   const selectedFile = comparison.files.find((file) => file.filename === selectedComparisonFile);
   if (!selectedFile) {
     delete elements.comparisonDiff.dataset.scrollKey;
-    const empty = document.createElement('p');
-    empty.className = 'empty-state';
-    empty.textContent = 'Pilih file untuk melihat diff.';
-    elements.comparisonDiff.appendChild(empty);
+    appendNotice(elements.comparisonDiff, 'Pilih file untuk melihat diff.', 'empty-state');
     return;
   }
 
@@ -782,8 +1106,18 @@ function renderClearedPanels(state) {
   renderBranches(state);
   renderCommits(state);
   renderCommitGraphPanel(state);
-  renderComparison(state);
   renderCommitDetail(state);
+  renderComparison(state);
+}
+
+function updatePresetControls(state) {
+  if (!elements.repoPresets) return;
+  const isLoading = state.status === 'loading';
+  for (const chip of elements.repoPresets.querySelectorAll('.preset-chip')) {
+    chip.disabled = isLoading;
+    const isActive = Boolean(state.repositoryUrl && chip.dataset.repoUrl === state.repositoryUrl);
+    chip.classList.toggle('is-active', isActive);
+  }
 }
 
 function renderState(state) {
@@ -803,6 +1137,9 @@ function renderStateContent(state) {
     }
   }
 
+  renderSidebarRepoPill(state);
+  updatePresetControls(state);
+
   announceStatus(
     elements.appStatus,
     state.status === 'loading'
@@ -821,25 +1158,20 @@ function renderStateContent(state) {
 
   if (state.status === 'loading') {
     setHidden(elements.cancelButton, false);
+    if (elements.checkButton) elements.checkButton.disabled = true;
     setText(elements.validationMessage, '');
     clearContainer(elements.repositorySummary);
-    const loading = document.createElement('p');
-    loading.className = 'empty-state';
-    loading.textContent = 'Memeriksa repositori...';
-    elements.repositorySummary.appendChild(loading);
+    elements.repositorySummary.appendChild(createSkeleton('Memeriksa metadata repositori...', 3));
     renderClearedPanels(state);
     return;
   }
 
   setHidden(elements.cancelButton, true);
+  if (elements.checkButton) elements.checkButton.disabled = false;
 
   if (state.status === 'invalid_url') {
     setText(elements.validationMessage, state.error?.message || 'URL repositori tidak valid.');
-    clearContainer(elements.repositorySummary);
-    const empty = document.createElement('p');
-    empty.className = 'empty-state';
-    empty.textContent = 'Masukkan URL repositori GitHub yang valid.';
-    elements.repositorySummary.appendChild(empty);
+    renderRepository(null);
     renderClearedPanels(state);
     return;
   }
@@ -876,14 +1208,11 @@ function renderStateContent(state) {
     renderBranches(state);
     renderCommits(state);
     renderCommitGraphPanel(state);
-    renderComparison(state);
     renderCommitDetail(state);
+    renderComparison(state);
   } else {
-    clearContainer(elements.repositorySummary);
-    const empty = document.createElement('p');
-    empty.className = 'empty-state';
-    empty.textContent = 'Belum ada repositori yang diperiksa.';
-    elements.repositorySummary.appendChild(empty);
+    renderRepository(null);
+    renderRateLimit(null);
     renderClearedPanels(state);
   }
 }
@@ -893,6 +1222,26 @@ function initializeElements() {
 }
 
 function initializeEvents() {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    drawerMediaQuery = window.matchMedia('(max-width: 980px)');
+    drawerMediaQuery.addEventListener('change', (event) => {
+      if (!event.matches) {
+        closeSidebarDrawer({ restoreFocus: false });
+      }
+    });
+  }
+
+  elements.sidebarOpen?.addEventListener('click', openSidebarDrawer);
+  elements.sidebarClose?.addEventListener('click', () => closeSidebarDrawer({ restoreFocus: true }));
+  elements.sidebarBackdrop?.addEventListener('click', () => closeSidebarDrawer({ restoreFocus: true }));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && elements.sidebarDrawer?.classList.contains('is-open')) {
+      event.preventDefault();
+      closeSidebarDrawer({ restoreFocus: true });
+    }
+  });
+
   elements.form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const url = elements.urlInput?.value || '';
@@ -901,6 +1250,17 @@ function initializeEvents() {
       elements.urlInput.value = validation.url;
     }
     await controller.checkRepository(validation.ok ? validation.url : url);
+  });
+
+  elements.repoPresets?.addEventListener('click', async (event) => {
+    const chip = event.target.closest('.preset-chip');
+    if (!chip || chip.disabled) return;
+    const url = chip.dataset.repoUrl;
+    if (!url) return;
+    if (elements.urlInput) {
+      elements.urlInput.value = url;
+    }
+    await controller.checkRepository(url);
   });
 
   elements.branchSelect?.addEventListener('change', () => {
@@ -925,6 +1285,17 @@ function initializeEvents() {
     });
   }
 
+  elements.swapComparisonRefs?.addEventListener('click', () => {
+    if (!elements.comparisonBase || !elements.comparisonHead) return;
+    const currentBase = elements.comparisonBase.value;
+    const currentHead = elements.comparisonHead.value;
+    if (!currentBase || !currentHead) return;
+    elements.comparisonBase.value = currentHead;
+    elements.comparisonHead.value = currentBase;
+    selectedComparisonFile = null;
+    controller.setComparisonRefs(currentHead, currentBase);
+  });
+
   elements.compareButton?.addEventListener('click', () => {
     selectedComparisonFile = null;
     setComparisonTab('files');
@@ -943,34 +1314,53 @@ function initializeEvents() {
   });
 
   elements.resetButton?.addEventListener('click', () => {
+    selectedComparisonFile = null;
     controller.reset();
-    elements.urlInput.value = '';
+    if (elements.urlInput) {
+      elements.urlInput.value = '';
+    }
   });
 
   elements.comparisonFilesTab?.addEventListener('click', () => setComparisonTab('files'));
   elements.comparisonDiffTab?.addEventListener('click', () => setComparisonTab('diff'));
 
-  const sidebarToggle = document.getElementById('sidebar-toggle');
+  elements.comparisonTabs?.addEventListener('keydown', (event) => {
+    const order = ['files', 'diff'];
+    const current = elements.comparisonFilesTab?.getAttribute('aria-selected') === 'true' ? 0 : 1;
+    let nextIndex = null;
+
+    if (event.key === 'ArrowRight') {
+      nextIndex = (current + 1) % order.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (current - 1 + order.length) % order.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = order.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      setComparisonTab(order[nextIndex], { focusTab: true });
+    }
+  });
+
   for (const link of document.querySelectorAll('.nav-item')) {
     link.addEventListener('click', () => {
-      for (const item of document.querySelectorAll('.nav-item')) item.classList.remove('is-active');
-      link.classList.add('is-active');
-      if (sidebarToggle) sidebarToggle.checked = false;
+      setActiveNav(link.getAttribute('href'));
+      closeSidebarDrawer({ restoreFocus: false });
     });
   }
 
-  const navSections = [...document.querySelectorAll('main .panel, #overview')];
+  const navSections = [...document.querySelectorAll('#overview, #commits, #graph, #details, #comparison')];
   if (typeof IntersectionObserver !== 'undefined' && navSections.length > 0) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (!visible) return;
-      const id = "#" + visible.target.id;
-      for (const link of document.querySelectorAll('.nav-item')) {
-        link.classList.toggle('is-active', link.getAttribute('href') === id);
-      }
-    }, { rootMargin: '-25% 0px -60% 0px', threshold: [0, 0.2, 0.5] });
+      setActiveNav(`#${visible.target.id}`);
+    }, { rootMargin: '-22% 0px -60% 0px', threshold: [0, 0.2, 0.5] });
     navSections.forEach((section) => observer.observe(section));
   }
 
@@ -984,6 +1374,7 @@ async function initializeApp() {
   controller = createGitScopeController({ apiClient });
   initializeElements();
   initializeEvents();
+  setComparisonTab('files');
   renderState(controller.getState());
 }
 

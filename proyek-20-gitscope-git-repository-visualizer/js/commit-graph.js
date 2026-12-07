@@ -1,8 +1,8 @@
 const MAX_GRAPH_NODES = 100;
-const NODE_WIDTH = 152;
-const NODE_HEIGHT = 58;
-const HORIZONTAL_GAP = 24;
-const VERTICAL_GAP = 24;
+const NODE_WIDTH = 196;
+const NODE_HEIGHT = 62;
+const HORIZONTAL_GAP = 28;
+const VERTICAL_GAP = 26;
 const PADDING = 20;
 
 export function buildCommitGraph(commits, options = {}) {
