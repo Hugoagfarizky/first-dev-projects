@@ -18,6 +18,193 @@
   <body>
     <a class="skip-link" href="#game-stage">Lewati ke arena permainan</a>
 
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop__frame"></div>
+
+      <!-- Top-Left: Orbital Radar Compass & Ringed Planet Schematic -->
+      <svg
+        class="backdrop__el backdrop__el--tl"
+        viewBox="0 0 340 340"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g stroke="#171a20" stroke-opacity="0.22">
+          <circle cx="150" cy="150" r="128" stroke-width="1.2" />
+          <circle
+            class="backdrop__orbit-ring"
+            cx="150"
+            cy="150"
+            r="102"
+            stroke-width="1.4"
+            stroke-dasharray="6 8"
+          />
+          <circle cx="150" cy="150" r="72" stroke-width="1" stroke-opacity="0.18" />
+          <path d="M150 14v18M150 268v18M14 150h18M268 150h18" stroke-width="1.4" />
+          <path
+            d="M54 54l12 12M234 234l12 12M246 54l-12 12M66 234l-12 12"
+            stroke-width="1.1"
+          />
+          <path d="M150 150 L254 88" stroke-width="1" stroke-dasharray="3 5" />
+        </g>
+        <!-- Ringed Planet Silhouette -->
+        <g transform="translate(150 150) rotate(-22)">
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="54"
+            ry="13"
+            stroke="#525a69"
+            stroke-opacity="0.34"
+            stroke-width="3"
+          />
+          <circle cx="0" cy="0" r="24" fill="#8f98a6" fill-opacity="0.32" stroke="#525a69" stroke-opacity="0.35" stroke-width="1.4" />
+          <path d="M-21 -6 A24 24 0 0 1 18 -14" stroke="#f5f6f8" stroke-opacity="0.6" stroke-width="1.6" />
+          <path
+            d="M-54 0 A54 13 0 0 0 54 0"
+            stroke="#171a20"
+            stroke-opacity="0.26"
+            stroke-width="2"
+          />
+        </g>
+        <!-- Safety Orange Trajectory Arc & Beacon -->
+        <path
+          d="M36 226 A142 142 0 0 1 256 88"
+          stroke="#c43a0c"
+          stroke-opacity="0.58"
+          stroke-width="1.8"
+          stroke-dasharray="8 6"
+        />
+        <circle cx="256" cy="88" r="8" stroke="#c43a0c" stroke-opacity="0.5" stroke-width="1.4" />
+        <circle cx="256" cy="88" r="3.5" fill="#c43a0c" fill-opacity="0.82" />
+      </svg>
+
+      <!-- Top-Right: Diagonal NASA Stripes & Meteoroid Sector Tracking -->
+      <svg
+        class="backdrop__el backdrop__el--tr"
+        viewBox="0 0 320 260"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <!-- 1970s NASA Diagonal Corner Stripes -->
+        <g opacity="0.86">
+          <polygon points="184,0 214,0 320,106 320,136" fill="#c43a0c" fill-opacity="0.72" />
+          <polygon points="228,0 250,0 320,70 320,92" fill="#e05a2b" fill-opacity="0.58" />
+          <polygon points="264,0 282,0 320,38 320,56" fill="#181c22" fill-opacity="0.48" />
+        </g>
+        <!-- Faceted Meteoroids & Tracking Vectors -->
+        <g stroke="#171a20" stroke-opacity="0.24" stroke-width="1.2">
+          <path d="M98 74 L172 118 L236 176" stroke-dasharray="4 6" />
+          <path d="M172 118 L244 88" stroke-dasharray="3 5" />
+          <path d="M88 74h20M98 64v20M226 176h20M236 166v20" stroke-opacity="0.3" />
+        </g>
+        <polygon
+          points="86,62 104,56 116,70 108,88 88,86"
+          fill="#69635c"
+          fill-opacity="0.24"
+          stroke="#171a20"
+          stroke-opacity="0.34"
+          stroke-width="1.3"
+        />
+        <polygon
+          points="158,104 176,98 188,112 182,130 162,132 152,118"
+          fill="#7a6657"
+          fill-opacity="0.26"
+          stroke="#171a20"
+          stroke-opacity="0.36"
+          stroke-width="1.3"
+        />
+        <polygon
+          points="224,164 242,158 252,172 246,190 228,188 220,174"
+          fill="#536076"
+          fill-opacity="0.24"
+          stroke="#171a20"
+          stroke-opacity="0.34"
+          stroke-width="1.3"
+        />
+        <circle cx="172" cy="118" r="22" stroke="#c43a0c" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 4" />
+        <circle cx="172" cy="118" r="3" fill="#c43a0c" fill-opacity="0.78" />
+      </svg>
+
+      <!-- Bottom-Left: Braun Perforated Array & Telemetry Calibration Ruler -->
+      <svg
+        class="backdrop__el backdrop__el--bl"
+        viewBox="0 0 300 240"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <!-- Circular Braun Perforated Grille Array -->
+        <g fill="#171a20" fill-opacity="0.26">
+          <circle cx="92" cy="134" r="2.4" />
+          <circle cx="106" cy="134" r="2.4" />
+          <circle cx="120" cy="134" r="2.4" />
+          <circle cx="78" cy="134" r="2.4" />
+          <circle cx="64" cy="134" r="2.4" />
+          <circle cx="71" cy="121" r="2.4" />
+          <circle cx="85" cy="121" r="2.4" />
+          <circle cx="99" cy="121" r="2.4" />
+          <circle cx="113" cy="121" r="2.4" />
+          <circle cx="71" cy="147" r="2.4" />
+          <circle cx="85" cy="147" r="2.4" />
+          <circle cx="99" cy="147" r="2.4" />
+          <circle cx="113" cy="147" r="2.4" />
+          <circle cx="78" cy="108" r="2.4" />
+          <circle cx="92" cy="108" r="2.4" />
+          <circle cx="106" cy="108" r="2.4" />
+          <circle cx="78" cy="160" r="2.4" />
+          <circle cx="92" cy="160" r="2.4" />
+          <circle cx="106" cy="160" r="2.4" />
+        </g>
+        <circle cx="92" cy="134" r="46" stroke="#171a20" stroke-opacity="0.24" stroke-width="1.3" />
+        <circle cx="92" cy="134" r="56" stroke="#171a20" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 6" />
+        <!-- Stepped Telemetry Calibration Bars & Bracket -->
+        <g fill="#171a20" fill-opacity="0.22">
+          <rect x="156" y="148" width="54" height="4" rx="1" />
+          <rect x="156" y="158" width="84" height="4" rx="1" />
+          <rect x="156" y="168" width="38" height="4" rx="1" />
+          <rect x="156" y="178" width="68" height="4" rx="1" />
+        </g>
+        <rect x="156" y="134" width="12" height="8" rx="1.5" fill="#c43a0c" fill-opacity="0.78" />
+        <path d="M24 196 L24 216 L124 216" stroke="#171a20" stroke-opacity="0.28" stroke-width="1.5" />
+      </svg>
+
+      <!-- Bottom-Right: Apollo Interceptor Blueprint & Propulsion Arcs -->
+      <svg
+        class="backdrop__el backdrop__el--br"
+        viewBox="0 0 340 300"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g stroke="#171a20" stroke-opacity="0.2">
+          <circle cx="204" cy="176" r="118" stroke-width="1.1" />
+          <circle cx="204" cy="176" r="88" stroke-width="1.2" stroke-dasharray="5 7" />
+          <ellipse cx="204" cy="176" rx="132" ry="48" transform="rotate(-24 204 176)" stroke-width="1.1" stroke-dasharray="4 6" />
+          <path d="M90 250 L294 82" stroke-width="1" stroke-dasharray="3 6" />
+          <path d="M274 264h22M285 253v22" stroke-width="1.4" />
+        </g>
+        <!-- Orthographic Wireframe Delta Shuttle -->
+        <g transform="translate(204 170) rotate(32)">
+          <polygon
+            points="0,-54 34,30 0,16 -34,30"
+            fill="#f5f6f8"
+            fill-opacity="0.45"
+            stroke="#171a20"
+            stroke-opacity="0.4"
+            stroke-width="1.6"
+          />
+          <polygon points="0,-54 11,-24 -11,-24" fill="#c43a0c" fill-opacity="0.74" />
+          <line x1="0" y1="-54" x2="0" y2="28" stroke="#171a20" stroke-opacity="0.26" stroke-width="1.1" stroke-dasharray="3 3" />
+          <ellipse cx="0" cy="-6" rx="7" ry="12" fill="#181c22" fill-opacity="0.28" stroke="#171a20" stroke-opacity="0.38" stroke-width="1.2" />
+          <polygon points="-7,22 0,44 7,22 0,26" fill="#c43a0c" fill-opacity="0.55" />
+        </g>
+        <circle cx="114" cy="134" r="6" stroke="#c43a0c" stroke-opacity="0.55" stroke-width="1.3" />
+        <circle cx="114" cy="134" r="2.5" fill="#c43a0c" fill-opacity="0.82" />
+      </svg>
+    </div>
+
     <div class="page">
       <header class="page__header">
         <div class="brand">

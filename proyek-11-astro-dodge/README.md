@@ -67,7 +67,7 @@ proyek-11-astro-dodge/
     └── collision.js
 ```
 
-- `index.html`: hardware console markup, inline SVG flight-patch logo & favicon, skip link, canvas, dialog overlays, unified telemetry HUD (`Skor`, `Rekor`, `Gelombang`), and SVG rocker touch buttons.
+- `index.html`: hardware console markup, 4-quadrant NASA 70s / Braun vector backdrop schematics, inline SVG flight-patch logo & favicon, skip link, canvas, dialog overlays, unified telemetry HUD (`Skor`, `Rekor`, `Gelombang`), and SVG rocker touch buttons.
 - `style.css`: NASA 70s / Braun Industrial Hardware theme, layered studio lighting, registration micro-dot & orbital drafting backdrop, responsive `dvh` layout, crisp tactile button geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
 - `js/app.js`: DOM references, keyboard/pointer input, overlay focus isolation, UI state, high score in `localStorage`, resize, and visibility handling.
 - `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, 3-depth parallax starfield, shooting stars, companion moon, double-ringed banded planet, low-orbit planetary horizon limb, cosmic dust belt, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
