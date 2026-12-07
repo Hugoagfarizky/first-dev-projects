@@ -216,3 +216,25 @@ test('timer autosave tidak menyimpan state awal sebelum load selesai', async () 
   assert.equal(storage.calls.setItem.length, 0);
   assert.notEqual(controller.getAutosaveStatus().state, 'saved');
 });
+
+test('subscribeAutosave melaporkan transisi status penyimpanan secara real-time', async () => {
+  const storage = createMemoryStorage();
+  const scheduler = createFakeScheduler();
+  const controller = createTradingController({ storage, scheduler, now: () => FIXED_NOW, autosaveDelay: 10 });
+  await controller.init();
+
+  const states = [];
+  const unsubscribe = controller.subscribeAutosave((status) => {
+    states.push(status.state);
+  });
+
+  await controller.buy({ symbol: 'TLAB', quantity: 1 });
+  scheduler.tick(10);
+  await controller.flush();
+  unsubscribe();
+
+  assert.equal(states[0], 'idle');
+  assert.ok(states.includes('scheduled'));
+  assert.ok(states.includes('saving'));
+  assert.equal(states[states.length - 1], 'saved');
+});

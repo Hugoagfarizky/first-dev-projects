@@ -1,61 +1,50 @@
 # Project 17 — TradeLab: Stock Trading Simulator
 
-TradeLab is a browser-based stock trading simulator dashboard. At this stage, the app displays synthetic price data, stock search, sector filtering, stock details, and a 30-day price chart.
+TradeLab is a browser-based stock trading simulator dashboard. The app provides deterministic synthetic market data, stock search, sector filtering, stock details with an interactive 30-day OHLC price chart, buy/sell execution, portfolio valuation, transaction history, watchlist persistence, and real-time autosave status.
 
 All processing happens in the browser. There is no backend, database, analytics, telemetry, CDN, external fonts, or external services.
 
 ## Learning goals
 
-- Separate market data, rendering, and UI orchestration into testable ES modules.
+- Separate market data, trading rules, storage, rendering, and UI orchestration into testable ES modules.
 - Build deterministic and transparent synthetic price data.
-- Design a responsive and accessible finance dashboard.
-- Lay the foundation before trading logic, portfolio, and autosave are added.
+- Design a responsive, high-contrast, and accessible finance dashboard.
+- Implement safe client-side persistence with versioned storage envelopes and debounced autosave.
 
-## Phase 1 features
+## Features
 
-- Three-tab navigation: Market, Portfolio, and History.
-- Stock search by symbol or name.
-- Sector filter.
-- Stock table with latest price, change, and sector.
-- Selected stock details.
-- 30-day price chart.
-- Deterministic synthetic data with 12 stocks.
-- App status and live region.
-- Responsive layout for desktop and mobile.
-- CSP and safe text rendering.
-
-## Features already wired to the UI
-
-- Buy and sell stocks with balance and ownership validation.
-- Portfolio dashboard: cash balance, stock value, total equity, realized P/L, and unrealized P/L.
-- Position list with average price, market price, market value, and profit/loss.
-- Latest transaction history.
-- Add/remove watchlist with separate persistence (`tradelab.watchlist`).
-- Portfolio reset with confirmation.
-- Storage and autosave with `saving`, `saved`, `error`, and in-memory session states.
-
-The features above will be added in the next stage. Trade buttons are intentionally not provided so users are not misled.
+- Three-tab WAI-ARIA navigation (`Market`, `Portfolio`, and `History`) with keyboard arrow-key support and live item counts.
+- Stock search by symbol or name, sector filter, and one-click filter reset on empty results.
+- Clickable market table with tabular numeric alignment, non-color directional cues, and selected stock state.
+- Selected stock details with 30-day metrics (open, high, low, period change), current holding summary, and quick shortcuts to trade or toggle watchlist.
+- Interactive 30-day SVG price chart with Y/X axis labels, area gradient, and pointer/keyboard OHLC inspection.
+- Buy and sell order ticket with live order preview, quick-quantity presets (`1`, `10`, `50`, `100`, `Max`), inline validation, and ownership/balance guards.
+- Portfolio dashboard: live header cash & total equity, 5 KPI summary cards, open positions table, and watchlist with live quotes.
+- Latest transaction history (up to 500 entries) with formatted timestamps and buy/sell badges.
+- Native `<dialog>` confirmation modal for portfolio reset.
+- Versioned `localStorage` persistence (`tradelab.portfolio`, `tradelab.watchlist`) and debounced autosave with real-time status indicator (`Siap`, `Menjadwalkan...`, `Menyimpan...`, `Tersimpan`, `Gagal simpan`).
 
 ## Tech stack
 
-- HTML5.
-- CSS3.
+- HTML5 (native `<dialog>`, `<search>`, `<time>`).
+- CSS3 (`color-scheme: dark`, custom properties, CSS Grid/Flexbox, `tabular-nums`, `forced-colors` & `prefers-reduced-motion`).
 - Vanilla JavaScript with ES Modules.
-- SVG for price charts.
-- `node --check` for JavaScript syntax checks.
+- Interactive inline SVG for 30-day price charts.
+- `node --check` and `node --test` for syntax and unit checks.
 
 No framework, npm dependency, external library, CDN, external fonts, backend, analytics, or telemetry.
 
 ## Modules
 
-- `js/market-data.js`: catalog of 12 synthetic stocks and deterministic price history generator.
+- `js/market-data.js`: catalog of 12 synthetic stocks and deterministic 30-day OHLC price history generator.
 - `js/trade-model.js`: buy/sell validation, transaction total calculation, and input limits.
 - `js/portfolio.js`: portfolio model, buy/sell execution, summary, and reset.
 - `js/storage.js`: versioned portfolio load/save with structured results.
-- `js/autosave.js`: debounced autosave controller with snapshots and status.
-- `js/trading-controller.js`: orchestration of trading, storage, autosave, and portfolio summary.
-- `js/ui.js`: table, stock detail, and price chart rendering.
-- `js/app.js`: UI state and market data orchestration.
+- `js/watchlist-storage.js`: versioned watchlist load/save (`tradelab.watchlist`).
+- `js/autosave.js`: debounced autosave controller with snapshots, subscriptions, and status.
+- `js/trading-controller.js`: orchestration of trading, storage, autosave subscription, watchlist, and portfolio summary.
+- `js/ui.js`: market table, stock detail, formatting helpers, and interactive 30-day SVG price chart rendering.
+- `js/app.js`: UI state, keyboard navigation, live preview, validation, and trading orchestration.
 
 ## Prerequisites
 
@@ -68,7 +57,6 @@ No framework, npm dependency, external library, CDN, external fonts, backend, an
 From the repository root:
 
 ```powershell
-cd D:\Github\vibecoding-journey
 python -m http.server 8000
 ```
 
@@ -85,19 +73,19 @@ ES Modules are not run via `file://`; use a local static HTTP server.
 Unit test command:
 
 ```powershell
-cd D:\Github\vibecoding-journey\proyek-17-tradelab-stock-trading-simulator
+cd proyek-17-tradelab-stock-trading-simulator
 node --test tests/*.test.mjs
 ```
 
 Latest results:
 
-- Tests: 100
-- Pass: 100
+- Tests: 105
+- Pass: 105
 - Fail: 0
 - Skipped: 0
 - Cancelled: 0
 
-Tests cover the 12-stock catalog, positive integer prices and history, 30 history points, determinism, unknown symbols, internal catalog protection, API aliases, sectors, buy/sell validation, transaction totals, insufficient balance, oversell, overflow, initial portfolio, weighted average cost, realized P/L, portfolio summary, missing market price, reset, 500-transaction limit, immutability, storage round-trip, envelope, schema, corrupt JSON, unavailable storage, read/write/quota errors, load data isolation, autosave snapshot, debounce, cancel, flush, dispose, save failure, and stale saves that must not overwrite newer state.
+Tests cover the 12-stock catalog, positive integer prices and history, 30 history points, determinism, unknown symbols, internal catalog protection, API aliases, sectors, buy/sell validation, transaction totals, insufficient balance, oversell, overflow, initial portfolio, weighted average cost, realized P/L, portfolio summary, missing market price, reset, 500-transaction limit, immutability, storage round-trip, envelope, schema, corrupt JSON, unavailable storage, read/write/quota errors, load data isolation, autosave snapshot, debounce, cancel, flush, dispose, save failure, stale saves, controller autosave subscriptions, watchlist storage, and UI formatting/table rendering.
 
 ## Folder structure
 
@@ -125,6 +113,7 @@ proyek-17-tradelab-stock-trading-simulator/
     ├── storage.test.mjs
     ├── trade-model.test.mjs
     ├── trading-controller.test.mjs
+    ├── ui.test.mjs
     └── watchlist-storage.test.mjs
 ```
 
@@ -165,18 +154,16 @@ Autosave:
 
 ## Data notes
 
-All price data at this stage is **deterministic synthetic data for simulation**. It is not real market prices, not investment advice, and must not be used for real financial decisions.
+All price data is **deterministic synthetic data for simulation**. It is not real market prices, not investment advice, and must not be used for real financial decisions.
 
 ## Security
 
 - CSP restricts scripts to `'self'`, styles to `'self'` and inline styles, images to `'self'`, `blob:`, and `data:`, and network connections via `connect-src 'none'`.
-- Dynamic text is rendered with `textContent`, not `innerHTML`.
+- Dynamic text is rendered with `textContent` and DOM APIs, not `innerHTML`.
 - No `eval` or `new Function`.
 - No API key, broker, or financial service.
 
 ## Limitations
 
-- Trading domain logic, portfolio, storage, and autosave are already available, but not yet wired to the UI.
-- Price charts are still simple and not interactive.
-- Synthetic data does not represent real market volatility or liquidity.
-- Not yet verified on browsers other than those available in the development environment.
+- Synthetic data does not represent real market volatility, order books, or liquidity.
+- Browser verification has been performed in local headless Chromium; other browser engines and physical mobile devices have not been separately tested.

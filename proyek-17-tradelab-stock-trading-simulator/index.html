@@ -3,134 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="TradeLab — simulator trading saham edukatif lokal dengan data sintetis deterministik, grafik harga 30 hari, portofolio, watchlist, dan autosave.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>TradeLab — Stock Trading Simulator</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
   <header class="app-header">
-    <div class="brand">
-      <h1>TradeLab</h1>
-      <p class="app-subtitle">Simulator trading saham edukatif</p>
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
+        <div>
+          <h1>TradeLab</h1>
+          <p class="app-subtitle">Simulator trading saham edukatif</p>
+        </div>
+      </div>
+
+      <div class="header-telemetry">
+        <div class="header-metrics" aria-label="Ringkasan modal saat ini">
+          <div class="header-metric">
+            <span class="header-metric-label">Kas</span>
+            <strong id="header-cash" class="header-metric-value">Rp 10.000.000</strong>
+          </div>
+          <div class="header-metric">
+            <span class="header-metric-label">Total ekuitas</span>
+            <strong id="header-equity" class="header-metric-value">Rp 10.000.000</strong>
+          </div>
+        </div>
+        <div class="header-status-group">
+          <span id="autosave-badge" class="autosave-badge" data-state="idle">Siap</span>
+          <p id="app-status" class="app-status">Memuat data pasar sintetis...</p>
+        </div>
+      </div>
     </div>
-    <p id="app-status" class="app-status" role="status" aria-live="polite">Memuat data pasar sintetis...</p>
   </header>
 
-  <main class="workspace">
-    <section class="panel market-panel" aria-labelledby="market-title">
-      <div class="panel-header">
-        <h2 id="market-title">Pasar</h2>
-        <div class="filters">
-          <label for="search-stock">Cari saham</label>
-          <input id="search-stock" type="search" placeholder="Simbol atau nama" autocomplete="off">
-
-          <label for="sector-filter">Sektor</label>
-          <select id="sector-filter">
-            <option value="Semua">Semua sektor</option>
-          </select>
-        </div>
+  <main id="main-content" class="workspace" tabindex="-1">
+    <nav class="tabs-bar" aria-label="Navigasi workspace">
+      <div class="tabs" role="tablist" aria-label="Tampilan TradeLab">
+        <button type="button" id="tab-market" class="tab-button" role="tab" aria-selected="true" tabindex="0" data-view="market">Pasar</button>
+        <button type="button" id="tab-portfolio" class="tab-button" role="tab" aria-selected="false" tabindex="-1" data-view="portfolio">
+          Portofolio <span id="tab-portfolio-count" class="tab-count" hidden>0</span>
+        </button>
+        <button type="button" id="tab-history" class="tab-button" role="tab" aria-selected="false" tabindex="-1" data-view="history">
+          Riwayat <span id="tab-history-count" class="tab-count" hidden>0</span>
+        </button>
       </div>
-
-      <div class="table-wrap" role="region" aria-label="Daftar saham" tabindex="0">
-        <table class="stock-table">
-          <thead>
-            <tr>
-              <th scope="col">Simbol</th>
-              <th scope="col">Nama</th>
-              <th scope="col">Sektor</th>
-              <th scope="col">Harga</th>
-              <th scope="col">Perubahan</th>
-            </tr>
-          </thead>
-          <tbody id="stock-table-body"></tbody>
-        </table>
-      </div>
-      <p id="market-empty" class="empty-state" hidden>Tidak ada saham yang cocok dengan pencarian atau filter.</p>
-    </section>
-
-    <section class="panel detail-panel" aria-labelledby="detail-title">
-      <h2 id="detail-title">Detail saham</h2>
-      <div id="stock-detail"></div>
-    </section>
-
-    <nav class="tabs" aria-label="Navigasi utama">
-      <button type="button" id="tab-market" class="tab-button" aria-selected="true">Pasar</button>
-      <button type="button" id="tab-portfolio" class="tab-button" aria-selected="false">Portofolio</button>
-      <button type="button" id="tab-history" class="tab-button" aria-selected="false">Riwayat</button>
     </nav>
 
-    <section id="view-market" class="view is-active" aria-labelledby="market-title"></section>
+    <section id="view-market" class="view is-active" role="tabpanel" aria-labelledby="tab-market">
+      <div class="market-layout">
+        <section class="panel market-panel" aria-labelledby="market-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="market-title">Pasar</h2>
+              <p class="panel-caption">Data harga sintetis deterministik 30 hari (IDR)</p>
+            </div>
+            <search class="filters" aria-label="Filter daftar saham">
+              <div class="field">
+                <label for="search-stock">Cari saham</label>
+                <input id="search-stock" type="search" placeholder="Simbol atau nama" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="sector-filter">Sektor</label>
+                <select id="sector-filter">
+                  <option value="Semua">Semua sektor</option>
+                </select>
+              </div>
+            </search>
+          </div>
 
-    <section id="view-portfolio" class="view" aria-labelledby="portfolio-title" hidden>
-      <h2 id="portfolio-title">Portofolio</h2>
-      <div id="storage-status" class="status-banner" role="status" aria-live="polite"></div>
-      <div id="portfolio-summary" class="summary-grid"></div>
+          <div id="market-table-container" class="table-wrap" role="region" aria-labelledby="market-title" tabindex="0"></div>
+          <div id="market-empty" class="empty-state" hidden>
+            <p>Tidak ada saham yang cocok dengan pencarian atau filter.</p>
+            <button type="button" id="reset-market-filters" class="btn btn-secondary btn-sm">Reset filter</button>
+          </div>
+        </section>
 
-      <form id="trade-form" class="trade-form" aria-labelledby="trade-title">
-        <h3 id="trade-title">Transaksi</h3>
-        <label for="trade-symbol">Saham
-          <select id="trade-symbol"></select>
-        </label>
-        <label for="trade-quantity">Jumlah
-          <input id="trade-quantity" type="number" min="1" step="1" inputmode="numeric" required>
-        </label>
-        <label for="trade-price">Harga
-          <input id="trade-price" type="text" readonly>
-        </label>
-        <div class="trade-actions">
-          <button type="button" id="buy-button">Beli</button>
-          <button type="button" id="sell-button">Jual</button>
-        </div>
-        <p id="trade-message" class="form-message" role="status" aria-live="polite"></p>
-      </form>
-
-      <h3>Posisi</h3>
-      <div class="table-wrap" role="region" aria-label="Daftar posisi" tabindex="0">
-        <table class="position-table">
-          <thead>
-            <tr>
-              <th scope="col">Simbol</th>
-              <th scope="col">Jumlah</th>
-              <th scope="col">Harga rata-rata</th>
-              <th scope="col">Harga pasar</th>
-              <th scope="col">Nilai pasar</th>
-              <th scope="col">Laba/rugi</th>
-            </tr>
-          </thead>
-          <tbody id="position-table-body"></tbody>
-        </table>
+        <section class="panel detail-panel" aria-labelledby="detail-title">
+          <h2 id="detail-title" class="visually-hidden">Detail saham</h2>
+          <div id="stock-detail" class="stock-detail"></div>
+        </section>
       </div>
-
-      <h3>Watchlist</h3>
-      <div class="watchlist-controls">
-        <select id="watchlist-symbol"></select>
-        <button type="button" id="watchlist-add">Tambah watchlist</button>
-      </div>
-      <ul id="watchlist-list" class="watchlist-list"></ul>
-
-      <button type="button" id="reset-portfolio">Reset portofolio</button>
     </section>
 
-    <section id="view-history" class="view" aria-labelledby="history-title" hidden>
-      <h2 id="history-title">Riwayat</h2>
-      <div class="table-wrap" role="region" aria-label="Riwayat transaksi" tabindex="0">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th scope="col">Waktu</th>
-              <th scope="col">Tipe</th>
-              <th scope="col">Simbol</th>
-              <th scope="col">Jumlah</th>
-              <th scope="col">Harga</th>
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody id="history-table-body"></tbody>
-        </table>
+    <section id="view-portfolio" class="view" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+      <div class="panel view-panel">
+        <div class="view-header">
+          <div>
+            <h2 id="portfolio-title">Portofolio</h2>
+            <p class="panel-caption">Kelola posisi saham, eksekusi order, dan watchlist lokal</p>
+          </div>
+          <button type="button" id="reset-portfolio" class="btn btn-danger-ghost btn-sm">Reset portofolio</button>
+        </div>
+
+        <div id="storage-status" class="status-banner" role="status" aria-live="polite"></div>
+        <div id="portfolio-summary" class="summary-grid" aria-label="Ringkasan portofolio"></div>
+
+        <div class="portfolio-grid">
+          <form id="trade-form" class="card-panel trade-form" aria-labelledby="trade-title" novalidate>
+            <div class="card-panel-header">
+              <h3 id="trade-title">Transaksi</h3>
+              <span id="trade-holding-pill" class="holding-pill">Kepemilikan: 0 lbr</span>
+            </div>
+
+            <div class="field">
+              <label for="trade-symbol">Saham</label>
+              <select id="trade-symbol" name="symbol"></select>
+            </div>
+
+            <div class="trade-fields-row">
+              <div class="field">
+                <label for="trade-quantity">Jumlah (lembar)</label>
+                <input id="trade-quantity" name="quantity" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 10" required data-error="trade-qty-error" aria-describedby="trade-qty-hint" aria-invalid="false">
+                <span id="trade-qty-hint" class="field-hint">Masukkan bilangan bulat positif.</span>
+                <span id="trade-qty-error" class="field-error" hidden></span>
+              </div>
+
+              <div class="field">
+                <label for="trade-price">Harga pasar</label>
+                <input id="trade-price" name="price" type="text" readonly>
+              </div>
+            </div>
+
+            <div class="quick-qty" role="group" aria-label="Pilihan cepat jumlah lembar">
+              <button type="button" class="btn btn-chip btn-sm" data-qty="1">1</button>
+              <button type="button" class="btn btn-chip btn-sm" data-qty="10">10</button>
+              <button type="button" class="btn btn-chip btn-sm" data-qty="50">50</button>
+              <button type="button" class="btn btn-chip btn-sm" data-qty="100">100</button>
+              <button type="button" class="btn btn-chip btn-sm" data-qty="max">Max beli</button>
+            </div>
+
+            <dl id="trade-preview" class="trade-preview" aria-label="Pratinjau transaksi">
+              <div class="trade-preview-row">
+                <dt>Estimasi nilai order</dt>
+                <dd id="preview-total">Rp 0</dd>
+              </div>
+              <div class="trade-preview-row">
+                <dt>Saldo kas tersedia</dt>
+                <dd id="preview-cash">Rp 10.000.000</dd>
+              </div>
+              <div class="trade-preview-row">
+                <dt>Sisa kas jika beli</dt>
+                <dd id="preview-cash-after">Rp 10.000.000</dd>
+              </div>
+            </dl>
+
+            <div class="trade-actions">
+              <button type="button" id="buy-button" class="btn btn-buy">Beli saham</button>
+              <button type="button" id="sell-button" class="btn btn-sell">Jual saham</button>
+            </div>
+            <p id="trade-message" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <section class="card-panel watchlist-panel" aria-labelledby="watchlist-title">
+            <div class="card-panel-header">
+              <h3 id="watchlist-title">Watchlist</h3>
+              <span class="muted-meta">Maks. 20 simbol</span>
+            </div>
+            <div class="watchlist-controls">
+              <div class="field field-grow">
+                <label for="watchlist-symbol">Tambah saham ke watchlist</label>
+                <select id="watchlist-symbol" name="watchlistSymbol"></select>
+              </div>
+              <button type="button" id="watchlist-add" class="btn btn-secondary">Tambah</button>
+            </div>
+            <p id="watchlist-message" class="form-message" role="status" aria-live="polite"></p>
+            <ul id="watchlist-list" class="watchlist-list"></ul>
+            <p id="watchlist-empty" class="empty-state" hidden>Watchlist masih kosong. Tambahkan saham favorit untuk memantau harga.</p>
+          </section>
+        </div>
+
+        <section class="positions-section" aria-labelledby="positions-title">
+          <h3 id="positions-title">Posisi terbuka</h3>
+          <div id="position-table-wrap" class="table-wrap" role="region" aria-labelledby="positions-title" tabindex="0">
+            <table class="position-table data-table">
+              <caption class="visually-hidden">Daftar posisi saham yang dimiliki</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Simbol</th>
+                  <th scope="col" class="is-numeric">Jumlah</th>
+                  <th scope="col" class="is-numeric">Harga rata-rata</th>
+                  <th scope="col" class="is-numeric">Harga pasar</th>
+                  <th scope="col" class="is-numeric">Nilai pasar</th>
+                  <th scope="col" class="is-numeric">Laba/rugi</th>
+                </tr>
+              </thead>
+              <tbody id="position-table-body"></tbody>
+            </table>
+          </div>
+          <p id="position-empty" class="empty-state" hidden>Belum ada posisi terbuka. Gunakan formulir transaksi di atas untuk membeli saham.</p>
+        </section>
       </div>
-      <p id="history-empty" class="empty-state" hidden>Belum ada transaksi.</p>
+    </section>
+
+    <section id="view-history" class="view" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="panel view-panel">
+        <div class="view-header">
+          <div>
+            <h2 id="history-title">Riwayat transaksi</h2>
+            <p class="panel-caption">Menampilkan hingga 500 transaksi eksekusi terbaru</p>
+          </div>
+        </div>
+        <div id="history-table-wrap" class="table-wrap" role="region" aria-labelledby="history-title" tabindex="0">
+          <table class="history-table data-table">
+            <caption class="visually-hidden">Riwayat transaksi beli dan jual</caption>
+            <thead>
+              <tr>
+                <th scope="col">Waktu</th>
+                <th scope="col">Tipe</th>
+                <th scope="col">Simbol</th>
+                <th scope="col" class="is-numeric">Jumlah</th>
+                <th scope="col" class="is-numeric">Harga</th>
+                <th scope="col" class="is-numeric">Total</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="empty-state" hidden>Belum ada transaksi. Eksekusi beli atau jual di tab Portofolio untuk mencatat riwayat.</p>
+      </div>
     </section>
   </main>
+
+  <dialog id="reset-dialog" class="confirm-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-desc">
+    <div class="confirm-dialog-body">
+      <h2 id="reset-dialog-title">Reset portofolio?</h2>
+      <p id="reset-dialog-desc">
+        Semua posisi saham dan riwayat transaksi akan dihapus, dan saldo kas dikembalikan ke Rp 10.000.000. Watchlist tetap dipertahankan.
+      </p>
+      <form method="dialog" class="confirm-dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Batal</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Ya, Reset Portofolio</button>
+      </form>
+    </div>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

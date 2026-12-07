@@ -164,6 +164,10 @@ export function createTradingController(options = {}) {
     return autosave.getStatus();
   }
 
+  function subscribeAutosave(listener) {
+    return autosave.subscribe(listener);
+  }
+
   async function scheduleSave() {
     if (!initialized) {
       return { ok: false, status: 'not-initialized', code: 'not-initialized' };
@@ -297,6 +301,7 @@ export function createTradingController(options = {}) {
     getWatchlistStorageIssue,
     isPersistent,
     getAutosaveStatus,
+    subscribeAutosave,
     buy,
     sell,
     reset,
