@@ -167,7 +167,36 @@ test('getBoardCounts menghitung total, overdue, dan jumlah per kolom', () => {
   const counts = getBoardCounts(board, NOW);
   assert.equal(counts.total, 4);
   assert.equal(counts.overdue, 1);
+  assert.equal(counts.doneCount, 1);
+  assert.equal(counts.completionRate, 25);
   assert.deepEqual(counts.byStatus, { todo: 2, 'in-progress': 0, review: 1, done: 1 });
+});
+
+test('getBoardCounts menghitung completionRate 0% saat kosong dan 100% saat semua selesai', () => {
+  const emptyCounts = getBoardCounts(createEmptyBoard(), NOW);
+  assert.equal(emptyCounts.doneCount, 0);
+  assert.equal(emptyCounts.completionRate, 0);
+
+  const allDone = boardFromTasks([
+    task('task-1', 'A', { status: 'done' }),
+    task('task-2', 'B', { status: 'done' }),
+  ]);
+  const doneCounts = getBoardCounts(allDone, NOW);
+  assert.equal(doneCounts.doneCount, 2);
+  assert.equal(doneCounts.completionRate, 100);
+});
+
+test('moveTask menjepit indeks di luar batas saat pengurutan ulang', () => {
+  let board = boardFromTasks([
+    task('task-1', 'A'),
+    task('task-2', 'B'),
+    task('task-3', 'C'),
+  ]);
+  board = moveTask(board, 'task-3', 'todo', -5);
+  assert.deepEqual(board.columns.todo.map(({ id }) => id), ['task-3', 'task-1', 'task-2']);
+
+  board = moveTask(board, 'task-3', 'todo', 99);
+  assert.deepEqual(board.columns.todo.map(({ id }) => id), ['task-1', 'task-2', 'task-3']);
 });
 
 test('validateBoard menolak ID duplikat, status kolom yang salah, dan kolom ekstra', () => {

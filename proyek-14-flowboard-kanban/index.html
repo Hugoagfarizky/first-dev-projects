@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#0f766e">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Flowboard — Kanban Task Manager</title>
@@ -16,38 +17,84 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <img class="brand-icon" src="assets/icon.svg" width="48" height="48" alt="">
-        <div>
-          <p class="eyebrow">Kanban task manager</p>
+        <img class="brand-icon" src="assets/icon.svg" width="44" height="44" alt="">
+        <div class="brand-text">
           <h1>Flowboard</h1>
-          <p class="brand-copy">Atur alur kerja, fokus pada prioritas, dan simpan semuanya di browser ini.</p>
+          <p class="brand-copy">Kanban lokal untuk alur kerja &amp; prioritas.</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <p class="storage-chip" id="storage-status" data-state="loading" role="status" aria-live="polite">
+        <p class="storage-chip" id="storage-status" data-state="loading">
           Memeriksa penyimpanan…
         </p>
         <div class="action-group" aria-label="Riwayat dan berkas">
           <button class="button button-quiet" id="undo-button" type="button" disabled aria-keyshortcuts="Control+Z">
-            Undo
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+            </svg>
+            <span>Undo</span>
           </button>
           <button class="button button-quiet" id="redo-button" type="button" disabled aria-keyshortcuts="Control+Shift+Z">
-            Redo
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5"/>
+              <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+            </svg>
+            <span>Redo</span>
           </button>
-          <button class="button button-quiet" id="export-button" type="button">Ekspor JSON</button>
-          <button class="button button-quiet" id="import-button" type="button">Impor JSON</button>
+          <button class="button button-secondary" id="export-button" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M5 20h14"/>
+            </svg>
+            <span>Ekspor JSON</span>
+          </button>
+          <button class="button button-secondary" id="import-button" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 15V3"/>
+              <path d="m7 8 5-5 5 5"/>
+              <path d="M5 20h14"/>
+            </svg>
+            <span>Impor JSON</span>
+          </button>
           <input id="import-input" type="file" accept=".json,application/json" hidden>
         </div>
-        <button class="button button-primary" id="new-task-button" type="button">Tambah tugas</button>
+        <button class="button button-primary" id="new-task-button" type="button" aria-keyshortcuts="N">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+          <span>Tambah tugas</span>
+        </button>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
+      <section class="recovery-banner" id="storage-recovery-banner" aria-label="Pemulihan penyimpanan" hidden>
+        <div class="recovery-copy">
+          <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v5"/>
+            <path d="M12 16.5h.01"/>
+          </svg>
+          <p id="storage-recovery-text">Data lokal sebelumnya tidak dapat dibaca sehingga penulisan dikunci agar data lama tidak tertimpa.</p>
+        </div>
+        <button class="button button-danger-outline" id="reset-storage-button" type="button">Reset penyimpanan</button>
+      </section>
+
       <section class="toolbar" aria-label="Pencarian dan filter">
         <div class="field field-search">
           <label for="search-input">Cari tugas</label>
-          <input id="search-input" type="search" placeholder="Judul, deskripsi, atau tag…" autocomplete="off">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input id="search-input" type="search" placeholder="Judul, deskripsi, atau tag…" autocomplete="off" aria-keyshortcuts="/">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
         </div>
         <div class="field">
           <label for="priority-filter">Prioritas</label>
@@ -70,59 +117,114 @@
       </section>
 
       <section class="board-status" aria-label="Status papan">
-        <p id="results-count" class="results-count" aria-live="polite">0 tugas di papan.</p>
-        <p class="board-stats">
-          <span id="total-count">0</span> total
+        <p id="results-count" class="results-count">0 tugas di papan.</p>
+        <div class="board-stats">
+          <span><strong id="total-count">0</strong> total</span>
           <span class="stats-divider" aria-hidden="true">·</span>
-          <span id="overdue-count">0</span> terlambat
-        </p>
+          <span class="stat-done">
+            <strong id="done-count">0</strong> selesai (<span id="completion-rate">0%</span>)
+          </span>
+          <progress class="board-progress" id="board-progress" max="100" value="0" aria-label="Progres penyelesaian tugas"></progress>
+          <span class="stats-divider" aria-hidden="true">·</span>
+          <span class="stat-overdue" id="overdue-stat"><strong id="overdue-count">0</strong> terlambat</span>
+        </div>
         <p id="history-status" class="history-status">Riwayat kosong</p>
-        <p id="filter-notice" class="filter-notice" hidden>
-          Papan menampilkan hasil filter. Drag dinonaktifkan agar urutan tidak ambigu; gunakan kontrol status pada kartu untuk memindahkan tugas.
-        </p>
+        <div id="filter-notice" class="filter-notice" hidden>
+          <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 10v6"/>
+            <path d="M12 7.5h.01"/>
+          </svg>
+          <p>Papan menampilkan hasil filter. Drag dinonaktifkan agar urutan tidak ambigu; gunakan kontrol status pada kartu untuk memindahkan tugas.</p>
+        </div>
+      </section>
+
+      <section class="board-callout" id="empty-board-banner" aria-label="Mulai papan kosong" hidden>
+        <div>
+          <h2>Papan masih kosong</h2>
+          <p>Tambahkan tugas baru atau muat contoh alur kerja untuk melihat pengurutan, prioritas, dan tenggat.</p>
+        </div>
+        <div class="callout-actions">
+          <button class="button button-primary" id="empty-add-button" type="button">Tambah tugas pertama</button>
+          <button class="button button-secondary" id="load-sample-button" type="button">Muat contoh papan</button>
+        </div>
+      </section>
+
+      <section class="board-callout board-callout-filter" id="empty-filter-banner" aria-label="Hasil filter kosong" hidden>
+        <div>
+          <h2>Tidak ada tugas yang cocok</h2>
+          <p>Ubah kata kunci pencarian atau setel ulang filter untuk melihat seluruh tugas di papan.</p>
+        </div>
+        <div class="callout-actions">
+          <button class="button button-secondary" id="empty-reset-filters-button" type="button">Reset semua filter</button>
+        </div>
       </section>
 
       <div class="board" id="board">
         <section class="board-column" data-status="todo" aria-labelledby="heading-todo">
           <header class="column-header">
-            <div>
+            <div class="column-title-group">
+              <span class="column-indicator" aria-hidden="true"></span>
               <h2 id="heading-todo">To Do</h2>
               <p class="column-count" id="count-todo" aria-label="0 tugas">0</p>
             </div>
-            <button class="icon-button" type="button" data-action="add" data-status="todo" aria-label="Tambah tugas ke To Do">+</button>
+            <button class="icon-button" type="button" data-action="add" data-status="todo" aria-label="Tambah tugas ke To Do">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
           </header>
           <ul class="task-list" id="list-todo" data-status="todo" aria-labelledby="heading-todo"></ul>
         </section>
 
         <section class="board-column" data-status="in-progress" aria-labelledby="heading-in-progress">
           <header class="column-header">
-            <div>
+            <div class="column-title-group">
+              <span class="column-indicator" aria-hidden="true"></span>
               <h2 id="heading-in-progress">In Progress</h2>
               <p class="column-count" id="count-in-progress" aria-label="0 tugas">0</p>
             </div>
-            <button class="icon-button" type="button" data-action="add" data-status="in-progress" aria-label="Tambah tugas ke In Progress">+</button>
+            <button class="icon-button" type="button" data-action="add" data-status="in-progress" aria-label="Tambah tugas ke In Progress">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
           </header>
           <ul class="task-list" id="list-in-progress" data-status="in-progress" aria-labelledby="heading-in-progress"></ul>
         </section>
 
         <section class="board-column" data-status="review" aria-labelledby="heading-review">
           <header class="column-header">
-            <div>
+            <div class="column-title-group">
+              <span class="column-indicator" aria-hidden="true"></span>
               <h2 id="heading-review">Review</h2>
               <p class="column-count" id="count-review" aria-label="0 tugas">0</p>
             </div>
-            <button class="icon-button" type="button" data-action="add" data-status="review" aria-label="Tambah tugas ke Review">+</button>
+            <button class="icon-button" type="button" data-action="add" data-status="review" aria-label="Tambah tugas ke Review">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
           </header>
           <ul class="task-list" id="list-review" data-status="review" aria-labelledby="heading-review"></ul>
         </section>
 
         <section class="board-column" data-status="done" aria-labelledby="heading-done">
           <header class="column-header">
-            <div>
+            <div class="column-title-group">
+              <span class="column-indicator" aria-hidden="true"></span>
               <h2 id="heading-done">Done</h2>
               <p class="column-count" id="count-done" aria-label="0 tugas">0</p>
             </div>
-            <button class="icon-button" type="button" data-action="add" data-status="done" aria-label="Tambah tugas ke Done">+</button>
+            <button class="icon-button" type="button" data-action="add" data-status="done" aria-label="Tambah tugas ke Done">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
           </header>
           <ul class="task-list" id="list-done" data-status="done" aria-labelledby="heading-done"></ul>
         </section>
@@ -130,7 +232,7 @@
 
       <aside class="tips" aria-labelledby="tips-heading">
         <h2 id="tips-heading">Cara cepat</h2>
-        <p>Seret kartu untuk memindahkan atau mengurutkan. Di layar sentuh atau dengan keyboard, gunakan menu status pada kartu. Tekan <kbd>Ctrl</kbd>+<kbd>Z</kbd> untuk undo dan <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> untuk redo.</p>
+        <p>Seret kartu untuk memindahkan atau mengurutkan. Di layar sentuh atau keyboard, gunakan tombol naik/turun dan menu status pada kartu. Pintasan: <kbd>/</kbd> cari, <kbd>N</kbd> tugas baru, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, dan <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo.</p>
       </aside>
     </main>
 
@@ -140,35 +242,44 @@
     </footer>
   </div>
 
-  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+  <dialog class="dialog" id="task-dialog" closedby="closerequest" aria-labelledby="task-dialog-title">
     <form class="dialog-form" id="task-form" novalidate>
       <div class="dialog-header">
-        <div>
-          <p class="eyebrow">Form tugas</p>
-          <h2 id="task-dialog-title">Tambah tugas</h2>
-        </div>
-        <button class="icon-button" type="button" data-close-dialog="task-dialog" aria-label="Tutup form">×</button>
+        <h2 id="task-dialog-title">Tambah tugas</h2>
+        <button class="icon-button" type="button" data-close-dialog="task-dialog" aria-label="Tutup form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
 
       <input id="task-id" type="hidden">
 
       <div class="field">
-        <label for="task-title">Judul <span aria-hidden="true">*</span></label>
+        <div class="field-label-row">
+          <label for="task-title">Judul <span aria-hidden="true">*</span></label>
+          <span class="field-counter" id="title-counter" aria-live="off">0/120</span>
+        </div>
         <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" aria-describedby="title-help title-error">
         <p class="field-help" id="title-help">Wajib diisi, maksimal 120 karakter.</p>
         <p class="field-error" id="title-error" role="alert"></p>
       </div>
 
       <div class="field">
-        <label for="task-description">Deskripsi</label>
-        <textarea id="task-description" name="description" rows="5" maxlength="2000" aria-describedby="description-help"></textarea>
+        <div class="field-label-row">
+          <label for="task-description">Deskripsi</label>
+          <span class="field-counter" id="description-counter" aria-live="off">0/2.000</span>
+        </div>
+        <textarea id="task-description" name="description" rows="4" maxlength="2000" aria-describedby="description-help"></textarea>
         <p class="field-help" id="description-help">Opsional, maksimal 2.000 karakter.</p>
       </div>
 
       <div class="field">
         <label for="task-tags">Tag</label>
-        <input id="task-tags" name="tags" type="text" maxlength="300" autocomplete="off" aria-describedby="tags-help">
+        <input id="task-tags" name="tags" type="text" maxlength="300" autocomplete="off" aria-describedby="tags-help tags-error">
         <p class="field-help" id="tags-help">Pisahkan dengan koma. Maksimal 8 tag, masing-masing 32 karakter.</p>
+        <p class="field-error" id="tags-error" role="alert"></p>
       </div>
 
       <div class="form-grid">
@@ -204,13 +315,15 @@
     </form>
   </dialog>
 
-  <dialog class="dialog" id="detail-dialog" aria-labelledby="detail-title">
+  <dialog class="dialog" id="detail-dialog" closedby="any" aria-labelledby="detail-title">
     <div class="dialog-header">
-      <div>
-        <p class="eyebrow">Detail tugas</p>
-        <h2 id="detail-title">Detail</h2>
-      </div>
-      <button class="icon-button" type="button" data-close-dialog="detail-dialog" aria-label="Tutup detail">×</button>
+      <h2 id="detail-title">Detail tugas</h2>
+      <button class="icon-button" type="button" data-close-dialog="detail-dialog" aria-label="Tutup detail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
     </div>
     <div class="detail-body">
       <p class="detail-description" id="detail-description"></p>
@@ -229,40 +342,78 @@
     </div>
   </dialog>
 
-  <dialog class="dialog dialog-compact" id="delete-dialog" aria-labelledby="delete-title">
+  <dialog class="dialog dialog-compact" id="delete-dialog" closedby="any" aria-labelledby="delete-title">
     <div class="dialog-header">
-      <div>
-        <p class="eyebrow">Konfirmasi</p>
-        <h2 id="delete-title">Hapus tugas?</h2>
-      </div>
-      <button class="icon-button" type="button" data-close-dialog="delete-dialog" aria-label="Tutup konfirmasi">×</button>
+      <h2 id="delete-title">Hapus tugas?</h2>
+      <button class="icon-button" type="button" data-close-dialog="delete-dialog" aria-label="Tutup konfirmasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
     </div>
     <p>“<strong id="delete-task-title"></strong>” akan dihapus dari papan. Tindakan ini dapat dibatalkan dengan Undo selama riwayat masih tersedia.</p>
     <div class="dialog-actions">
-      <button class="button button-quiet" type="button" data-close-dialog="delete-dialog">Batal</button>
+      <button class="button button-quiet" type="button" data-close-dialog="delete-dialog" autofocus>Batal</button>
       <button class="button button-danger" id="confirm-delete-button" type="button">Hapus tugas</button>
     </div>
   </dialog>
 
-  <dialog class="dialog" id="import-dialog" aria-labelledby="import-title">
+  <dialog class="dialog" id="import-dialog" closedby="any" aria-labelledby="import-title">
     <div class="dialog-header">
-      <div>
-        <p class="eyebrow">Impor papan</p>
-        <h2 id="import-title">Ganti seluruh papan?</h2>
-      </div>
-      <button class="icon-button" type="button" data-close-dialog="import-dialog" aria-label="Tutup konfirmasi impor">×</button>
+      <h2 id="import-title">Ganti seluruh papan?</h2>
+      <button class="icon-button" type="button" data-close-dialog="import-dialog" aria-label="Tutup konfirmasi impor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
     </div>
     <p>File <strong id="import-filename"></strong> berisi <strong id="import-task-count"></strong> tugas. Jika dilanjutkan, seluruh tugas dan urutan pada papan saat ini akan diganti. Tindakan ini dapat dibatalkan dengan Undo.</p>
     <p class="import-note" id="import-note"></p>
     <div class="dialog-actions">
-      <button class="button button-quiet" type="button" data-close-dialog="import-dialog">Batal</button>
+      <button class="button button-quiet" type="button" data-close-dialog="import-dialog" autofocus>Batal</button>
       <button class="button button-primary" id="confirm-import-button" type="button">Ganti papan</button>
     </div>
   </dialog>
 
+  <dialog class="dialog dialog-compact" id="reset-storage-dialog" closedby="any" aria-labelledby="reset-storage-title">
+    <div class="dialog-header">
+      <h2 id="reset-storage-title">Reset penyimpanan lokal?</h2>
+      <button class="icon-button" type="button" data-close-dialog="reset-storage-dialog" aria-label="Tutup konfirmasi reset penyimpanan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+    <p>Data lama pada kunci <code>flowboard.board</code> tidak dapat dibaca. Mereset penyimpanan akan menghapus payload rusak tersebut dan membuka kembali penyimpanan otomatis untuk papan saat ini.</p>
+    <div class="dialog-actions">
+      <button class="button button-quiet" type="button" data-close-dialog="reset-storage-dialog" autofocus>Batal</button>
+      <button class="button button-danger" id="confirm-reset-storage-button" type="button">Reset penyimpanan</button>
+    </div>
+  </dialog>
+
   <div class="toast-stack">
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-    <div class="toast toast-error" id="error-toast" role="alert" hidden></div>
+    <div class="toast" id="toast" hidden>
+      <span class="toast-message" id="toast-message"></span>
+      <button class="toast-action" id="toast-action" type="button" hidden></button>
+      <button class="toast-close" type="button" data-close-toast="toast" aria-label="Tutup notifikasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="toast toast-error" id="error-toast" role="alert" hidden>
+      <span class="toast-message" id="error-toast-message"></span>
+      <button class="toast-close" type="button" data-close-toast="error-toast" aria-label="Tutup notifikasi error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
   </div>
   <p class="sr-only" id="live-region" role="status" aria-live="polite"></p>
 </body>

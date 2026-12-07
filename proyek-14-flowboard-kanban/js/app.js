@@ -1,5 +1,6 @@
 import {
   addTask,
+  boardFromTasks,
   createEmptyBoard,
   deleteTaskFromBoard,
   filterBoard,
@@ -16,12 +17,13 @@ import {
   exportBoardJson,
   parseImportJson,
 } from './import-export.js';
-import { loadBoard, saveBoard } from './storage.js';
+import { clearStoredBoard, loadBoard, saveBoard } from './storage.js';
 import {
   LIMITS,
   STATUS_LABELS,
   ValidationError,
   createTask,
+  todayDateString,
 } from './task-model.js';
 import {
   announce,
@@ -29,9 +31,13 @@ import {
   focusFallback,
   focusTaskControl,
   getFocusedTaskControl,
+  hideToast,
+  initDialogFallbacks,
+  openDialog,
   prepareTaskForm,
   readTaskForm,
   renderBoard,
+  setStorageRecoveryVisible,
   setStorageStatus,
   showDeleteConfirmation,
   showErrorToast,
@@ -39,8 +45,10 @@ import {
   showImportConfirmation,
   showTaskDetail,
   showToast,
+  triggerToastAction,
   updateBoardStats,
   updateFilterUi,
+  updateFormCounters,
   updateHistoryUi,
 } from './ui.js';
 
@@ -77,6 +85,73 @@ function createId() {
     ? Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('')
     : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   return `task-${random}`;
+}
+
+function relativeDate(baseDate, offsetDays) {
+  const date = new Date(baseDate.getTime());
+  date.setDate(date.getDate() + offsetDays);
+  return todayDateString(date);
+}
+
+function createStarterBoard(today = new Date()) {
+  const samples = [
+    createTask({
+      id: 'sample-1',
+      title: 'Finalisasi alur otentikasi pengguna',
+      description: 'Validasi edge case sesi kedaluwarsa dan perbarui pesan error saat token ditolak.',
+      tags: ['keamanan', 'sprint-1'],
+      priority: 'high',
+      status: 'in-progress',
+      dueDate: relativeDate(today, 2),
+    }, { now: today }),
+    createTask({
+      id: 'sample-2',
+      title: 'Audit kontras komponen kartu & modal',
+      description: 'Pastikan seluruh teks sekunder dan badge memenuhi standar WCAG AA di mode terang.',
+      tags: ['ui', 'a11y'],
+      priority: 'high',
+      status: 'todo',
+      dueDate: relativeDate(today, -1),
+    }, { now: today }),
+    createTask({
+      id: 'sample-3',
+      title: 'Susun dokumentasi skema ekspor JSON',
+      description: 'Catat field wajib dan contoh payload versi 1 untuk cadangan data lokal.',
+      tags: ['dokumen'],
+      priority: 'low',
+      status: 'todo',
+      dueDate: null,
+    }, { now: today }),
+    createTask({
+      id: 'sample-4',
+      title: 'Uji performa render 200+ kartu tugas',
+      description: 'Bandingkan waktu render ulang papan ketika filter dan pencarian diketik cepat.',
+      tags: ['performa', 'qa'],
+      priority: 'medium',
+      status: 'in-progress',
+      dueDate: relativeDate(today, 5),
+    }, { now: today }),
+    createTask({
+      id: 'sample-5',
+      title: 'Review pintasan keyboard navigasi papan',
+      description: 'Verifikasi fokus tetap terjaga saat memindahkan atau menghapus kartu dengan keyboard.',
+      tags: ['keyboard', 'ux'],
+      priority: 'medium',
+      status: 'review',
+      dueDate: relativeDate(today, 1),
+    }, { now: today }),
+    createTask({
+      id: 'sample-6',
+      title: 'Rilis versi awal Flowboard v1',
+      description: 'Papan Kanban lokal siap digunakan dengan riwayat Undo/Redo hingga 50 langkah.',
+      tags: ['rilis'],
+      priority: 'low',
+      status: 'done',
+      dueDate: null,
+    }, { now: today }),
+  ];
+
+  return boardFromTasks(samples);
 }
 
 function render() {
@@ -131,7 +206,7 @@ function commit(nextBoard, label, options = {}) {
   const failureMessage = `${failureBase} ${persistence.message}`.trim();
 
   if (persistence.ok) {
-    showToast(successMessage);
+    showToast(successMessage, options.toastOptions);
     announce(options.successAnnounce ?? successMessage);
   } else {
     showErrorToast(failureMessage);
@@ -227,6 +302,7 @@ function resetFilters() {
   document.getElementById('priority-filter').value = 'all';
   document.getElementById('due-filter').value = 'all';
   render();
+  announce('Filter direset.');
 }
 
 function updateFiltersFromControls() {
@@ -234,6 +310,11 @@ function updateFiltersFromControls() {
   filters.priority = document.getElementById('priority-filter').value;
   filters.due = document.getElementById('due-filter').value;
   render();
+}
+
+function isTaskVisibleUnderFilters(taskId) {
+  const view = filterBoard(board, filters, { today: new Date() });
+  return Boolean(getTask({ columns: view.columns }, taskId));
 }
 
 function handleTaskSubmit(event) {
@@ -245,7 +326,14 @@ function handleTaskSubmit(event) {
       const existing = getTask(board, values.id);
       if (!existing) throw new Error('Tugas yang akan diedit tidak ditemukan.');
       const next = updateTaskInBoard(board, values.id, values);
-      const result = commit(next, 'Edit tugas');
+      const viewAfter = filterBoard(next, filters, { today: new Date() });
+      const hiddenByFilter = viewAfter.active && !getTask({ columns: viewAfter.columns }, values.id);
+      const result = commit(next, 'Edit tugas', hiddenByFilter
+        ? {
+            successMessage: 'Perubahan disimpan, namun tugas tersembunyi oleh filter aktif.',
+            toastOptions: { actionLabel: 'Reset filter', onAction: resetFilters },
+          }
+        : {});
       if (result.applied) {
         closeDialog(dialog);
         if (!focusTaskControl(values.id, 'edit')) focusFallback();
@@ -256,8 +344,20 @@ function handleTaskSubmit(event) {
         { idFactory: createId },
       );
       const next = addTask(board, task);
-      const result = commit(next, 'Tambah tugas');
-      if (result.applied) closeDialog(dialog);
+      const viewAfter = filterBoard(next, filters, { today: new Date() });
+      const hiddenByFilter = viewAfter.active && !getTask({ columns: viewAfter.columns }, task.id);
+      const result = commit(next, 'Tambah tugas', hiddenByFilter
+        ? {
+            successMessage: `Tugas ditambahkan ke ${STATUS_LABELS[task.status]}, namun tersembunyi oleh filter aktif.`,
+            toastOptions: { actionLabel: 'Reset filter', onAction: resetFilters },
+          }
+        : {});
+      if (result.applied) {
+        closeDialog(dialog);
+        if (!hiddenByFilter && isTaskVisibleUnderFilters(task.id)) {
+          focusTaskControl(task.id, 'detail');
+        }
+      }
     }
   } catch (error) {
     if (error instanceof ValidationError) showFormError(error.message, error.field);
@@ -281,7 +381,10 @@ function handleConfirmDelete() {
     : null;
   try {
     const next = deleteTaskFromBoard(board, taskId);
-    const result = commit(next, 'Hapus tugas');
+    const result = commit(next, 'Hapus tugas', {
+      successMessage: `“${task.title}” dihapus.`,
+      toastOptions: { actionLabel: 'Undo', onAction: undo },
+    });
     if (!result.applied) return;
     closeDialog(dialog);
     lastDeletedTaskId = taskId;
@@ -295,6 +398,37 @@ function handleConfirmDelete() {
     closeDialog(dialog);
     showErrorToast(error.message);
   }
+}
+
+function handleConfirmResetStorage() {
+  const dialog = document.getElementById('reset-storage-dialog');
+  const cleared = clearStoredBoard(storage);
+  if (!cleared) {
+    closeDialog(dialog);
+    showErrorToast('Penyimpanan browser tetap tidak dapat diakses.');
+    return;
+  }
+  storageBlocked = false;
+  setStorageRecoveryVisible(false);
+  const saved = saveBoard(storage, board);
+  closeDialog(dialog);
+  if (saved.ok) {
+    setStorageStatus('saved', `Direset & tersimpan ${timeFormatter.format(new Date())}`);
+    showToast('Penyimpanan lokal berhasil direset dan dibuka kembali.');
+    announce('Penyimpanan lokal berhasil direset.');
+  } else {
+    storageBlocked = true;
+    setStorageRecoveryVisible(true);
+    setStorageStatus('error', 'Gagal menyimpan · perubahan hanya di memori');
+    showErrorToast(saved.message);
+  }
+}
+
+function handleLoadSampleBoard() {
+  const starter = createStarterBoard(new Date());
+  commit(starter, 'Muat contoh papan', {
+    successMessage: 'Contoh papan (6 tugas) dimuat dan disimpan.',
+  });
 }
 
 async function handleImportFile(event) {
@@ -388,6 +522,20 @@ function handleBoardClick(event) {
     prepareTaskForm(task);
   } else if (type === 'delete') {
     showDeleteConfirmation(task);
+  } else if (type === 'move-up' || type === 'move-down') {
+    if (filterBoard(board, filters).active) return;
+    const found = findTask(board, task.id);
+    if (!found) return;
+    const columnLength = board.columns[found.status].length;
+    const targetIndex = type === 'move-up' ? found.index - 1 : found.index + 1;
+    if (targetIndex < 0 || targetIndex >= columnLength) return;
+
+    const next = moveTask(board, task.id, found.status, targetIndex);
+    const result = commit(next, 'Urutkan ulang kartu', {
+      successMessage: `${task.title} dipindahkan ke posisi ${targetIndex + 1} dari ${columnLength}.`,
+      successAnnounce: `${task.title} dipindahkan ke posisi ${targetIndex + 1} dari ${columnLength} di ${STATUS_LABELS[found.status]}.`,
+    });
+    if (result.applied) focusTaskControl(task.id, type);
   }
 }
 
@@ -428,6 +576,10 @@ function handleDragStart(event) {
     event.preventDefault();
     return;
   }
+  if (event.target.closest('button, select, input, textarea, a')) {
+    event.preventDefault();
+    return;
+  }
   const card = event.target.closest('.task-card');
   if (!card) return;
   dragState = {
@@ -454,6 +606,12 @@ function handleDragOver(event) {
     return event.clientY < rect.top + rect.height / 2;
   }) ?? null;
 
+  const targetStatus = column.dataset.status;
+  const targetIndex = after ? cards.indexOf(after) : cards.length;
+  if (dragState.targetStatus === targetStatus && dragState.targetIndex === targetIndex) {
+    return;
+  }
+
   clearDropIndicators();
   column.classList.add('is-drop-target');
   const marker = document.createElement('li');
@@ -462,8 +620,8 @@ function handleDragOver(event) {
   if (after) list.insertBefore(marker, after);
   else list.append(marker);
 
-  dragState.targetStatus = column.dataset.status;
-  dragState.targetIndex = after ? cards.indexOf(after) : cards.length;
+  dragState.targetStatus = targetStatus;
+  dragState.targetIndex = targetIndex;
 }
 
 function handleDrop(event) {
@@ -481,10 +639,44 @@ function handleDrop(event) {
 }
 
 function handleKeyboardShortcut(event) {
-  if (!(event.ctrlKey || event.metaKey)) return;
+  if (event.key === 'Escape' && dragState) {
+    finishDrag();
+    announce('Pemindahan kartu dibatalkan.');
+    return;
+  }
+
+  if (document.querySelector('dialog[open]')) return;
+
+  const searchInput = document.getElementById('search-input');
+  if (event.key === 'Escape' && document.activeElement === searchInput) {
+    if (searchInput.value) {
+      filters.query = '';
+      searchInput.value = '';
+      render();
+      announce('Pencarian dikosongkan.');
+    } else {
+      searchInput.blur();
+    }
+    return;
+  }
+
   const editable = event.target.closest('input, textarea, select, [contenteditable="true"]');
   if (editable) return;
-  if (document.querySelector('dialog[open]')) return;
+
+  if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.key === '/') {
+      event.preventDefault();
+      searchInput?.focus();
+      return;
+    }
+    if (event.key.toLowerCase() === 'n') {
+      event.preventDefault();
+      prepareTaskForm(null, 'todo');
+      return;
+    }
+  }
+
+  if (!(event.ctrlKey || event.metaKey)) return;
 
   const key = event.key.toLowerCase();
   if (key === 'z') {
@@ -501,6 +693,16 @@ function bindEvents() {
   document.getElementById('new-task-button').addEventListener('click', () => {
     prepareTaskForm(null, 'todo');
   });
+  document.getElementById('empty-add-button')?.addEventListener('click', () => {
+    prepareTaskForm(null, 'todo');
+  });
+  document.getElementById('load-sample-button')?.addEventListener('click', handleLoadSampleBoard);
+  document.getElementById('empty-reset-filters-button')?.addEventListener('click', resetFilters);
+  document.getElementById('reset-storage-button')?.addEventListener('click', () => {
+    openDialog(document.getElementById('reset-storage-dialog'));
+  });
+  document.getElementById('confirm-reset-storage-button')?.addEventListener('click', handleConfirmResetStorage);
+
   document.getElementById('undo-button').addEventListener('click', undo);
   document.getElementById('redo-button').addEventListener('click', redo);
   document.getElementById('reset-filters').addEventListener('click', resetFilters);
@@ -522,6 +724,19 @@ function bindEvents() {
     else showErrorToast('Tugas tidak ditemukan.');
   });
 
+  document.getElementById('toast-action')?.addEventListener('click', triggerToastAction);
+  document.addEventListener('click', (event) => {
+    const closeToastButton = event.target.closest('[data-close-toast]');
+    if (closeToastButton) {
+      hideToast(closeToastButton.dataset.closeToast);
+      return;
+    }
+    const closeButton = event.target.closest('[data-close-dialog]');
+    if (!closeButton) return;
+    const dialog = document.getElementById(closeButton.dataset.closeDialog);
+    if (dialog) closeDialog(dialog);
+  });
+
   document.getElementById('task-form').addEventListener('submit', handleTaskSubmit);
   const handleTaskFieldEdit = (event) => {
     const formError = document.getElementById('task-form-error');
@@ -530,6 +745,12 @@ function bindEvents() {
     event.target.removeAttribute('aria-invalid');
     if (event.target.id === 'task-title') {
       document.getElementById('title-error').textContent = '';
+      updateFormCounters();
+    } else if (event.target.id === 'task-description') {
+      updateFormCounters();
+    } else if (event.target.id === 'task-tags') {
+      const tagsError = document.getElementById('tags-error');
+      if (tagsError) tagsError.textContent = '';
     }
   };
   document.getElementById('task-form').addEventListener('input', handleTaskFieldEdit);
@@ -546,15 +767,14 @@ function bindEvents() {
     const column = event.target.closest('.board-column');
     if (column && !column.contains(event.relatedTarget)) {
       column.classList.remove('is-drop-target');
+      column.querySelectorAll('.drop-marker').forEach((marker) => marker.remove());
+      if (dragState.targetStatus === column.dataset.status) {
+        dragState.targetStatus = null;
+        dragState.targetIndex = null;
+      }
     }
   });
 
-  document.addEventListener('click', (event) => {
-    const closeButton = event.target.closest('[data-close-dialog]');
-    if (!closeButton) return;
-    const dialog = document.getElementById(closeButton.dataset.closeDialog);
-    if (dialog) closeDialog(dialog);
-  });
   document.addEventListener('keydown', handleKeyboardShortcut);
   document.getElementById('import-dialog').addEventListener('close', () => {
     pendingImport = null;
@@ -567,26 +787,34 @@ function bindEvents() {
 function initialize() {
   storage = getStorage();
   const result = loadBoard(storage);
-  board = result.board;
   storageBlocked = !result.canPersist;
+  board = result.status === 'empty' ? createStarterBoard(new Date()) : result.board;
   history = new History(board, { limit: LIMITS.HISTORY_LIMIT });
 
+  initDialogFallbacks();
   bindEvents();
   render();
 
-  if (result.status === 'error' || result.status === 'unavailable') {
-    setStorageStatus('error', result.status === 'error'
-      ? 'Data lokal tidak dapat dibaca · tidak ditimpa'
-      : 'Penyimpanan tidak tersedia · memori saja');
+  if (result.status === 'error') {
+    setStorageStatus('error', 'Data lokal tidak dapat dibaca · tidak ditimpa');
+    setStorageRecoveryVisible(true, result.message);
+    showErrorToast(result.message);
+    announce(result.message);
+  } else if (result.status === 'unavailable') {
+    setStorageStatus('error', 'Penyimpanan tidak tersedia · memori saja');
+    setStorageRecoveryVisible(false);
     showErrorToast(result.message);
     announce(result.message);
   } else if (result.status === 'loaded') {
+    setStorageRecoveryVisible(false);
     setStorageStatus('saved', 'Data lokal dimuat');
     announce('Data lokal berhasil dimuat.');
   } else if (result.status === 'empty') {
-    setStorageStatus('ready', 'Siap · belum ada data tersimpan');
-    announce(result.message);
+    setStorageRecoveryVisible(false);
+    setStorageStatus('ready', 'Contoh awal · belum tersimpan');
+    announce('Contoh papan awal dimuat. Ubah atau tambah tugas untuk mulai menyimpan.');
   } else if (result.status === 'migrated') {
+    setStorageRecoveryVisible(false);
     const saved = saveBoard(storage, board);
     if (saved.ok) {
       setStorageStatus('saved', 'Data lama dimigrasikan');

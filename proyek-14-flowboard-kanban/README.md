@@ -1,54 +1,61 @@
 # Project 14 — Flowboard: Kanban Task Manager
 
-Flowboard is a four-column Kanban task manager that runs entirely in the browser. Users can create, edit, delete, move, and reorder tasks, with undo/redo, versioned local storage, and JSON import/export.
+Flowboard is a four-column Kanban task manager (Indonesian UI) that runs entirely in the browser. Users can create, edit, inspect, delete, move, and reorder tasks, with 50-step undo/redo, versioned `localStorage` persistence, safe storage recovery, and validated JSON import/export.
 
 ## Features
 
-- **Four columns**: To Do, In Progress, Review, Done, each with a count and empty state.
-- **Task CRUD** with title (required), description (optional), priority (Low/Medium/High), status, tags, and due date.
-- **Drag-and-drop** to move cards between columns or reorder within a column (desktop).
-- **Keyboard and touch alternatives** via card menu and status select in the detail dialog.
-- **Search** by title and description.
-- **Filters**: priority, label, due date (all/overdue/none), combined.
-- **Statistics**: total, per-status counts, completion percentage, progress bar.
-- **Undo/redo** with a 50-action limit (in-memory).
-- **Versioned local storage** with validation and recovery.
-- **JSON import/export** with validation and replace confirmation.
-- **Responsive** layout for desktop, tablet, and mobile.
-- **Accessibility**: semantic HTML, ARIA labels, keyboard navigation, focus management, `prefers-reduced-motion`.
+- **Four columns**: To Do, In Progress, Review, and Done, each with a status indicator, item count, quick `+` add button, and empty state.
+- **Starter sample board**: When no saved board exists in `localStorage`, Flowboard loads 6 curated starter tasks across the four columns (without writing to storage until you make a change). Clearing all tasks displays an empty-board banner with options to add a task or reload the sample board.
+- **Task CRUD**: Title (required, max 120 chars), description (optional, max 2,000 chars), priority (`Low` / `Medium` / `High`), status, tags (up to 8 tags, 32 chars each), and due date, with live character counters and inline field validation.
+- **Drag-and-drop**: Move cards across columns or reorder within a column via HTML5 Drag & Drop on desktop.
+- **Keyboard & touch alternatives (WCAG 2.2 SC 2.5.7)**: Move cards between columns via the inline status `<select>`, reorder within a column using the Up (`↑`) / Down (`↓`) buttons on each card, and click any card title to open its detail modal.
+- **Search & filters**: Search across title, description, and tags, combined with priority and due-date (`Semua`, `Terlambat`, `Tanpa tenggat`) filters, plus an empty-filter callout with one-click reset.
+- **Board statistics**: Total count, completed count and percentage with `<progress>` bar, overdue count, and active undo/redo history depth.
+- **Undo/redo**: Up to 50 steps in memory covering creation, edits, status moves, reordering, imports, and deletions (including a quick **Undo** button inside the delete toast).
+- **Keyboard shortcuts**: `/` focuses search, `N` opens the new task dialog, `Esc` clears search or closes dialogs, and `Ctrl+Z` / `Ctrl+Shift+Z` (or `Ctrl+Y`) trigger undo/redo.
+- **Versioned local storage & recovery**: Validates schema on load; if `localStorage` data is corrupted or unrecognized, Flowboard locks automatic writes so old data is never silently overwritten and offers an explicit **Reset penyimpanan** confirmation dialog.
+- **JSON import/export**: Exports schema v1 JSON and validates size (max 1 MiB), schema version, fields, and task limits before replacing the board.
+- **Responsive & accessible**: Adapts cleanly from desktop (4 columns) to tablet (2 columns) and mobile (1 column) with `44px` touch targets on coarse pointers, native `<dialog>` scroll containment, light-dismiss fallback, and `prefers-reduced-motion` support.
 
 ## Tech stack
 
-- HTML5
-- CSS3 (custom properties, grid, flexbox, reduced motion)
+- HTML5 (native `<dialog>`, `<progress>`, semantic landmarks)
+- CSS3 (custom properties, grid, flexbox, `@starting-style`, `overscroll-behavior`, `prefers-reduced-motion`)
 - Vanilla JavaScript with ES Modules
 - `localStorage` for persistence
+- Strict Content Security Policy (`default-src 'self'`, `connect-src 'none'`, no external fonts or inline styles)
 - No framework, no build step, no backend
 
 ## Directory structure
 
 ```text
 proyek-14-flowboard-kanban/
-├── index.html          # Page structure, dialogs, and icon sprite
-├── style.css           # Visual design and responsive rules
+├── index.html          # Page structure, inline SVG icons, and native dialogs
+├── style.css           # Mineral Workbench visual design and responsive rules
 ├── README.md
 ├── assets/
 │   └── icon.svg
-└── js/
-    ├── app.js          # State orchestration, events, dialogs
-    ├── board.js        # Board rendering and drag-and-drop
-    ├── history.js      # Undo/redo stack
-    ├── import-export.js # JSON import/export and validation
-    ├── storage.js      # Versioned localStorage read/write
-    ├── task-model.js   # Task model and validation
-    └── ui.js           # DOM rendering helpers
+├── js/
+│   ├── app.js          # State orchestration, starter board, shortcuts, drag-and-drop
+│   ├── board.js        # Board state operations, filtering, counts, and validation
+│   ├── history.js      # 50-step in-memory undo/redo stack
+│   ├── import-export.js # JSON import/export and strict validation
+│   ├── storage.js      # Versioned localStorage read/write and v0 migration
+│   ├── task-model.js   # Task normalization, validation, and due-date helpers
+│   └── ui.js           # Safe DOM rendering, toast actions, and dialog fallbacks
+└── tests/
+    ├── board.test.mjs
+    ├── history.test.mjs
+    ├── import-export.test.mjs
+    ├── storage.test.mjs
+    └── task-model.test.mjs
 ```
 
 ## Prerequisites
 
 - A modern browser supporting ES Modules, `<dialog>`, and `localStorage`.
 - A local HTTP server (required because ES Modules do not work via `file://`).
-- No installation, dependencies, or build process.
+- Node.js 24 (or any version supporting `node:test` and ES Modules) to run unit tests.
 
 ## Running
 
@@ -64,100 +71,82 @@ Then open:
 http://localhost:8000/proyek-14-flowboard-kanban/
 ```
 
-Alternatively, use a local static server such as Live Server.
-
 ## Usage
 
-1. Click **Add task** or the `+` button on a column header to create a card.
-2. Click a card title to view details and edit it.
-3. Use the card menu to move, edit, or delete a task.
-4. On desktop, drag cards to another column or to another position within the same column.
-5. Use the search box, priority filter, label filter, and due-date filter. The **Reset filters** button restores the whole board.
-6. Status can also be changed directly from the **Status** select in the detail dialog — the alternative for keyboard and touch devices.
-7. Press `Escape` to close a dialog or menu. Focus returns to the trigger after the dialog closes.
-8. Use **Export JSON** to download the board; **Import JSON** to replace it (with confirmation).
+1. On first visit, explore the 6 starter tasks or click **Tambah tugas** (or press `N`, or click `+` on any column) to create a new card.
+2. Click any card title to inspect full details (including all tags and timestamps) and jump to editing.
+3. Reorder cards within a column by dragging on desktop or clicking the Up/Down buttons; move cards across columns by dragging or changing the card's status dropdown.
+4. Filter using the search input (shortcut `/`), priority dropdown, or due-date dropdown. Click **Reset filter** to restore the full board.
+5. Press `Ctrl+Z` (or click **Undo** in the header or delete toast) to revert changes; `Ctrl+Shift+Z` / `Ctrl+Y` to redo.
+6. Use **Ekspor JSON** to download a backup, or **Impor JSON** to validate and replace the current board after confirmation.
 
 ## Data and storage
 
 Data is stored under the key:
 
 ```text
-flowboard.tasks.v1
+flowboard.board
 ```
 
 Data shape:
 
 ```json
 {
-  "version": 1,
-  "tasks": [
-    {
-      "id": "task-...",
-      "title": "Example task",
-      "description": "Optional description",
-      "status": "todo",
-      "priority": "medium",
-      "tags": ["work"],
-      "dueDate": "2026-10-21",
-      "createdAt": "2026-10-21T04:00:00.000Z",
-      "updatedAt": "2026-10-21T04:00:00.000Z"
+  "app": "flowboard",
+  "schemaVersion": 1,
+  "savedAt": "2026-12-07T08:00:00.000Z",
+  "board": {
+    "columns": {
+      "todo": [
+        {
+          "id": "task-...",
+          "title": "Example task",
+          "description": "Optional description",
+          "tags": ["work"],
+          "priority": "medium",
+          "status": "todo",
+          "dueDate": "2026-12-10",
+          "createdAt": "2026-12-07T08:00:00.000Z",
+          "updatedAt": "2026-12-07T08:00:00.000Z"
+        }
+      ],
+      "in-progress": [],
+      "review": [],
+      "done": []
     }
-  ]
+  }
 }
 ```
 
 Important behavior:
 
-- Every successful change is saved and updates the save indicator in the header.
-- Sample tasks are created only when the key does not exist yet.
-- Deleting all tasks saves a valid empty array. The board stays empty after reload.
-- If JSON is corrupted or the schema is unrecognized, the app shows a warning, locks writes, and **does not overwrite old data** until the user chooses **Reset data** and confirms.
-- Reset writes a valid empty envelope. Sample data does not return after reset or reload.
-- If part of the data is invalid, valid entries are still shown with a warning. Invalid entries are skipped; the next save writes cleaned data.
-- If `localStorage` access is denied or the quota is full, changes still show while the tab is open, but the app displays a banner, toast, and clear save status.
-- Data is local to the browser and profile. There is no sync across tabs, devices, or browsers.
-
-To permanently clear the board, delete all cards through the UI. To restore sample data, run in the browser console:
-
-```js
-localStorage.removeItem("flowboard.tasks.v1");
-location.reload();
-```
+- Starter tasks load in memory on first visit (`flowboard.board` absent) and persist as soon as you create, edit, move, or delete a task.
+- Deleting all tasks saves a valid empty board; sample tasks do not automatically return on reload.
+- If `localStorage` JSON is corrupted or unrecognized, Flowboard displays a recovery banner, locks writes so old data is not overwritten, and lets you explicitly **Reset penyimpanan** after confirmation.
+- Legacy `schemaVersion: 0` payloads are automatically migrated to `schemaVersion: 1` on load.
 
 ## Testing
 
-This repository includes 79 unit tests in `tests/`:
+This project includes 81 unit tests in `tests/`:
 
 ```powershell
 cd proyek-14-flowboard-kanban
 node --test tests/task-model.test.mjs tests/board.test.mjs tests/history.test.mjs tests/storage.test.mjs tests/import-export.test.mjs
 ```
 
-Latest result: 79/79 passing on Node.js `v24.21.0`. Unit tests require Node.js 24 or a version supporting `node:test` and ES Modules, without npm.
-
 ## Limitations
 
-- Storage is local to the browser and may be lost if site data is cleared or browser storage is unavailable.
-- No sync across tabs, accounts, collaboration, cloud backup, or import/export (beyond JSON).
-- No undo after deletion; deletion is only protected by a confirmation dialog.
-- Drag-and-drop relies on the HTML5 Drag and Drop API, so it is not relied on for touch devices. Use the card menu or change **Status** in the detail dialog.
-- Card order cannot be changed by drag while filters are active. Status changes remain available through the menu and dialog.
-- The board always shows all four statuses; there is no separate status filter.
-- Labels are free text; there is no centralized label management.
-- Due dates do not produce reminders or notifications, and are calculated as local dates.
-- The display and dialogs depend on a modern browser supporting `<dialog>`, ES Modules, and modern CSS features. Recent Chrome, Edge, Firefox, and Safari are recommended.
-- Accessibility covers keyboard, focus, ARIA labels, and basic visual contrast, but is not a formal audit with screen readers.
-- Undo/redo history lives only in memory and is not persistent.
+- Storage is local to the browser profile; there is no cloud sync, multi-tab real-time sync, or account system.
+- Drag-and-drop uses the HTML5 Drag and Drop API and is disabled while filters are active; use each card's Up/Down buttons and status dropdown on touch devices, keyboard navigation, or filtered views.
+- Tags are free-form text (up to 8 per card, 32 characters each); up to 4 tags display on the board card, with all tags visible in the detail dialog.
+- Undo/redo history lives in memory only and resets on page reload.
 
 ## Notes
 
-- User text is rendered with `textContent` and the DOM API, not as HTML.
-- Dialogs use the native `<dialog>` element for focus management and Escape-to-close.
-- The layout is designed to avoid horizontal overflow, from small phones to wide desktops.
-- Data is not encrypted; anyone with access to the browser profile or DevTools can read it.
-- Two tabs open at the same time do not sync changes.
-- Raw JSON import is validated before replacing the active board; foreign fields are rejected.
+- User text is rendered exclusively via `textContent` and safe DOM APIs, never `innerHTML`.
+- All SVGs are authored inline with `aria-hidden="true"` when paired with visible or `aria-label` text.
+- The strict Content Security Policy blocks external requests (`connect-src 'none'`) and inline styles (`style-src 'self'`).
 
 ## Attribution
 
-None — this project uses no external data sources or third-party services requiring attribution.
+None — this project uses no external data sources, icon CDNs, or third-party services requiring attribution.

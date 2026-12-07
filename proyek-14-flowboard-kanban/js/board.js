@@ -254,9 +254,12 @@ export function filterBoard(board, filters = {}, options = {}) {
 
 export function getBoardCounts(board, today = new Date()) {
   const tasks = allTasks(board);
+  const doneCount = board.columns.done.length;
   return {
     total: tasks.length,
     overdue: tasks.filter((task) => isOverdue(task, today)).length,
+    doneCount,
+    completionRate: tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0,
     byStatus: Object.fromEntries(
       STATUS_IDS.map((status) => [status, board.columns[status].length]),
     ),
