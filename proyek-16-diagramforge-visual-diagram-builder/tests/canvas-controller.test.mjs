@@ -352,3 +352,40 @@ test('Space + drag menggeser viewport tanpa menambah history', () => {
   assert.notEqual(controller.diagram.viewport.x, viewportBefore.x);
   assert.notEqual(controller.diagram.viewport.y, viewportBefore.y);
 });
+
+test('addNode menempatkan node di sekitar pusat viewport aktif', () => {
+  const controller = new DiagramController();
+  controller.setViewport({ x: 2000, y: 1200, zoom: 2 });
+  controller.addNode('process');
+
+  const node = controller.diagram.nodes[0];
+  // Pusat viewport: x = 2000 + 800/2 = 2400, y = 1200 + 450/2 = 1425
+  assert.ok(node.x >= 2200 && node.x <= 2600);
+  assert.ok(node.y >= 1250 && node.y <= 1600);
+});
+
+test('duplicateSelection dan reverseSelectedEdge bekerja dengan history', () => {
+  const controller = new DiagramController();
+  controller.addNode('process');
+  const firstId = controller.diagram.nodes[0].id;
+  controller.selection = { type: 'node', id: firstId };
+
+  assert.equal(controller.duplicateSelection(), true);
+  assert.equal(controller.diagram.nodes.length, 2);
+  const secondId = controller.diagram.nodes[1].id;
+  assert.notEqual(secondId, firstId);
+
+  controller.diagram = addEdge(controller.diagram, firstId, secondId, 'Alur');
+  controller.history = new controller.history.constructor(controller.diagram);
+  const edgeId = controller.diagram.edges[0].id;
+  controller.selection = { type: 'edge', id: edgeId };
+
+  assert.equal(controller.reverseSelectedEdge(), true);
+  assert.equal(controller.diagram.edges[0].from, secondId);
+  assert.equal(controller.diagram.edges[0].to, firstId);
+  assert.equal(controller.diagram.edges[0].label, 'Alur');
+
+  controller.undo();
+  assert.equal(controller.diagram.edges[0].from, firstId);
+  assert.equal(controller.diagram.edges[0].to, secondId);
+});

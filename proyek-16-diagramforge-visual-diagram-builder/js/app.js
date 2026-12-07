@@ -1,4 +1,4 @@
-import { createDiagram } from './diagram-model.js';
+import { createDiagram, createNode, addNode, addEdge } from './diagram-model.js';
 import { DiagramHistory } from './history.js';
 import { loadDiagram, saveDiagram } from './storage.js';
 import { exportDiagramJson, importDiagramJson, IMPORT_SIZE_LIMIT } from './import-export.js';
@@ -25,24 +25,32 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function deepEqual(a, b) {
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
-
 function statusElement() {
   return document.getElementById('app-status');
 }
 
+function toneForSaveStatus(text) {
+  const lower = String(text ?? '').toLowerCase();
+  if (lower.includes('gagal') || lower.includes('rusak') || lower.includes('tidak tersedia')) {
+    return 'error';
+  }
+  if (lower.includes('belum') || lower.includes('dibatalkan')) {
+    return 'warn';
+  }
+  if (lower.includes('menyimpan') || lower.includes('mengekspor') || lower.includes('memuat')) {
+    return 'saving';
+  }
+  return 'ok';
+}
+
 function setSaveStatus(text) {
   saveStatusText = text;
-  if (controller) {
-    controller.updateStatus();
-  } else if (statusElement()) {
-    statusElement().textContent = text;
+  const el = statusElement();
+  if (el) {
+    el.textContent = text;
+    if (el.dataset) {
+      el.dataset.tone = toneForSaveStatus(text);
+    }
   }
 }
 
@@ -127,6 +135,7 @@ function resetControllerState(targetController, diagram, statusText) {
   targetController.selection = null;
   targetController.connectMode = false;
   targetController.connectSourceId = null;
+  targetController.connectPreview = null;
   targetController.renderAll();
   setSaveStatus(statusText);
 }
@@ -161,14 +170,43 @@ function loadStartup() {
   return loaded;
 }
 
-function createNewDiagram() {
-  if (controller.diagram.nodes.length > 0 || controller.diagram.edges.length > 0) {
-    if (!window.confirm('Buat diagram baru? Diagram saat ini akan diganti.')) {
-      setSaveStatus('Pembuatan diagram baru dibatalkan.');
-      return false;
-    }
+function confirmWithDialog({ title, message, confirmLabel = 'Lanjutkan' }) {
+  if (typeof document === 'undefined') {
+    return Promise.resolve(window.confirm(message));
+  }
+  const dialog = document.getElementById('confirm-dialog');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    return Promise.resolve(window.confirm(message));
   }
 
+  const titleEl = document.getElementById('confirm-dialog-title');
+  const messageEl = document.getElementById('confirm-dialog-message');
+  const acceptEl = document.getElementById('confirm-dialog-accept');
+
+  if (titleEl) {
+    titleEl.textContent = title;
+  }
+  if (messageEl) {
+    messageEl.textContent = message;
+  }
+  if (acceptEl) {
+    acceptEl.textContent = confirmLabel;
+  }
+
+  return new Promise((resolve) => {
+    const onClose = () => {
+      const confirmed = dialog.returnValue === 'confirm';
+      dialog.returnValue = '';
+      dialog.removeEventListener('close', onClose);
+      resolve(confirmed);
+    };
+    dialog.addEventListener('close', onClose);
+    dialog.returnValue = '';
+    dialog.showModal();
+  });
+}
+
+function applyNewDiagram() {
   cancelPendingAutosave();
   storageBlocked = !storageAvailable;
   const diagram = createDiagram();
@@ -176,6 +214,43 @@ function createNewDiagram() {
 
   if (storageAvailable) {
     const result = saveDiagram(diagram);
+    setSaveStatus(result.ok ? 'Tersimpan' : `Gagal menyimpan: ${result.error}`);
+  }
+  return true;
+}
+
+function createNewDiagram() {
+  if (controller.diagram.nodes.length > 0 || controller.diagram.edges.length > 0) {
+    if (!window.confirm('Buat diagram baru? Diagram saat ini akan diganti.')) {
+      setSaveStatus('Pembuatan diagram baru dibatalkan.');
+      return false;
+    }
+  }
+  return applyNewDiagram();
+}
+
+async function createNewDiagramInteractive() {
+  if (controller.diagram.nodes.length > 0 || controller.diagram.edges.length > 0) {
+    const confirmed = await confirmWithDialog({
+      title: 'Buat diagram baru?',
+      message: 'Diagram yang sedang aktif di kanvas akan diganti dengan kanvas kosong.',
+      confirmLabel: 'Buat baru',
+    });
+    if (!confirmed) {
+      setSaveStatus('Pembuatan diagram baru dibatalkan.');
+      return false;
+    }
+  }
+  return applyNewDiagram();
+}
+
+function applyImportedDiagram(imported) {
+  cancelPendingAutosave();
+  storageBlocked = !storageAvailable;
+  resetControllerState(controller, imported, storageAvailable ? 'Menyimpan...' : 'Penyimpanan tidak tersedia');
+
+  if (storageAvailable) {
+    const result = saveDiagram(imported);
     setSaveStatus(result.ok ? 'Tersimpan' : `Gagal menyimpan: ${result.error}`);
   }
   return true;
@@ -197,15 +272,31 @@ function importDiagramText(text) {
     }
   }
 
-  cancelPendingAutosave();
-  storageBlocked = !storageAvailable;
-  resetControllerState(controller, imported, storageAvailable ? 'Menyimpan...' : 'Penyimpanan tidak tersedia');
+  return applyImportedDiagram(imported);
+}
 
-  if (storageAvailable) {
-    const result = saveDiagram(imported);
-    setSaveStatus(result.ok ? 'Tersimpan' : `Gagal menyimpan: ${result.error}`);
+async function importDiagramTextInteractive(text) {
+  let imported;
+  try {
+    imported = importDiagramJson(text);
+  } catch (error) {
+    setSaveStatus(`Impor gagal: ${error?.message ?? 'kesalahan tidak diketahui'}.`);
+    throw error;
   }
-  return true;
+
+  if (controller.diagram.nodes.length > 0 || controller.diagram.edges.length > 0) {
+    const confirmed = await confirmWithDialog({
+      title: 'Ganti diagram dengan impor?',
+      message: `Impor "${imported.name}" (${imported.nodes.length} node, ${imported.edges.length} edge) akan menggantikan diagram saat ini.`,
+      confirmLabel: 'Ganti diagram',
+    });
+    if (!confirmed) {
+      setSaveStatus('Impor dibatalkan.');
+      return false;
+    }
+  }
+
+  return applyImportedDiagram(imported);
 }
 
 function handleImportFile(file) {
@@ -218,9 +309,9 @@ function handleImportFile(file) {
   }
 
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
-      importDiagramText(reader.result);
+      await importDiagramTextInteractive(reader.result);
     } catch (error) {
       setSaveStatus(`Impor gagal: ${error?.message ?? 'kesalahan tidak diketahui'}.`);
     }
@@ -238,16 +329,7 @@ function exportDiagramJsonFile() {
     if (!blob || blob.size === 0) {
       throw new Error('Blob ekspor tidak valid.');
     }
-
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `diagramforge-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-
+    downloadBlob(blob, createExportFilename('json'));
     setSaveStatus('Ekspor JSON siap diunduh.');
   } catch (error) {
     setSaveStatus(`Ekspor gagal: ${error?.message ?? 'kesalahan tidak diketahui'}.`);
@@ -282,10 +364,118 @@ async function exportPngFile() {
   }
 }
 
+function loadSampleDiagram() {
+  if (!controller) {
+    return false;
+  }
+  const base = createDiagram({
+    id: controller.diagram.id,
+    name: 'Alur Verifikasi Pesanan',
+    createdAt: controller.diagram.createdAt,
+  });
+
+  const nStart = createNode('startEnd', 220, 260, { text: 'Terima Pesanan' });
+  const nInput = createNode('inputOutput', 460, 260, { text: 'Baca Data Form' });
+  const nCheck = createNode('decision', 740, 260, { text: 'Data Valid?' });
+  const nProcess = createNode('process', 1040, 200, { text: 'Simpan & Proses' });
+  const nError = createNode('process', 740, 470, {
+    text: 'Tampilkan Galat',
+    fill: '#fef2f2',
+    stroke: '#b91c1c',
+    textColor: '#0f172a',
+  });
+  const nEnd = createNode('startEnd', 1300, 200, { text: 'Selesai' });
+
+  let sample = base;
+  for (const node of [nStart, nInput, nCheck, nProcess, nError, nEnd]) {
+    sample = addNode(sample, node);
+  }
+  sample = addEdge(sample, nStart.id, nInput.id);
+  sample = addEdge(sample, nInput.id, nCheck.id);
+  sample = addEdge(sample, nCheck.id, nProcess.id, 'Ya');
+  sample = addEdge(sample, nCheck.id, nError.id, 'Tidak');
+  sample = addEdge(sample, nProcess.id, nEnd.id);
+  sample = addEdge(sample, nError.id, nInput.id, 'Perbaiki');
+
+  controller.selection = null;
+  controller.connectMode = false;
+  controller.connectSourceId = null;
+  controller.connectPreview = null;
+  controller.commitDiagram(sample);
+  controller.fitToView();
+  controller.updateStatus('Diagram contoh dimuat.');
+  return true;
+}
+
+function initToolbarRovingTabindex(toolbar) {
+  if (!toolbar || typeof toolbar.querySelectorAll !== 'function') {
+    return;
+  }
+  const items = Array.from(toolbar.querySelectorAll('button'));
+  if (items.length === 0) {
+    return;
+  }
+  items.forEach((button, index) => {
+    button.tabIndex = index === 0 ? 0 : -1;
+  });
+
+  toolbar.addEventListener('focusin', (event) => {
+    const target = event.target?.closest?.('button');
+    if (target && items.includes(target)) {
+      items.forEach((button) => {
+        button.tabIndex = button === target ? 0 : -1;
+      });
+    }
+  });
+
+  toolbar.addEventListener('keydown', (event) => {
+    const current = event.target?.closest?.('button');
+    const currentIndex = items.indexOf(current);
+    if (currentIndex === -1) {
+      return;
+    }
+
+    const vertical = toolbar.getAttribute('aria-orientation') === 'vertical';
+    const rtl = typeof getComputedStyle === 'function' && getComputedStyle(toolbar).direction === 'rtl';
+    const nextKey = vertical ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight');
+    const prevKey = vertical ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft');
+
+    let nextIndex = null;
+    if (event.key === nextKey) {
+      nextIndex = (currentIndex + 1) % items.length;
+    } else if (event.key === prevKey) {
+      nextIndex = (currentIndex - 1 + items.length) % items.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = items.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      items[nextIndex].focus();
+    }
+  });
+}
+
+function guardAction(button, handler) {
+  if (!button || typeof button.addEventListener !== 'function') {
+    return;
+  }
+  button.addEventListener('click', () => {
+    if (button.getAttribute?.('aria-disabled') === 'true') {
+      return;
+    }
+    handler();
+  });
+}
+
 function initializeApp() {
   const svg = document.getElementById('diagram-canvas');
   const status = document.getElementById('app-status');
   const info = document.getElementById('diagram-info');
+  const titleChip = document.getElementById('diagram-title-chip');
+  const modeBadge = document.getElementById('canvas-mode-badge');
   const inspector = document.getElementById('inspector');
   const emptyState = document.getElementById('empty-state');
 
@@ -308,6 +498,8 @@ function initializeApp() {
     exportJson: document.getElementById('export-json'),
     exportSvg: document.getElementById('export-svg'),
     exportPng: document.getElementById('export-png'),
+    loadSample: document.getElementById('load-sample'),
+    emptyAddStart: document.getElementById('empty-add-start'),
   };
 
   const fileInput = document.getElementById('import-file');
@@ -316,54 +508,75 @@ function initializeApp() {
     svg,
     statusEl: status,
     infoEl: info,
+    titleEl: titleChip,
+    modeBadgeEl: modeBadge,
     inspectorEl: inspector,
     emptyStateEl: emptyState,
     buttons,
     keyTarget: document,
+    onLiveChange: (diagram) => scheduleAutosave(diagram),
   });
 
   const originalUpdateStatus = controller.updateStatus.bind(controller);
   controller.updateStatus = (message = '') => {
     originalUpdateStatus(message);
     if (status) {
-      const suffix = saveStatusText ? ` | ${saveStatusText}` : '';
-      if (suffix && !status.textContent.endsWith(suffix)) {
-        status.textContent += suffix;
+      if (message && /^Gagal/i.test(message)) {
+        status.textContent = message;
+        if (status.dataset) {
+          status.dataset.tone = 'error';
+        }
+      } else {
+        status.textContent = saveStatusText;
+        if (status.dataset) {
+          status.dataset.tone = toneForSaveStatus(saveStatusText);
+        }
       }
     }
   };
 
   attachHistory(controller);
 
-  buttons.addStartEnd?.addEventListener('click', () => controller.addNode('startEnd'));
-  buttons.addProcess?.addEventListener('click', () => controller.addNode('process'));
-  buttons.addDecision?.addEventListener('click', () => controller.addNode('decision'));
-  buttons.addInputOutput?.addEventListener('click', () => controller.addNode('inputOutput'));
-  buttons.connect?.addEventListener('click', () => controller.toggleConnectMode());
-  buttons.delete?.addEventListener('click', () => controller.deleteSelection());
-  buttons.undo?.addEventListener('click', () => controller.undo());
-  buttons.redo?.addEventListener('click', () => controller.redo());
-  buttons.zoomIn?.addEventListener('click', () => controller.zoomIn());
-  buttons.zoomOut?.addEventListener('click', () => controller.zoomOut());
-  buttons.fit?.addEventListener('click', () => controller.fitToView());
-  buttons.resetZoom?.addEventListener('click', () => controller.resetZoom());
-  buttons.pan?.addEventListener('click', () => controller.togglePanMode());
-  buttons.newDiagram?.addEventListener('click', createNewDiagram);
-  buttons.exportJson?.addEventListener('click', exportDiagramJsonFile);
-  buttons.exportSvg?.addEventListener('click', exportSvgFile);
-  buttons.exportPng?.addEventListener('click', exportPngFile);
-  buttons.importJson?.addEventListener('click', () => fileInput?.click());
+  guardAction(buttons.addStartEnd, () => controller.addNode('startEnd'));
+  guardAction(buttons.addProcess, () => controller.addNode('process'));
+  guardAction(buttons.addDecision, () => controller.addNode('decision'));
+  guardAction(buttons.addInputOutput, () => controller.addNode('inputOutput'));
+  guardAction(buttons.connect, () => controller.toggleConnectMode());
+  guardAction(buttons.delete, () => controller.deleteSelection());
+  guardAction(buttons.undo, () => controller.undo());
+  guardAction(buttons.redo, () => controller.redo());
+  guardAction(buttons.zoomIn, () => controller.zoomIn());
+  guardAction(buttons.zoomOut, () => controller.zoomOut());
+  guardAction(buttons.fit, () => controller.fitToView());
+  guardAction(buttons.resetZoom, () => controller.resetZoom());
+  guardAction(buttons.pan, () => controller.togglePanMode());
+  guardAction(buttons.newDiagram, createNewDiagramInteractive);
+  guardAction(buttons.exportJson, exportDiagramJsonFile);
+  guardAction(buttons.exportSvg, exportSvgFile);
+  guardAction(buttons.exportPng, exportPngFile);
+  guardAction(buttons.importJson, () => fileInput?.click());
+  guardAction(buttons.loadSample, loadSampleDiagram);
+  guardAction(buttons.emptyAddStart, () => controller.addNode('startEnd'));
+
   fileInput?.addEventListener('change', (event) => {
     const file = event.target.files?.[0];
     handleImportFile(file);
     event.target.value = '';
   });
 
+  if (typeof HTMLElement !== 'undefined' && !('focusGroup' in HTMLElement.prototype)) {
+    document.querySelectorAll?.('[role="toolbar"]').forEach((bar) => initToolbarRovingTabindex(bar));
+  }
+
   window.addEventListener('pagehide', () => {
     cancelPendingAutosave();
   });
 
   loadStartup();
+
+  if (status && !status.textContent) {
+    setSaveStatus(saveStatusText);
+  }
 
   if (typeof window !== 'undefined') {
     window.diagramController = controller;
@@ -378,6 +591,7 @@ if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 't
   globalThis.__diagramforgeTest = {
     createNewDiagram,
     importDiagramText,
+    loadSampleDiagram,
     exportDiagramJson: () => (controller ? exportDiagramJson(controller.diagram) : null),
     loadStartup,
     getController: () => controller,

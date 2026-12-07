@@ -5,6 +5,8 @@ import {
   NODE_DIMENSIONS,
   getNodeBoundaryPoint,
   getEdgeEndpoints,
+  wrapDiagramText,
+  buildEdgeRenderList,
 } from '../js/svg-renderer.js';
 
 function node(type, x = 0, y = 0) {
@@ -103,4 +105,29 @@ test('input invalid ditangani secara eksplisit', () => {
   assert.equal(getNodeBoundaryPoint(node('process', 0, 0), Number.NaN, 0), null);
   assert.equal(getEdgeEndpoints(null, node('process', 0, 0)), null);
   assert.equal(getEdgeEndpoints(node('process', 0, 0), null), null);
+});
+
+test('wrapDiagramText membungkus teks panjang dan membatasi baris aman', () => {
+  const shortLines = wrapDiagramText('Proses singkat', 'process', 160, 80);
+  assert.deepEqual(shortLines, ['Proses singkat']);
+
+  const longText = 'Validasi seluruh berkas konfigurasi layanan dan kirim notifikasi status ke antrean pemrosesan utama';
+  const wrapped = wrapDiagramText(longText, 'decision', 140, 140);
+  assert.ok(wrapped.length >= 2 && wrapped.length <= 3);
+  assert.match(wrapped[wrapped.length - 1], /…$/);
+});
+
+test('buildEdgeRenderList memisahkan jalur untuk dua edge bolak-balik', () => {
+  const a = { id: 'a', ...node('process', 0, 0) };
+  const b = { id: 'b', ...node('process', 300, 0) };
+  const nodeMap = new Map([['a', a], ['b', b]]);
+  const list = buildEdgeRenderList([
+    { id: 'e1', from: 'a', to: 'b', label: 'Maju' },
+    { id: 'e2', from: 'b', to: 'a', label: 'Ulang' },
+  ], nodeMap);
+
+  assert.equal(list.length, 2);
+  assert.equal(list[0].geometry.isCurved, true);
+  assert.equal(list[1].geometry.isCurved, true);
+  assert.notEqual(list[0].geometry.midpoint.y, list[1].geometry.midpoint.y);
 });

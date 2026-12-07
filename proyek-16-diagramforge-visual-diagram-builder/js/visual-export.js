@@ -1,11 +1,17 @@
-import { NODE_DIMENSIONS } from './svg-renderer.js';
-import { getEdgeEndpoints } from './svg-renderer.js';
+import {
+  NODE_DIMENSIONS,
+  getEdgeEndpoints,
+  wrapDiagramText,
+  buildEdgeRenderList,
+  getEdgeLabelBoxMetrics,
+} from './svg-renderer.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const EXPORT_PADDING = 48;
 const MAX_PNG_DIMENSION = 4096;
 const MAX_PNG_PIXELS = 16777216;
 const MIN_PNG_DIMENSION = 1;
+const NODE_LINE_HEIGHT = 17;
 
 function escapeXml(value) {
   return String(value)
@@ -142,35 +148,54 @@ function nodeShapeMarkup(node) {
   }
 }
 
+function nodeTextMarkup(node) {
+  const { width, height } = nodeDimensions(node);
+  const lines = wrapDiagramText(node.text, node.type, width, height);
+  const attrs = `x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${escapeXml(node.textColor)}" font-size="13.5" font-weight="500" font-family="Segoe UI, system-ui, -apple-system, sans-serif"`;
+  if (lines.length === 1) {
+    return `<text ${attrs}>${escapeXml(lines[0])}</text>`;
+  }
+  const startDy = -((lines.length - 1) * NODE_LINE_HEIGHT) / 2;
+  const tspans = lines.map((line, index) => (
+    `<tspan x="${node.x}" dy="${index === 0 ? startDy : NODE_LINE_HEIGHT}">${escapeXml(line)}</tspan>`
+  )).join('');
+  return `<text ${attrs}>${tspans}</text>`;
+}
+
 export function buildSvgMarkup(diagram, options = {}) {
   const { width, height, originX, originY } = calculateSvgExport(diagram, options);
   const nodes = Array.isArray(diagram?.nodes) ? diagram.nodes : [];
   const edges = Array.isArray(diagram?.edges) ? diagram.edges : [];
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
 
-  const edgeMarkup = edges.map((edge) => {
-    const source = nodeMap.get(edge.from);
-    const target = nodeMap.get(edge.to);
-    if (!source || !target) {
-      return '';
+  const edgeMarkup = buildEdgeRenderList(edges, nodeMap).map(({ edge, source, target, geometry }) => {
+    if (!geometry) {
+      const endpoints = getEdgeEndpoints(source, target);
+      if (!endpoints) {
+        return '';
+      }
+      return `<line x1="${endpoints.start.x}" y1="${endpoints.start.y}" x2="${endpoints.end.x}" y2="${endpoints.end.y}" stroke="#334155" stroke-width="2" marker-end="url(#diagram-arrow)" />`;
     }
-    const endpoints = getEdgeEndpoints(source, target);
-    if (!endpoints) {
-      return '';
+
+    const pathEl = `<path d="${geometry.path}" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#diagram-arrow)" />`;
+    const trimmedLabel = String(edge.label ?? '').trim();
+    if (!trimmedLabel) {
+      return pathEl;
     }
-    return `<line x1="${endpoints.start.x}" y1="${endpoints.start.y}" x2="${endpoints.end.x}" y2="${endpoints.end.y}" stroke="#1f2937" stroke-width="2" marker-end="url(#diagram-arrow)" />`;
+
+    const labelMetrics = getEdgeLabelBoxMetrics(trimmedLabel, geometry.midpoint);
+    const labelRect = `<rect x="${labelMetrics.x}" y="${labelMetrics.y}" width="${labelMetrics.width}" height="${labelMetrics.height}" rx="4" fill="#ffffff" stroke="#cbd8e7" stroke-width="1" />`;
+    const labelText = `<text x="${labelMetrics.cx}" y="${labelMetrics.cy}" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-size="12" font-weight="600" font-family="Segoe UI, system-ui, -apple-system, sans-serif">${escapeXml(labelMetrics.text)}</text>`;
+    return `<g>${pathEl}${labelRect}${labelText}</g>`;
   }).join('');
 
-  const nodeMarkup = nodes.map((node) => {
-    const text = `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(node.textColor)}" font-size="14" font-family="system-ui, -apple-system, Segoe UI, sans-serif">${escapeXml(node.text)}</text>`;
-    return `<g>${nodeShapeMarkup(node)}${text}</g>`;
-  }).join('');
+  const nodeMarkup = nodes.map((node) => `<g>${nodeShapeMarkup(node)}${nodeTextMarkup(node)}</g>`).join('');
 
   return [
     `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="${originX} ${originY} ${width} ${height}" role="img" aria-label="DiagramForge diagram">`,
     '<defs>',
     '<marker id="diagram-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3.5" orient="auto">',
-    '<path d="M0,0 L0,7 L9,3.5 z" fill="#1f2937" />',
+    '<path d="M0,0 L0,7 L9,3.5 z" fill="#334155" />',
     '</marker>',
     '</defs>',
     `<rect x="${originX}" y="${originY}" width="${width}" height="${height}" fill="#ffffff" />`,

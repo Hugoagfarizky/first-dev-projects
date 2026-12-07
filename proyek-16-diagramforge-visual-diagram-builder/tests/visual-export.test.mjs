@@ -9,7 +9,7 @@ import {
   exportDiagramSvg,
   createExportFilename,
 } from '../js/visual-export.js';
-import { createDiagram, createNode, addNode } from '../js/diagram-model.js';
+import { createDiagram, createNode, addNode, addEdge } from '../js/diagram-model.js';
 
 function makeDiagram(nodes) {
   const diagram = createDiagram();
@@ -95,4 +95,21 @@ test('input invalid ditolak', () => {
 test('nama file ekspor aman dan konsisten', () => {
   const filename = createExportFilename('svg');
   assert.match(filename, /^diagramforge-\d{4}-\d{2}-\d{2}\.svg$/);
+});
+
+test('SVG ekspor menyertakan label konektor dan pembungkusan teks tspan', () => {
+  const n1 = createNode('process', 0, 0, {
+    id: 'n1',
+    text: 'Langkah pertama yang sangat panjang untuk membungkus teks node',
+  });
+  const n2 = createNode('process', 320, 0, { id: 'n2', text: 'Selesai' });
+  let diagram = makeDiagram([n1, n2]);
+  diagram = addEdge(diagram, 'n1', 'n2', 'Ya <ok>');
+  diagram = addEdge(diagram, 'n2', 'n1', 'Kembali');
+
+  const markup = exportDiagramSvg(diagram);
+  assert.match(markup, /<tspan/);
+  assert.match(markup, /Ya &lt;ok&gt;/);
+  assert.match(markup, /Kembali/);
+  assert.match(markup, /Q /);
 });

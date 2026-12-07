@@ -3,55 +3,250 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="DiagramForge — Editor diagram alur berbasis SVG dengan drag-and-drop, konektor berlabel, zoom/pan, undo/redo, autosave lokal, dan ekspor JSON/SVG/PNG.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DiagramForge — Visual Diagram Builder</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#diagram-canvas">Lewati ke kanvas diagram</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-start-end" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="12" rx="8.5" ry="5.5" />
+    </symbol>
+    <symbol id="icon-process" viewBox="0 0 24 24">
+      <rect x="3.5" y="6" width="17" height="12" rx="2.5" />
+    </symbol>
+    <symbol id="icon-decision" viewBox="0 0 24 24">
+      <polygon points="12,3.5 20.5,12 12,20.5 3.5,12" />
+    </symbol>
+    <symbol id="icon-input-output" viewBox="0 0 24 24">
+      <polygon points="6.5,6.5 20.5,6.5 17.5,17.5 3.5,17.5" />
+    </symbol>
+    <symbol id="icon-connect" viewBox="0 0 24 24">
+      <circle cx="5.5" cy="18.5" r="2.2" />
+      <path d="M7.5 16.5 18 6" />
+      <path d="M12.5 6H18v5.5" />
+    </symbol>
+    <symbol id="icon-pan" viewBox="0 0 24 24">
+      <path d="M12 3v18M3 12h18" />
+      <path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7" />
+      <path d="M10.2 11v4.5M13.8 11v4.5" />
+    </symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24">
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" />
+    </symbol>
+    <symbol id="icon-redo" viewBox="0 0 24 24">
+      <path d="m15 14 5-5-5-5" />
+      <path d="M20 9H9.5a5.5 5.5 0 1 0 0 11H13" />
+    </symbol>
+    <symbol id="icon-new-doc" viewBox="0 0 24 24">
+      <path d="M6.5 3.5h7.5l4.5 4.5v12.5h-12z" />
+      <path d="M14 3.5V8h4.5M12 11v6M9 14h6" />
+    </symbol>
+    <symbol id="icon-import" viewBox="0 0 24 24">
+      <path d="M12 4v10.5M8 10.5l4 4 4-4" />
+      <path d="M4.5 16v3.5h15V16" />
+    </symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24">
+      <path d="M12 14.5V4M8 8l4-4 4 4" />
+      <path d="M4.5 16v3.5h15V16" />
+    </symbol>
+    <symbol id="icon-zoom-in" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" />
+    </symbol>
+    <symbol id="icon-zoom-out" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5M8.5 11h5" />
+    </symbol>
+    <symbol id="icon-fit" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+      <rect x="8.5" y="8.5" width="7" height="7" rx="1" />
+    </symbol>
+  </svg>
+
   <header class="app-header">
     <div class="brand">
-      <h1>DiagramForge</h1>
-      <p class="app-subtitle">Visual Diagram Builder</p>
+      <img class="brand-icon" src="assets/icon.svg" width="36" height="36" alt="">
+      <div class="brand-copy">
+        <div class="brand-title-row">
+          <h1>DiagramForge</h1>
+          <span class="diagram-title-chip" id="diagram-title-chip">Diagram tanpa judul</span>
+        </div>
+        <p class="app-subtitle">Visual Diagram Builder</p>
+      </div>
     </div>
-    <p id="app-status" class="app-status" role="status" aria-live="polite">Memuat diagram...</p>
+
+    <div class="header-controls">
+      <p id="app-status" class="app-status" role="status" aria-live="polite" data-tone="warn">Memuat diagram...</p>
+
+      <div class="header-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Riwayat dan berkas diagram" aria-controls="diagram-canvas">
+        <div class="toolbar-group" role="group" aria-label="Riwayat">
+          <button type="button" id="undo" class="tool-button tool-button-compact" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-undo"></use></svg>
+            <span class="tool-label">Undo</span>
+          </button>
+          <button type="button" id="redo" class="tool-button tool-button-compact" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-redo"></use></svg>
+            <span class="tool-label">Redo</span>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" role="separator" aria-orientation="vertical"></span>
+
+        <div class="toolbar-group" role="group" aria-label="Dokumen">
+          <button type="button" id="new-diagram" class="tool-button tool-button-compact tool-button-danger" title="Buat diagram baru">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-new-doc"></use></svg>
+            <span class="tool-label">Baru</span>
+          </button>
+          <button type="button" id="import-json" class="tool-button tool-button-compact" title="Impor berkas JSON">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-import"></use></svg>
+            <span class="tool-label">Impor JSON</span>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" role="separator" aria-orientation="vertical"></span>
+
+        <div class="toolbar-group" role="group" aria-label="Ekspor">
+          <button type="button" id="export-json" class="tool-button tool-button-compact" title="Ekspor sebagai JSON">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-export"></use></svg>
+            <span class="tool-label">JSON</span>
+          </button>
+          <button type="button" id="export-svg" class="tool-button tool-button-compact" title="Ekspor sebagai SVG">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-export"></use></svg>
+            <span class="tool-label">SVG</span>
+          </button>
+          <button type="button" id="export-png" class="tool-button tool-button-compact" title="Ekspor sebagai PNG">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-export"></use></svg>
+            <span class="tool-label">PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="workspace">
-    <section class="canvas-panel" aria-label="Canvas diagram">
-      <div class="toolbar" aria-label="Alat editor diagram">
-        <button type="button" id="add-startEnd" class="tool-button">Tambah Start/End</button>
-        <button type="button" id="add-process" class="tool-button">Tambah Process</button>
-        <button type="button" id="add-decision" class="tool-button">Tambah Decision</button>
-        <button type="button" id="add-inputOutput" class="tool-button">Tambah Input/Output</button>
-        <button type="button" id="connect-mode" class="tool-button" aria-pressed="false">Mode konektor</button>
-        <button type="button" id="delete-selection" class="tool-button">Hapus</button>
-        <button type="button" id="new-diagram" class="tool-button">Diagram baru</button>
-        <button type="button" id="import-json" class="tool-button">Impor JSON</button>
-        <button type="button" id="export-json" class="tool-button">Ekspor JSON</button>
-        <button type="button" id="export-svg" class="tool-button">Ekspor SVG</button>
-        <button type="button" id="export-png" class="tool-button">Ekspor PNG</button>
-        <button type="button" id="undo" class="tool-button">Undo</button>
-        <button type="button" id="redo" class="tool-button">Redo</button>
-        <button type="button" id="zoom-in" class="tool-button">Zoom +</button>
-        <button type="button" id="zoom-out" class="tool-button">Zoom -</button>
-        <button type="button" id="fit-view" class="tool-button">Fit</button>
-        <button type="button" id="reset-zoom" class="tool-button">Reset Zoom</button>
-        <button type="button" id="pan-mode" class="tool-button" aria-pressed="false">Pan</button>
+    <nav class="tool-rail-wrap" aria-label="Palet bentuk dan alat kanvas">
+      <div class="tool-rail" role="toolbar" aria-orientation="vertical" focusgroup="toolbar wrap block" aria-label="Alat editor diagram" aria-controls="diagram-canvas">
+        <div class="tool-rail-group" role="group" aria-label="Tambah node">
+          <button type="button" id="add-startEnd" class="rail-button" title="Tambah node Start/End">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-start-end"></use></svg>
+            <span class="tool-label">Start/End</span>
+          </button>
+          <button type="button" id="add-process" class="rail-button" title="Tambah node Process">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-process"></use></svg>
+            <span class="tool-label">Process</span>
+          </button>
+          <button type="button" id="add-decision" class="rail-button" title="Tambah node Decision">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-decision"></use></svg>
+            <span class="tool-label">Decision</span>
+          </button>
+          <button type="button" id="add-inputOutput" class="rail-button" title="Tambah node Input/Output">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-input-output"></use></svg>
+            <span class="tool-label">I/O</span>
+          </button>
+        </div>
+
+        <span class="rail-separator" role="separator" aria-orientation="horizontal"></span>
+
+        <div class="tool-rail-group" role="group" aria-label="Mode interaksi">
+          <button type="button" id="connect-mode" class="rail-button rail-button-connect" aria-pressed="false" title="Hubungkan dua node dengan panah">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-connect"></use></svg>
+            <span class="tool-label">Konektor</span>
+          </button>
+          <button type="button" id="pan-mode" class="rail-button" aria-pressed="false" title="Geser kanvas (atau tahan Spasi + Seret)">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-pan"></use></svg>
+            <span class="tool-label">Pan</span>
+          </button>
+        </div>
+
+        <span class="rail-separator" role="separator" aria-orientation="horizontal"></span>
+
+        <div class="tool-rail-group" role="group" aria-label="Aksi seleksi">
+          <button type="button" id="delete-selection" class="rail-button rail-button-danger" title="Hapus node atau konektor terpilih (Delete)">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+            <span class="tool-label">Hapus</span>
+          </button>
+        </div>
       </div>
-      <svg id="diagram-canvas" class="diagram-canvas" tabindex="-1" viewBox="0 0 1600 900" role="img" aria-label="Canvas diagram DiagramForge"></svg>
-      <div id="empty-state" class="empty-state" role="status">
-        <h2>Diagram masih kosong</h2>
-        <p>Gunakan toolbar untuk menambahkan node, lalu hubungkan node dengan mode konektor.</p>
+    </nav>
+
+    <section class="canvas-panel" aria-label="Kanvas diagram">
+      <svg id="diagram-canvas" class="diagram-canvas" tabindex="-1" viewBox="0 0 1600 900" aria-label="Kanvas diagram DiagramForge"></svg>
+
+      <div id="empty-state" class="empty-state" role="region" aria-label="Panduan memulai diagram">
+        <div class="empty-card">
+          <svg class="empty-illustration" viewBox="0 0 220 92" width="220" height="92" aria-hidden="true">
+            <rect x="8" y="26" width="54" height="32" rx="16" fill="#e7f6ee" stroke="#15803d" stroke-width="2" />
+            <text x="35" y="46" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Mulai</text>
+            <path d="M62 42 H86" stroke="#334155" stroke-width="2" />
+            <polygon points="84,38 91,42 84,46" fill="#334155" />
+            <rect x="91" y="24" width="58" height="36" rx="6" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2" />
+            <text x="120" y="46" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Proses</text>
+            <path d="M149 42 H166" stroke="#334155" stroke-width="2" />
+            <polygon points="164,38 171,42 164,46" fill="#334155" />
+            <polygon points="192,20 214,42 192,64 170,42" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+            <text x="192" y="46" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Cek?</text>
+          </svg>
+          <h2>Kanvas siap dirancang</h2>
+          <p>Pilih bentuk node di panel kiri untuk mulai menyusun alur, atau muat diagram contoh untuk mencoba konektor dan inspektor.</p>
+          <div class="empty-actions">
+            <button type="button" id="load-sample" class="btn btn-primary">Muat diagram contoh</button>
+            <button type="button" id="empty-add-start" class="btn btn-secondary">Tambah node pertama</button>
+          </div>
+        </div>
       </div>
+
+      <p id="canvas-mode-badge" class="canvas-mode-badge" data-mode="select" aria-live="polite">Mode pilih</p>
+
+      <div class="viewport-hud" role="toolbar" focusgroup="toolbar wrap" aria-label="Kontrol tampilan kanvas" aria-controls="diagram-canvas">
+        <button type="button" id="zoom-out" class="hud-button" aria-label="Perkecil zoom (-)" title="Perkecil zoom (-)">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-zoom-out"></use></svg>
+        </button>
+        <button type="button" id="reset-zoom" class="hud-button hud-zoom-readout" aria-label="Reset zoom ke 100%" title="Reset zoom ke 100%">
+          <span class="tool-label">100%</span>
+        </button>
+        <button type="button" id="zoom-in" class="hud-button" aria-label="Perbesar zoom (+)" title="Perbesar zoom (+)">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-zoom-in"></use></svg>
+        </button>
+        <span class="toolbar-separator" role="separator" aria-orientation="vertical"></span>
+        <button type="button" id="fit-view" class="hud-button hud-fit-button" aria-label="Sesuaikan tampilan ke seluruh diagram (0)" title="Fit diagram ke layar (0)">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-fit"></use></svg>
+          <span class="tool-label">Fit</span>
+        </button>
+      </div>
+
       <input type="file" id="import-file" accept="application/json,.json" hidden>
     </section>
 
     <aside class="inspector" id="inspector" aria-label="Properti diagram">
-      <h2>Diagram</h2>
-      <p id="diagram-info">0 node, 0 edge</p>
-      <p class="inspector-note">Pilih node atau edge untuk mengedit propertinya.</p>
+      <div class="inspector-summary" id="inspector-summary">
+        <h2>Inspektor</h2>
+        <p id="diagram-info" class="diagram-info">0 node, 0 edge</p>
+      </div>
+      <div class="inspector-body" id="inspector-body">
+        <p class="inspector-note">Pilih node atau edge untuk mengedit propertinya.</p>
+      </div>
     </aside>
   </main>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-dialog-title">
+    <h1 id="confirm-dialog-title">Konfirmasi tindakan</h1>
+    <p id="confirm-dialog-message" class="confirm-dialog-message"></p>
+    <form method="dialog" class="confirm-dialog-actions">
+      <button type="submit" value="cancel" id="confirm-dialog-cancel" class="btn btn-secondary" autofocus>Batal</button>
+      <button type="submit" value="confirm" id="confirm-dialog-accept" class="btn btn-danger">Lanjutkan</button>
+    </form>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

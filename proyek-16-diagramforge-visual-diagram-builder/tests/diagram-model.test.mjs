@@ -14,6 +14,7 @@ import {
   addEdge,
   removeEdge,
   updateEdge,
+  updateDiagramName,
   validateDiagram,
   assertValidDiagram,
 } from '../js/diagram-model.js';
@@ -168,4 +169,14 @@ test('updateEdge memvalidasi label normal, batas, dan melebihi batas', () => {
 
   assert.throws(() => updateEdge(diagram, edgeId, { label: 'x'.repeat(81) }), /maksimum 80/);
   assert.throws(() => updateEdge(diagram, edgeId, { foo: 'bar' }), /Field edge tidak dapat diubah/);
+});
+
+test('updateDiagramName memvalidasi dan mengubah nama diagram tanpa mutasi', () => {
+  const original = createDiagram({ name: 'Awal' });
+  const renamed = updateDiagramName(original, '  Arsitektur Sistem  ');
+
+  assert.equal(original.name, 'Awal');
+  assert.equal(renamed.name, 'Arsitektur Sistem');
+  assert.throws(() => updateDiagramName(original, '   '), /1-80 karakter/);
+  assert.throws(() => updateDiagramName(original, 'a'.repeat(81)), /1-80 karakter/);
 });

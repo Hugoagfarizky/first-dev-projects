@@ -391,3 +391,22 @@ test('kegagalan baca storage sementara tidak memblokir save berikutnya', async (
     globalThis.localStorage = originalStorage;
   }
 });
+
+test('loadSampleDiagram memuat contoh lengkap dan dapat di-undo', () => {
+  const api = globalThis.__diagramforgeTest;
+  const controller = api.getController();
+  api.cancelPendingAutosave();
+  api.createNewDiagram();
+
+  assert.equal(controller.diagram.nodes.length, 0);
+  const loaded = api.loadSampleDiagram();
+  assert.equal(loaded, true);
+  assert.equal(controller.diagram.nodes.length, 6);
+  assert.equal(controller.diagram.edges.length, 6);
+  assert.equal(controller.emptyStateEl.hidden, true);
+  assert.equal(controller.history.canUndo(), true);
+
+  controller.undo();
+  assert.equal(controller.diagram.nodes.length, 0);
+  assert.equal(controller.emptyStateEl.hidden, false);
+});

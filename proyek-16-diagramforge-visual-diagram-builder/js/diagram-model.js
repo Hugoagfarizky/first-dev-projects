@@ -313,35 +313,35 @@ function defaultText(type) {
 function defaultFill(type) {
   switch (type) {
     case 'startEnd':
-      return '#e8f7ef';
+      return '#e7f6ee';
     case 'process':
-      return '#e8f1ff';
+      return '#e8f0fe';
     case 'decision':
-      return '#fff4e5';
+      return '#fef3c7';
     case 'inputOutput':
-      return '#f3e8ff';
+      return '#e0f2fe';
     default:
-      return '#e8f1ff';
+      return '#e8f0fe';
   }
 }
 
 function defaultStroke(type) {
   switch (type) {
     case 'startEnd':
-      return '#1f7a4d';
+      return '#15803d';
     case 'process':
-      return '#1f4b99';
+      return '#1d4ed8';
     case 'decision':
-      return '#9a5b00';
+      return '#b45309';
     case 'inputOutput':
-      return '#6b2fa0';
+      return '#0369a1';
     default:
-      return '#1f4b99';
+      return '#1d4ed8';
   }
 }
 
 function defaultTextColor() {
-  return '#10203a';
+  return '#0f172a';
 }
 
 export function createDiagram(options = {}) {
@@ -609,6 +609,23 @@ export function updateEdge(diagram, edgeId, changes) {
     edge.label = changes.label;
   }
 
+  next.updatedAt = new Date().toISOString();
+  assertValidDiagram(next);
+  return next;
+}
+
+export function updateDiagramName(diagram, name) {
+  const validDiagram = assertValidDiagram(clone(diagram));
+  if (typeof name !== 'string') {
+    throw new Error('Nama diagram harus berupa string.');
+  }
+  const trimmed = name.trim();
+  if (trimmed.length === 0 || trimmed.length > LIMITS.maxNameLength) {
+    throw new Error(`Nama diagram harus 1-${LIMITS.maxNameLength} karakter.`);
+  }
+
+  const next = clone(validDiagram);
+  next.name = trimmed;
   next.updatedAt = new Date().toISOString();
   assertValidDiagram(next);
   return next;
