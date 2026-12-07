@@ -64,11 +64,38 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: var(--ink);
-  background: linear-gradient(180deg, #e2e5eb 0%, var(--bg) 52%, #cfd4dc 100%);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 75% 420px at 16% -6%, rgba(255, 255, 255, 0.72), transparent 68%),
+    radial-gradient(circle at 88% 12%, rgba(196, 58, 12, 0.08), transparent 34rem),
+    radial-gradient(ellipse 90% 340px at 50% 106%, rgba(23, 26, 32, 0.13), transparent 72%),
+    linear-gradient(180deg, #e3e7ed 0%, #d7dce3 52%, #c9d0da 100%);
   font-family: var(--font-body);
   line-height: 1.55;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: radial-gradient(circle, rgba(23, 26, 32, 0.13) 1px, transparent 1.1px);
+  background-size: 22px 22px;
+  content: "";
+  mask-image: radial-gradient(ellipse 92% 86% at 50% 44%, black 52%, transparent 100%);
+  pointer-events: none;
+}
+
+body::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23171a20' stroke-opacity='0.08'%3E%3Ccircle cx='140' cy='110' r='310' stroke-width='1'/%3E%3Ccircle cx='140' cy='110' r='390' stroke-width='1' stroke-dasharray='4 8'/%3E%3Ccircle cx='1310' cy='790' r='340' stroke-width='1'/%3E%3Ccircle cx='1310' cy='790' r='420' stroke-width='1' stroke-dasharray='4 8'/%3E%3Cpath d='M52 450h16M60 442v16M1372 450h16M1380 442v16' stroke-width='1.2'/%3E%3C/g%3E%3Cg fill='%23c43a0c' fill-opacity='0.22'%3E%3Ccircle cx='444' cy='168' r='3.5'/%3E%3Ccircle cx='982' cy='698' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: "";
+  pointer-events: none;
 }
 
 button,
@@ -781,6 +808,11 @@ kbd {
 }
 
 @media (forced-colors: active) {
+  body::before,
+  body::after {
+    display: none;
+  }
+
   .game-shell,
   .stage,
   .hud__metrics,

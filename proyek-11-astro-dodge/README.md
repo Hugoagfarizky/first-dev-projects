@@ -2,7 +2,7 @@
 
 Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. Styled after **NASA 70s / Braun Industrial Hardware**, it pairs a cool matte aluminum-ceramic console casing and International Safety Orange tactile buttons with a recessed dark flight-scope Canvas display.
 
-This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — Apollo ceramic shuttle, lunar basalt & ochre meteoroids, stars, ringed planet, particles, calibration reticles, and the inline SVG flight-patch emblem — are rendered directly in the browser without external assets.
+This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — Apollo ceramic shuttle, lunar basalt & ochre meteoroids, 2-depth parallax starfield, ringed planet, companion moon, cosmic dust band, particles, calibration reticles, and the inline SVG flight-patch emblem — are rendered directly in the browser without external assets.
 
 ## Learning goals
 
@@ -68,9 +68,9 @@ proyek-11-astro-dodge/
 ```
 
 - `index.html`: hardware console markup, inline SVG flight-patch logo & favicon, skip link, canvas, dialog overlays, unified telemetry HUD (`Skor`, `Rekor`, `Gelombang`), and SVG rocker touch buttons.
-- `style.css`: NASA 70s / Braun Industrial Hardware theme, responsive `dvh` layout, crisp tactile button geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
+- `style.css`: NASA 70s / Braun Industrial Hardware theme, layered studio lighting, registration micro-dot & orbital drafting backdrop, responsive `dvh` layout, crisp tactile button geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
 - `js/app.js`: DOM references, keyboard/pointer input, overlay focus isolation, UI state, high score in `localStorage`, resize, and visibility handling.
-- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
+- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, 2-depth parallax starfield, companion moon, cosmic dust layer, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
 - `js/player.js`: position, movement bounds, banking tilt, hitbox, cached ceramic shuttle gradients, and multi-stage thruster drawing.
 - `js/asteroid.js`: lunar basalt & ferrous ochre palette variants, layered polygon shading, rotation, impact highlight, and cleanup.
 - `js/collision.js`: clamp helper, circle-vs-rectangle detection, and player-asteroid collision.
@@ -141,7 +141,7 @@ Verification was run on 3 December 2026 after the final code and style edits usi
 Observed results (32 automated browser checks passed across both verification runs, plus `node --check` on all 5 modules):
 
 - `node --check` passed on `app.js`, `game.js`, `player.js`, `asteroid.js`, and `collision.js`.
-- `impeccable detect` reported zero contrast, cramped-padding, grid-background, cream-palette, or border-accent-on-rounded warnings on `proyek-11-astro-dodge` after the final CSS pass.
+- `impeccable detect` reported zero findings on `proyek-11-astro-dodge` after the final CSS and background pass.
 - Zero console/runtime exceptions and zero failed HTTP requests (`4xx`/`5xx`).
 - Inline SVG flight-patch logo, data-URI SVG favicon, and ambient menu canvas rendering verified visually and via pixel check.
 - Zero `999px` capsule radii on buttons or status badges; all UI/micro font sizes measured `>= 12px`.
