@@ -62,8 +62,7 @@ export function createWorkbenchController(options = {}) {
   let abortController = null;
   let response = null;
   let error = null;
-  let status = 'Ready';
-  let lastBuiltRequest = null;
+  let status = 'Siap. Tekan Send untuk mengirim request.';
   let history = [];
   let collections = [];
   let selectedCollectionId = null;
@@ -91,16 +90,33 @@ export function createWorkbenchController(options = {}) {
     return clone(request);
   }
 
+  function normalizeHeadersInput(value, fallback) {
+    if (Array.isArray(value)) {
+      return clone(value);
+    }
+    if (isPlainObject(value)) {
+      return Object.entries(value).map(([key, itemValue]) => ({
+        key,
+        value: itemValue === undefined || itemValue === null ? '' : String(itemValue),
+      }));
+    }
+    return fallback;
+  }
+
   function setRequest(next) {
     if (!isPlainObject(next)) {
       return { ok: false, error: 'Request harus berupa objek.' };
     }
+    const nextBody = typeof next.body === 'string'
+      ? next.body
+      : (next.body === null ? '' : request.body);
+
     request = {
       method: typeof next.method === 'string' ? next.method.toUpperCase() : request.method,
       url: typeof next.url === 'string' ? next.url : request.url,
       queryParams: Array.isArray(next.queryParams) ? clone(next.queryParams) : request.queryParams,
-      headers: Array.isArray(next.headers) ? clone(next.headers) : request.headers,
-      body: typeof next.body === 'string' ? next.body : request.body,
+      headers: normalizeHeadersInput(next.headers, request.headers),
+      body: nextBody,
       timeoutMs: Number.isInteger(next.timeoutMs) ? next.timeoutMs : request.timeoutMs,
     };
     return { ok: true, request: getRequest() };
@@ -120,17 +136,16 @@ export function createWorkbenchController(options = {}) {
     }
     const built = buildRequest(request);
     if (!built.ok) {
-      status = 'Request invalid';
+      status = 'Request tidak valid.';
       error = { type: 'validation-error', error: built.errors.join(' '), errors: built.errors };
       response = null;
       return { ok: false, type: 'validation-error', errors: built.errors };
     }
 
     sending = true;
-    status = 'Sending...';
+    status = 'Mengirim request...';
     error = null;
     response = null;
-    lastBuiltRequest = built.request;
     abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
     const result = await httpSend(built.request, {
@@ -138,13 +153,13 @@ export function createWorkbenchController(options = {}) {
       signal: abortController ? abortController.signal : undefined,
     });
     sending = false;
-    const currentController = abortController;
     abortController = null;
 
     if (result.ok) {
       response = result;
       error = null;
-      status = result.httpOk ? 'Response received' : `HTTP ${result.status}`;
+      const durationLabel = `${Math.round(result.durationMs)} ms`;
+      status = `${result.status}${result.statusText ? ` ${result.statusText}` : ''} · ${durationLabel}`;
       const summary = {
         status: result.status,
         statusText: result.statusText,
@@ -155,18 +170,18 @@ export function createWorkbenchController(options = {}) {
       };
       const historyResult = historyStorage.add(built.request, summary);
       if (!historyResult.ok) {
-        status = `${status}; history save failed`;
+        status = `${status} (gagal menyimpan history)`;
       }
       refreshHistory();
     } else {
       response = null;
       error = result;
       if (result.type === 'aborted') {
-        status = 'Request cancelled';
+        status = 'Request dibatalkan.';
       } else if (result.type === 'timeout') {
-        status = 'Request timed out';
+        status = 'Request melebihi batas waktu.';
       } else {
-        status = result.error || 'Request failed';
+        status = result.error || 'Gagal mengirim request.';
       }
     }
 
@@ -183,7 +198,7 @@ export function createWorkbenchController(options = {}) {
       // Ignore abort errors.
     }
     sending = false;
-    status = 'Request cancelled';
+    status = 'Request dibatalkan.';
     return { ok: true };
   }
 
@@ -192,43 +207,63 @@ export function createWorkbenchController(options = {}) {
     if (!item) {
       return { ok: false, error: 'History item tidak ditemukan.' };
     }
-    setRequest(item.request);
+    setRequest({
+      method: item.request.method,
+      url: item.request.url,
+      timeoutMs: item.request.timeoutMs,
+      queryParams: [],
+      headers: item.request.headers || {},
+      body: typeof item.request.body === 'string' ? item.request.body : '',
+    });
     response = null;
     error = null;
-    status = 'Loaded from history';
+    status = 'Request dimuat dari history.';
     return { ok: true, request: getRequest() };
   }
 
   function deleteHistoryItem(id) {
     const result = historyStorage.remove(id);
     refreshHistory();
+    if (result.ok) {
+      status = 'Item history dihapus.';
+    }
     return result;
   }
 
   function clearHistory() {
     const result = historyStorage.clear();
     refreshHistory();
+    if (result.ok) {
+      status = 'Semua history dihapus.';
+    }
     return result;
   }
 
   function saveCollection(name) {
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+    if (!trimmedName) {
+      return { ok: false, error: 'Nama collection wajib diisi.' };
+    }
+    const built = buildRequest(request);
+    if (!built.ok) {
+      return { ok: false, error: built.errors.join(' ') };
+    }
+    const slug = trimmedName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
     const collection = {
-      id: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || `collection-${Date.now()}`,
-      name: name.trim(),
+      id: slug || `collection-${Date.now()}`,
+      name: trimmedName,
       createdAt: now(),
       updatedAt: now(),
-      requests: [clone(lastBuiltRequest || buildRequest(request).request)],
+      requests: [built.request],
     };
-    // lastBuiltRequest may be null if not sent; build validated request instead
-    if (!lastBuiltRequest) {
-      const built = buildRequest(request);
-      if (!built.ok) {
-        return { ok: false, error: built.errors.join(' ') };
-      }
-      collection.requests = [built.request];
-    }
     const result = collectionStorage.save(collection);
     refreshCollections();
+    if (result.ok) {
+      status = `Collection "${trimmedName}" disimpan.`;
+    }
     return result;
   }
 
@@ -237,10 +272,18 @@ export function createWorkbenchController(options = {}) {
     if (!collection || !Array.isArray(collection.requests) || !collection.requests[index]) {
       return { ok: false, error: 'Request collection tidak ditemukan.' };
     }
-    setRequest(collection.requests[index]);
+    const target = collection.requests[index];
+    setRequest({
+      method: target.method,
+      url: target.url,
+      timeoutMs: target.timeoutMs,
+      queryParams: [],
+      headers: target.headers || {},
+      body: typeof target.body === 'string' ? target.body : '',
+    });
     response = null;
     error = null;
-    status = 'Loaded from collection';
+    status = `Request dimuat dari collection "${collection.name}".`;
     return { ok: true, request: getRequest() };
   }
 
@@ -249,6 +292,9 @@ export function createWorkbenchController(options = {}) {
     refreshCollections();
     if (selectedCollectionId === id) {
       selectedCollectionId = null;
+    }
+    if (result.ok) {
+      status = 'Collection dihapus.';
     }
     return result;
   }
@@ -262,6 +308,9 @@ export function createWorkbenchController(options = {}) {
     }
     const result = collectionStorage.importCollections(parsed);
     refreshCollections();
+    if (result.ok) {
+      status = 'Import collection berhasil.';
+    }
     return result;
   }
 

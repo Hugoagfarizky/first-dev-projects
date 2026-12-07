@@ -78,3 +78,22 @@ test('history response summary excludes body', () => {
   assert.equal(item.responseSummary.status, 200);
   assert.equal(item.responseSummary.body, undefined);
 });
+
+test('history preserves non-sensitive headers and non-GET body', () => {
+  const storage = createMemoryStorage();
+  const history = createHistoryStorage({ storage, key: 'devpanel.history', now: () => FIXED_NOW, createId: () => 'id-2' });
+  history.add({
+    method: 'POST',
+    url: 'https://example.com/items?token=secret&mode=full',
+    timeoutMs: 4000,
+    headers: { Authorization: 'Bearer secret', 'X-Test': 'value', 'Content-Type': 'application/json' },
+    body: '{"title":"demo"}',
+  });
+  const item = history.list().items[0];
+  assert.equal(item.request.headers.Authorization, undefined);
+  assert.equal(item.request.headers['X-Test'], 'value');
+  assert.equal(item.request.headers['Content-Type'], 'application/json');
+  assert.equal(item.request.body, '{"title":"demo"}');
+  assert.equal(item.request.url.includes('token=secret'), false);
+  assert.equal(item.request.url.includes('mode=full'), true);
+});

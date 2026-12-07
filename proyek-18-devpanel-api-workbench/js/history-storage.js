@@ -33,12 +33,23 @@ function sanitizeUrl(url) {
   }
 }
 
-function sanitizeHeaders(headers) {
-  if (!isPlainObject(headers)) {
-    return {};
+function normalizeHeaderObject(headers) {
+  if (Array.isArray(headers)) {
+    const result = {};
+    for (const item of headers) {
+      if (isPlainObject(item) && typeof item.key === 'string' && item.key.trim() !== '') {
+        result[item.key.trim()] = item.value === undefined || item.value === null ? '' : String(item.value);
+      }
+    }
+    return result;
   }
+  return isPlainObject(headers) ? headers : {};
+}
+
+function sanitizeHeaders(headers) {
+  const normalized = normalizeHeaderObject(headers);
   const result = {};
-  for (const [key, value] of Object.entries(headers)) {
+  for (const [key, value] of Object.entries(normalized)) {
     if (!SENSITIVE_HEADERS.has(key.toLowerCase())) {
       result[key] = value;
     }
@@ -52,8 +63,11 @@ function sanitizeRequest(request) {
     return null;
   }
   const sanitized = clone(validated.request);
-  sanitized.headers = sanitizeHeaders(sanitized.headers || {});
+  sanitized.headers = sanitizeHeaders(request.headers);
   sanitized.url = sanitizeUrl(sanitized.url);
+  sanitized.body = sanitized.method !== 'GET' && typeof request.body === 'string' && request.body.trim() !== ''
+    ? request.body
+    : null;
   return sanitized;
 }
 

@@ -3,113 +3,244 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>DevPanel API Workbench</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Workbench HTTP lokal di browser untuk menyusun, mengirim, dan menginspeksi request API, history, serta collections.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DevPanel — API Workbench</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-request" viewBox="0 0 24 24">
+      <path d="M4 12h11M11 7l5 5-5 5M19 5v14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24">
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M4 4.5v4.2h4.2M12 8v4l2.8 1.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-collections" viewBox="0 0 24 24">
+      <path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4.2l2 2h6.8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V4.8h5V7M8 7l.8 12h6.4L16 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="10.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-format" viewBox="0 0 24 24">
+      <path d="M4 7h16M7 12h10M9 17h6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-compact" viewBox="0 0 24 24">
+      <path d="M5 9h14M5 15h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="icon-sample" viewBox="0 0 24 24">
+      <path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 6l-3 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigasi utama">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">DP</span>
-        <div>
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
+        <div class="brand-text">
           <strong>DevPanel</strong>
           <span>API Workbench</span>
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <button type="button" id="tab-request" class="tab-button is-active" data-view="request" aria-selected="true">Request</button>
-        <button type="button" id="tab-history" class="tab-button" data-view="history" aria-selected="false">History</button>
-        <button type="button" id="tab-collections" class="tab-button" data-view="collections" aria-selected="false">Collections</button>
+      <nav class="sidebar-nav" aria-label="Menu workbench">
+        <button type="button" id="tab-request" class="tab-button is-active" data-view="request" aria-current="page">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-request"></use></svg>
+          <span class="tab-label">Request</span>
+        </button>
+        <button type="button" id="tab-history" class="tab-button" data-view="history">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-history"></use></svg>
+          <span class="tab-label">History</span>
+          <span id="history-count" class="nav-count">0</span>
+        </button>
+        <button type="button" id="tab-collections" class="tab-button" data-view="collections">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-collections"></use></svg>
+          <span class="tab-label">Collections</span>
+          <span id="collections-count" class="nav-count">0</span>
+        </button>
       </nav>
 
-      <p class="sidebar-note">Local only. Tidak ada backend, telemetri, atau penyimpanan cloud.</p>
+      <p class="sidebar-note">Local only. Tanpa backend, telemetri, atau penyimpanan cloud.</p>
     </aside>
 
-    <main class="workspace">
+    <main id="main-content" class="workspace" tabindex="-1">
       <header class="topbar">
-        <div>
+        <div class="topbar-copy">
           <h1 id="view-title">Request Console</h1>
           <p id="view-description" class="view-description">Kirim, inspeksi, dan debug request API secara lokal.</p>
-          <p id="app-status" class="app-status" role="status" aria-live="polite">Siap. Tekan Send untuk mengirim request.</p>
         </div>
+        <p id="app-status" class="app-status" role="status" aria-live="polite" aria-atomic="true">Siap. Tekan Send untuk mengirim request.</p>
       </header>
+
+      <p id="validation-message" class="message" aria-live="polite" hidden></p>
 
       <section id="view-request" class="view is-active">
         <div class="request-layout">
           <section class="request-panel" aria-labelledby="request-title">
-            <h2 id="request-title" class="sr-only">Request</h2>
-            <form id="request-form" class="request-form">
+            <div class="panel-header">
+              <h2 id="request-title">Request</h2>
+              <div class="panel-actions">
+                <button type="button" id="load-sample" class="button button-quiet button-compact">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-sample"></use></svg>
+                  <span>Muat contoh</span>
+                </button>
+                <button type="button" id="reset-request" class="button button-quiet button-compact">
+                  <svg class="ui-icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="request-form" class="request-form" novalidate>
               <div class="request-bar">
-                <label class="field field-method">
+                <label class="field field-method" for="request-method">
                   <span>Method</span>
                   <select id="request-method">
-                    <option>GET</option>
-                    <option>POST</option>
-                    <option>PUT</option>
-                    <option>PATCH</option>
-                    <option>DELETE</option>
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="DELETE">DELETE</option>
                   </select>
                 </label>
 
-                <label class="field field-url">
-                  <span>URL</span>
-                  <input id="request-url" type="url" placeholder="https://example.com/api" autocomplete="off" spellcheck="false">
-                </label>
-
-                <label class="field field-timeout">
-                  <span>Timeout (ms)</span>
-                  <input id="request-timeout" type="number" min="1" step="1" value="10000">
+                <label class="field field-url" for="request-url">
+                  <span>Endpoint URL</span>
+                  <input id="request-url" type="url" placeholder="https://api.example.com/v1/users" autocomplete="off" spellcheck="false">
                 </label>
 
                 <div class="request-actions">
-                  <button type="button" id="send-button" class="button button-primary">Send</button>
-                  <button type="button" id="cancel-button" class="button button-secondary">Cancel</button>
+                  <button type="submit" id="send-button" class="button button-primary">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-send"></use></svg>
+                    <span>Send</span>
+                  </button>
+                  <button type="button" id="cancel-button" class="button button-secondary" disabled>
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-stop"></use></svg>
+                    <span>Cancel</span>
+                  </button>
                 </div>
+              </div>
+
+              <div class="request-options-bar">
+                <label class="field-inline" for="request-timeout">
+                  <span>Timeout (ms)</span>
+                  <input id="request-timeout" type="number" min="1" max="120000" step="1" value="10000">
+                </label>
+                <p class="shortcut-hint" aria-hidden="true">
+                  <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kirim · <kbd>Esc</kbd> batal
+                </p>
               </div>
 
               <div class="section-tabs" role="tablist" aria-label="Bagian request">
-                <button type="button" class="section-tab is-active" data-section="params" aria-selected="true">Params</button>
-                <button type="button" class="section-tab" data-section="headers" aria-selected="false">Headers</button>
-                <button type="button" class="section-tab" data-section="body" aria-selected="false">Body</button>
+                <button type="button" role="tab" id="section-tab-params" class="section-tab is-active" data-section="params" aria-selected="true" tabindex="0">
+                  <span>Params</span>
+                  <span id="params-count" class="tab-count" hidden>0</span>
+                </button>
+                <button type="button" role="tab" id="section-tab-headers" class="section-tab" data-section="headers" aria-selected="false" tabindex="-1">
+                  <span>Headers</span>
+                  <span id="headers-count" class="tab-count" hidden>0</span>
+                </button>
+                <button type="button" role="tab" id="section-tab-body" class="section-tab" data-section="body" aria-selected="false" tabindex="-1">
+                  <span>Body</span>
+                  <span id="body-badge" class="tab-dot" hidden aria-hidden="true"></span>
+                </button>
               </div>
 
-              <div class="section-panel" data-section-panel="params">
+              <div id="section-panel-params" class="section-panel" role="tabpanel" aria-labelledby="section-tab-params" data-section-panel="params">
                 <div class="section-toolbar">
-                  <h3>Query parameters</h3>
-                  <button type="button" id="add-query" class="button button-ghost">Tambah</button>
+                  <h3 id="query-heading">Query parameters</h3>
+                  <button type="button" id="add-query" class="button button-ghost button-compact">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                    <span>Tambah</span>
+                  </button>
                 </div>
-                <div class="table-wrap">
-                  <table id="query-table"><tbody id="query-body"></tbody></table>
+                <div class="table-wrap" tabindex="0" role="region" aria-labelledby="query-heading">
+                  <table id="query-table">
+                    <caption class="sr-only">Daftar query parameter</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Key</th>
+                        <th scope="col">Value</th>
+                        <th scope="col" class="col-check">Aktif</th>
+                        <th scope="col" class="col-action"><span class="sr-only">Aksi</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="query-body"></tbody>
+                  </table>
                 </div>
               </div>
 
-              <div class="section-panel" data-section-panel="headers" hidden>
+              <div id="section-panel-headers" class="section-panel" role="tabpanel" aria-labelledby="section-tab-headers" data-section-panel="headers" hidden>
                 <div class="section-toolbar">
-                  <h3>Headers</h3>
-                  <button type="button" id="add-header" class="button button-ghost">Tambah</button>
+                  <h3 id="header-heading">Headers</h3>
+                  <button type="button" id="add-header" class="button button-ghost button-compact">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                    <span>Tambah</span>
+                  </button>
                 </div>
-                <div class="table-wrap">
-                  <table id="header-table"><tbody id="header-body"></tbody></table>
+                <div class="table-wrap" tabindex="0" role="region" aria-labelledby="header-heading">
+                  <table id="header-table">
+                    <caption class="sr-only">Daftar header HTTP</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Header</th>
+                        <th scope="col">Nilai</th>
+                        <th scope="col" class="col-action"><span class="sr-only">Aksi</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="header-body"></tbody>
+                  </table>
                 </div>
               </div>
 
-              <div class="section-panel" data-section-panel="body" hidden>
+              <div id="section-panel-body" class="section-panel" role="tabpanel" aria-labelledby="section-tab-body" data-section-panel="body" hidden>
                 <div class="section-toolbar">
-                  <h3>JSON body</h3>
+                  <label for="request-body" class="toolbar-label">JSON body</label>
+                  <div class="toolbar-actions">
+                    <button type="button" id="format-json" class="button button-ghost button-compact">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-format"></use></svg>
+                      <span>Format JSON</span>
+                    </button>
+                    <button type="button" id="compact-json" class="button button-ghost button-compact">
+                      <svg class="ui-icon" aria-hidden="true"><use href="#icon-compact"></use></svg>
+                      <span>Compact</span>
+                    </button>
+                  </div>
                 </div>
-                <textarea id="request-body" rows="10" placeholder='{"key":"value"}' spellcheck="false"></textarea>
+                <p id="body-hint" class="body-hint" hidden></p>
+                <textarea id="request-body" rows="10" placeholder='{"name": "DevPanel", "active": true}' spellcheck="false"></textarea>
               </div>
-
-              <p id="validation-message" class="message" role="status" aria-live="polite"></p>
             </form>
           </section>
 
           <section class="response-panel" aria-labelledby="response-title">
             <div class="panel-header">
               <h2 id="response-title">Response</h2>
-              <span id="response-state" class="response-state">Idle</span>
+              <span id="response-state" class="response-state status-idle">Idle</span>
             </div>
             <div id="response-container" class="response-container"></div>
           </section>
@@ -119,7 +250,10 @@
       <section id="view-history" class="view" hidden>
         <div class="view-header">
           <h2>History</h2>
-          <button type="button" id="clear-history" class="button button-secondary">Hapus semua history</button>
+          <button type="button" id="clear-history" class="button button-danger button-compact">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+            <span>Hapus semua history</span>
+          </button>
         </div>
         <div id="history-container" class="list-container"></div>
       </section>
@@ -129,10 +263,22 @@
           <h2>Collections</h2>
         </div>
         <div class="collection-actions">
-          <input id="collection-name" type="text" placeholder="Nama collection">
-          <button type="button" id="save-collection" class="button button-secondary">Simpan collection</button>
-          <button type="button" id="export-collections" class="button button-secondary">Export JSON</button>
-          <input id="import-collections" type="file" accept="application/json">
+          <div class="collection-name-field">
+            <label for="collection-name">Nama collection</label>
+            <input id="collection-name" type="text" maxlength="80" placeholder="Misal: Auth API Local" autocomplete="off">
+          </div>
+          <button type="button" id="save-collection" class="button button-primary">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            <span>Simpan request</span>
+          </button>
+          <button type="button" id="export-collections" class="button button-secondary">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-export"></use></svg>
+            <span>Export JSON</span>
+          </button>
+          <div class="collection-import-field">
+            <label for="import-collections">Import JSON</label>
+            <input id="import-collections" type="file" accept="application/json,.json">
+          </div>
         </div>
         <div id="collection-container" class="list-container"></div>
       </section>

@@ -15,42 +15,62 @@ export function createElement(tag, options = {}) {
 export function renderKeyValueTable(container, rows, options = {}) {
   if (!container) return;
   container.replaceChildren();
-  for (const row of rows) {
+
+  rows.forEach((row, index) => {
+    const rowNumber = index + 1;
     const tr = document.createElement('tr');
+
     const keyCell = document.createElement('td');
+    keyCell.dataset.col = 'key';
     const keyInput = document.createElement('input');
     keyInput.type = 'text';
     keyInput.value = row.key || '';
+    keyInput.placeholder = options.keyPlaceholder || 'Key';
+    keyInput.autocomplete = 'off';
+    keyInput.spellcheck = false;
+    keyInput.setAttribute('aria-label', `${options.keyLabel || 'Key'} baris ${rowNumber}`);
     keyInput.addEventListener('input', () => options.onKeyChange?.(row.id, keyInput.value));
     keyCell.appendChild(keyInput);
 
     const valueCell = document.createElement('td');
+    valueCell.dataset.col = 'value';
     const valueInput = document.createElement('input');
     valueInput.type = 'text';
     valueInput.value = row.value || '';
+    valueInput.placeholder = options.valuePlaceholder || 'Value';
+    valueInput.autocomplete = 'off';
+    valueInput.spellcheck = false;
+    valueInput.setAttribute('aria-label', `${options.valueLabel || 'Nilai'} baris ${rowNumber}`);
     valueInput.addEventListener('input', () => options.onValueChange?.(row.id, valueInput.value));
     valueCell.appendChild(valueInput);
 
-    const enabledCell = document.createElement('td');
+    tr.append(keyCell, valueCell);
+
     if (options.showEnabled) {
+      const enabledCell = document.createElement('td');
+      enabledCell.className = 'col-check';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = row.enabled !== false;
+      checkbox.setAttribute('aria-label', `Aktifkan ${options.itemLabel || 'parameter'} baris ${rowNumber}`);
       checkbox.addEventListener('change', () => options.onEnabledChange?.(row.id, checkbox.checked));
       enabledCell.appendChild(checkbox);
+      tr.appendChild(enabledCell);
     }
 
     const actionCell = document.createElement('td');
+    actionCell.className = 'col-action';
     const removeButton = document.createElement('button');
     removeButton.type = 'button';
     removeButton.className = 'button button-danger button-compact';
     removeButton.textContent = 'Hapus';
+    removeButton.setAttribute('aria-label', `Hapus ${options.itemLabel || 'baris'} ${rowNumber}`);
     removeButton.addEventListener('click', () => options.onRemove?.(row.id));
     actionCell.appendChild(removeButton);
+    tr.appendChild(actionCell);
 
-    tr.append(keyCell, valueCell, enabledCell, actionCell);
     container.appendChild(tr);
-  }
+  });
 }
 
 export function renderStatus(container, text, type = 'info') {
@@ -80,10 +100,13 @@ export function renderResponse(container, inspected) {
   const meta = document.createElement('div');
   meta.className = 'response-meta';
   const status = document.createElement('strong');
-  status.textContent = `${inspected.status} ${inspected.statusText}`;
+  status.className = 'response-badge is-status';
+  status.textContent = `${inspected.status} ${inspected.statusText}`.trim();
   const duration = document.createElement('span');
+  duration.className = 'response-badge';
   duration.textContent = `${inspected.durationMs} ms`;
   const size = document.createElement('span');
+  size.className = 'response-badge';
   size.textContent = `${inspected.body.size} bytes`;
   meta.append(status, duration, size);
   container.appendChild(meta);

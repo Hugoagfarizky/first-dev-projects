@@ -96,3 +96,28 @@ test('collection storage failure and corrupt data', () => {
   const collections2 = createCollectionStorage({ storage: storage2, key: 'devpanel.collections', now: () => FIXED_NOW });
   assert.equal(collections2.list().status, 'corrupt');
 });
+
+test('collection preserves non-sensitive headers and POST body across save and export', () => {
+  const storage = createMemoryStorage();
+  const collections = createCollectionStorage({ storage, key: 'devpanel.collections', now: () => FIXED_NOW });
+  collections.save(makeCollection({
+    id: 'post-col',
+    name: 'POST Collection',
+    requests: [{
+      method: 'POST',
+      url: 'https://example.com/items?api_key=secret',
+      timeoutMs: 5000,
+      headers: { Authorization: 'Bearer secret', Accept: 'application/json' },
+      body: '{"ok":true}',
+    }],
+  }));
+  const loaded = collections.get('post-col');
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.collection.requests[0].headers.Authorization, undefined);
+  assert.equal(loaded.collection.requests[0].headers.Accept, 'application/json');
+  assert.equal(loaded.collection.requests[0].body, '{"ok":true}');
+
+  const exported = collections.exportCollections();
+  assert.equal(exported.collections[0].requests[0].headers.Accept, 'application/json');
+  assert.equal(exported.collections[0].requests[0].body, '{"ok":true}');
+});

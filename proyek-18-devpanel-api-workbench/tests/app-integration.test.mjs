@@ -153,3 +153,79 @@ test('Status respons terpotong ditampilkan dengan benar', async () => {
   const inspected = controller.inspectCurrentResponse();
   assert.equal(typeof inspected.body.truncated, 'boolean');
 });
+
+test('loadHistoryItem dan loadCollectionRequest mereset state request sebelumnya dengan bersih', async () => {
+  const storage = createMemoryStorage();
+  const controller = createWorkbenchController({
+    storage,
+    fetchImpl: async () => ({ status: 200, statusText: 'OK', headers: { get() { return null; }, forEach() {} }, body: null, text: async () => '{"ok":true}' }),
+    now: () => '2026-10-27T10:00:00.000Z',
+  });
+
+  controller.setRequest({
+    method: 'POST',
+    url: 'https://example.com/first',
+    timeoutMs: 3000,
+    queryParams: [{ key: 'first', value: '1', enabled: true }],
+    headers: [{ key: 'X-First', value: 'alpha' }],
+    body: '{"first":true}',
+  });
+  await controller.send();
+  controller.saveCollection('First');
+
+  controller.setRequest({
+    method: 'PUT',
+    url: 'https://example.com/second',
+    timeoutMs: 8000,
+    queryParams: [{ key: 'stale', value: 'yes', enabled: true }],
+    headers: [{ key: 'X-Stale', value: 'old' }],
+    body: '{"stale":true}',
+  });
+
+  const historyId = controller.getStatus().history[0].id;
+  controller.loadHistoryItem(historyId);
+  const fromHistory = controller.getRequest();
+  assert.equal(fromHistory.method, 'POST');
+  assert.equal(fromHistory.url, 'https://example.com/first?first=1');
+  assert.deepEqual(fromHistory.queryParams, []);
+  assert.equal(fromHistory.body, '{"first":true}');
+  assert.equal(fromHistory.headers.some((h) => h.key === 'X-Stale'), false);
+  assert.equal(fromHistory.headers.some((h) => h.key === 'X-First' && h.value === 'alpha'), true);
+
+  controller.setRequest({
+    method: 'DELETE',
+    url: 'https://example.com/other',
+    queryParams: [{ key: 'extra', value: '1', enabled: true }],
+    headers: [{ key: 'X-Other', value: 'beta' }],
+    body: '{"other":1}',
+  });
+  const colId = controller.getStatus().collections[0].id;
+  controller.loadCollectionRequest(colId, 0);
+  const fromCol = controller.getRequest();
+  assert.equal(fromCol.method, 'POST');
+  assert.deepEqual(fromCol.queryParams, []);
+  assert.equal(fromCol.headers.some((h) => h.key === 'X-Other'), false);
+  assert.equal(fromCol.body, '{"first":true}');
+});
+
+test('saveCollection menyimpan request aktif di form alih-alih lastBuiltRequest yang usang', async () => {
+  const storage = createMemoryStorage();
+  const controller = createWorkbenchController({
+    storage,
+    fetchImpl: async () => ({ status: 200, statusText: 'OK', headers: { get() { return null; }, forEach() {} }, body: null, text: async () => '{}' }),
+    now: () => '2026-10-27T10:00:00.000Z',
+  });
+
+  controller.setRequest({ method: 'GET', url: 'https://example.com/old', timeoutMs: 1000 });
+  await controller.send();
+
+  controller.setRequest({ method: 'POST', url: 'https://example.com/new', timeoutMs: 5000, body: '{"fresh":true}' });
+  const emptyName = controller.saveCollection('   ');
+  assert.equal(emptyName.ok, false);
+
+  const saved = controller.saveCollection('Fresh Request');
+  assert.equal(saved.ok, true);
+  assert.equal(saved.collection.requests[0].url, 'https://example.com/new');
+  assert.equal(saved.collection.requests[0].method, 'POST');
+  assert.equal(saved.collection.requests[0].body, '{"fresh":true}');
+});
