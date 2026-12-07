@@ -9,11 +9,11 @@ DataLens imports, explores, analyzes, visualizes, and exports CSV entirely in th
 - **File metadata** display: name, size, data rows, columns, delimiter.
 - **Dataset summary**: total rows, total columns, empty cells, numeric columns.
 - **Numeric column statistics**: min, max, average, median.
-- **Visualization**: histogram for numeric columns, top categories for text columns.
-- **Data table** with search across all columns, sort by column, and pagination.
+- **Visualization**: interactive SVG histogram for numeric columns and top categories for text columns, with hover and keyboard-focus value readouts.
+- **Data table** with search across all columns (plus instant search reset), numeric column alignment with `tabular-nums`, keyboard-scrollable table region, sort by column, and pagination.
 - **CSV export** of filtered results with proper escaping and formula protection.
-- **Sample data** loader (24 rows of sales data).
-- **Re-parse** to re-import with a different delimiter.
+- **Sample data** loader (24 rows of sales data) and one-click dataset reset.
+- **Re-parse** to re-import with a different delimiter, including direct recovery after delimiter-mismatch errors.
 - **Validation and error handling** for malformed, empty, or oversized files.
 - **Accessibility**: keyboard navigation, ARIA labels, `prefers-reduced-motion`.
 - **Responsive** layout for desktop and mobile.
@@ -77,13 +77,13 @@ Alternatively, use a local static server such as Live Server.
 
 ## Testing
 
-This repository includes 41 unit tests in `tests/`:
+This repository includes 42 unit tests in `tests/`:
 
 ```bash
-node --test tests/csv-parser.test.mjs tests/data-analyzer.test.mjs tests/data-table.test.mjs tests/csv-exporter.test.mjs
+node --test tests/csv-parser.test.mjs tests/data-analyzer.test.mjs tests/data-table.test.mjs tests/csv-exporter.test.mjs tests/chart.test.mjs
 ```
 
-Latest result: 41/41 passing. Unit tests require Node.js 24 or a version supporting `node:test` and ES Modules, without npm.
+Latest result: 42/42 passing. Unit tests require Node.js 24 or a version supporting `node:test` and ES Modules, without npm.
 
 ## Limitations
 

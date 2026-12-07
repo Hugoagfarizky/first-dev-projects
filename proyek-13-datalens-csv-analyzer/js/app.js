@@ -46,6 +46,8 @@ const elements = {
   delimiterSelect: byId("delimiter-select"),
   reparseActive: byId("reparse-active"),
   delimiterHint: byId("delimiter-hint"),
+  clearDataset: byId("clear-dataset"),
+  quickJump: byId("quick-jump"),
   errorPanel: byId("error-panel"),
   errorTitle: byId("error-title"),
   errorMessage: byId("error-message"),
@@ -77,6 +79,7 @@ const elements = {
   statMedian: byId("stat-median"),
   numericNote: byId("numeric-note"),
   chartColumn: byId("chart-column"),
+  chartReadout: byId("chart-readout"),
   chartSvg: byId("chart-svg"),
   chartEmpty: byId("chart-empty"),
   chartTitle: byId("chart-title"),
@@ -88,7 +91,10 @@ const elements = {
   tableHead: byId("data-table-head"),
   tableBody: byId("data-table-body"),
   tableEmpty: byId("table-empty"),
+  tableEmptyTitle: byId("table-empty-title"),
+  tableEmptyText: byId("table-empty-text"),
   tableSearch: byId("table-search"),
+  clearSearch: byId("clear-search"),
   pageSize: byId("page-size"),
   prevPage: byId("prev-page"),
   nextPage: byId("next-page"),
@@ -189,7 +195,9 @@ function updateDelimiterUi() {
 
   if (state.dataset) {
     const sourceLabel = state.dataset.delimiterSource === "manual" ? "manual" : "otomatis";
-    elements.delimiterHint.textContent = `Dataset aktif memakai ${state.dataset.delimiterLabel} (${sourceLabel}). Pilihan "${selectedLabel}" dipakai untuk impor berikutnya; klik "Terapkan ulang" untuk memproses ulang file aktif tanpa mengganti file.`;
+    elements.delimiterHint.textContent = `Dataset aktif memakai ${state.dataset.delimiterLabel} (${sourceLabel}). Pilihan "${selectedLabel}" dipakai untuk impor berikutnya; klik "Terapkan ulang" untuk memproses ulang file aktif.`;
+  } else if (state.source) {
+    elements.delimiterHint.textContent = `File terakhir siap diproses ulang. Pilih pemisah yang sesuai lalu klik "Terapkan ulang" dengan pilihan "${selectedLabel}".`;
   } else {
     elements.delimiterHint.textContent = `Pilihan "${selectedLabel}" dipakai saat impor berikutnya. Deteksi otomatis dapat memilih pemisah yang salah pada file yang ambigu.`;
   }
@@ -202,10 +210,14 @@ function setBusy(isBusy) {
   elements.importPanel.setAttribute("aria-busy", String(isBusy));
   elements.dropzone.classList.toggle("is-busy", isBusy);
   elements.chooseFile.disabled = isBusy;
+  elements.chooseFile.textContent = isBusy ? "Membaca file…" : "Pilih file CSV";
   elements.loadSample.disabled = isBusy;
   elements.fileInput.disabled = isBusy;
   elements.delimiterSelect.disabled = isBusy;
   elements.reparseActive.disabled = isBusy || !state.source;
+  if (elements.clearDataset) {
+    elements.clearDataset.disabled = isBusy;
+  }
 }
 
 function updateExportUi(exportState) {
@@ -231,14 +243,14 @@ function updateExportUi(exportState) {
   }
 
   if (exportState.isFiltered) {
-    elements.exportScope.textContent = `Hasil filter aktif: ${formatInteger(
+    elements.exportScope.textContent = `Hasil filter: ${formatInteger(
       count,
-    )} dari ${formatInteger(total)} baris · urutan tabel saat ini.`;
+    )} dari ${formatInteger(total)} baris (urutan tabel aktif).`;
     elements.exportButton.title = "Mengunduh hanya baris yang cocok dengan pencarian aktif.";
   } else {
     elements.exportScope.textContent = `Seluruh dataset: ${formatInteger(
       count,
-    )} baris · urutan tabel saat ini.`;
+    )} baris (urutan tabel aktif).`;
     elements.exportButton.title = "Mengunduh seluruh baris dataset dalam urutan tabel saat ini.";
   }
 }
@@ -249,7 +261,10 @@ const dataTable = new DataTable(
     head: elements.tableHead,
     body: elements.tableBody,
     emptyState: elements.tableEmpty,
+    emptyTitle: elements.tableEmptyTitle,
+    emptyText: elements.tableEmptyText,
     search: elements.tableSearch,
+    clearSearch: elements.clearSearch,
     pageSize: elements.pageSize,
     prev: elements.prevPage,
     next: elements.nextPage,
@@ -330,11 +345,13 @@ function populateNumericColumns(analysis) {
   if (!analysis || analysis.numericColumns.length === 0) {
     const option = document.createElement("option");
     option.value = "";
-    option.textContent = "Tidak ada kolom numerik";
+    option.textContent = analysis ? "Tidak ada kolom numerik" : "Belum ada data";
     elements.numericColumn.append(option);
     elements.numericColumn.disabled = true;
     resetNumericStats(
-      "Tidak ada kolom dengan minimal 60% nilai terisi yang dapat dibaca sebagai angka.",
+      analysis
+        ? "Tidak ada kolom dengan minimal 60% nilai terisi yang dapat dibaca sebagai angka."
+        : "Impor data untuk melihat statistik kolom numerik.",
     );
     return;
   }
@@ -351,6 +368,29 @@ function populateNumericColumns(analysis) {
   renderNumericStats(analysis.numericColumns[0].index);
 }
 
+function updateChartReadout(item) {
+  if (!elements.chartReadout) {
+    return;
+  }
+
+  elements.chartReadout.replaceChildren();
+
+  if (!item) {
+    elements.chartReadout.textContent = state.chartModel
+      ? "Sorot atau fokuskan batang grafik untuk melihat rincian nilai dan persentase."
+      : "Grafik akan menampilkan rincian nilai per batang di sini.";
+    return;
+  }
+
+  const labelEl = document.createElement("strong");
+  labelEl.textContent = item.label;
+
+  const valueEl = document.createElement("span");
+  valueEl.textContent = `${formatInteger(item.value)} baris (${formatDecimal(item.percentage, 1)}% dari ${formatInteger(item.total)} nilai)`;
+
+  elements.chartReadout.append(labelEl, valueEl);
+}
+
 function showChartEmpty(title, subtitle, note) {
   state.chartModel = null;
   elements.chartSvg.setAttribute("hidden", "");
@@ -360,6 +400,7 @@ function showChartEmpty(title, subtitle, note) {
   elements.chartSubtitle.textContent = subtitle;
   elements.chartNote.textContent = note;
   elements.chartA11y.textContent = "";
+  updateChartReadout(null);
 }
 
 function renderChartSelection() {
@@ -401,7 +442,8 @@ function renderChartSelection() {
   elements.chartNote.textContent = model.note;
   elements.chartEmpty.hidden = true;
   elements.chartSvg.removeAttribute("hidden");
-  renderChart(elements.chartSvg, model);
+  updateChartReadout(null);
+  renderChart(elements.chartSvg, model, { onHighlight: updateChartReadout });
   elements.chartA11y.textContent = formatChartSummary(model);
 }
 
@@ -432,8 +474,24 @@ function populateChartColumns(analysis) {
 }
 
 function updateFileCard(dataset) {
+  if (!dataset) {
+    elements.sourceBadge.hidden = true;
+    elements.clearDataset.hidden = true;
+    elements.quickJump.hidden = true;
+    elements.fileName.textContent = "Belum ada file";
+    elements.fileSubtitle.textContent =
+      "Impor CSV atau muat data contoh untuk melihat ringkasan file.";
+    elements.fileSize.textContent = "—";
+    elements.fileRows.textContent = "—";
+    elements.fileColumns.textContent = "—";
+    elements.fileDelimiter.textContent = "—";
+    return;
+  }
+
   elements.sourceBadge.hidden = false;
   elements.sourceBadge.textContent = dataset.isSample ? "Contoh" : "File lokal";
+  elements.clearDataset.hidden = false;
+  elements.quickJump.hidden = false;
   elements.fileName.textContent = dataset.sourceName;
   elements.fileSubtitle.textContent = dataset.isSample
     ? "Data contoh bawaan DataLens, dimuat dari repository."
@@ -446,6 +504,7 @@ function updateFileCard(dataset) {
 
 function applyDataset(dataset) {
   const analysis = analyzeDataset(dataset);
+  const numericColumnIndices = new Set(analysis.numericColumns.map((profile) => profile.index));
   state.dataset = dataset;
   state.analysis = analysis;
 
@@ -454,13 +513,43 @@ function applyDataset(dataset) {
   updateStats(analysis);
   populateNumericColumns(analysis);
   populateChartColumns(analysis);
-  dataTable.setDataset(dataset);
+  dataTable.setDataset(dataset, { numericColumnIndices });
   showWarnings(dataset.warnings);
   announce(
     `Dataset ${dataset.sourceName} dimuat: ${formatInteger(
       dataset.rowCount,
     )} baris, ${formatInteger(dataset.columnCount)} kolom, pemisah ${dataset.delimiterLabel}.`,
   );
+}
+
+function resetDataset() {
+  if (state.busy) {
+    return;
+  }
+
+  const focusWasClearButton = document.activeElement === elements.clearDataset;
+  state.dataset = null;
+  state.analysis = null;
+  state.chartModel = null;
+  state.source = null;
+  elements.fileInput.value = "";
+
+  hideError();
+  hideWarnings();
+  updateFileCard(null);
+  updateStats(null);
+  populateNumericColumns(null);
+  populateChartColumns(null);
+  dataTable.showEmptyState(
+    "Impor CSV atau muat data contoh untuk mulai menjelajah tabel.",
+    "Belum ada data valid.",
+  );
+  updateDelimiterUi();
+  announce("Dataset aktif dikosongkan. Siap mengimpor CSV baru.");
+
+  if (focusWasClearButton) {
+    elements.chooseFile.focus();
+  }
 }
 
 function validateFileMetadata(file) {
@@ -486,7 +575,12 @@ function validateFileMetadata(file) {
 
   const mimeType = String(file.type ?? "").toLowerCase();
 
-  if (mimeType.startsWith("image/") || mimeType.startsWith("audio/") || mimeType.startsWith("video/") || mimeType.startsWith("font/")) {
+  if (
+    mimeType.startsWith("image/") ||
+    mimeType.startsWith("audio/") ||
+    mimeType.startsWith("video/") ||
+    mimeType.startsWith("font/")
+  ) {
     throw new UserFacingError(
       "File bukan CSV",
       `File terdeteksi sebagai ${mimeType}. Pilih file teks CSV, TSV, atau TXT.`,
@@ -573,10 +667,14 @@ function handleLoadError(error) {
   }
 
   if (!state.dataset) {
-    dataTable.showEmptyState("File belum berhasil diimpor. Perbaiki CSV lalu coba lagi.");
+    dataTable.showEmptyState(
+      "File belum berhasil diimpor. Perbaiki pemisah atau struktur CSV lalu coba lagi.",
+      "Impor belum berhasil",
+    );
   }
 
   showError(title, message, details);
+  updateDelimiterUi();
 }
 
 async function loadFile(file, { delimiter = selectedDelimiter() } = {}) {
@@ -591,6 +689,7 @@ async function loadFile(file, { delimiter = selectedDelimiter() } = {}) {
   try {
     validateFileMetadata(file);
     const text = await readUtf8File(file);
+    state.source = { kind: "file", file };
     const parsed = parseCsv(text, { delimiter });
 
     applyDataset({
@@ -599,7 +698,6 @@ async function loadFile(file, { delimiter = selectedDelimiter() } = {}) {
       fileSize: file.size,
       isSample: false,
     });
-    state.source = { kind: "file", file };
     updateDelimiterUi();
   } catch (error) {
     handleLoadError(error);
@@ -633,6 +731,7 @@ async function loadSample({ delimiter = selectedDelimiter() } = {}) {
     }
 
     const text = await response.text();
+    state.source = { kind: "sample" };
     const parsed = parseCsv(text, { delimiter });
 
     applyDataset({
@@ -641,7 +740,6 @@ async function loadSample({ delimiter = selectedDelimiter() } = {}) {
       fileSize: new TextEncoder().encode(text).byteLength,
       isSample: true,
     });
-    state.source = { kind: "sample" };
     updateDelimiterUi();
   } catch (error) {
     if (error instanceof UserFacingError || error instanceof CsvParseError) {
@@ -713,6 +811,16 @@ function exportCurrentRows() {
 function setupDragAndDrop() {
   let dragDepth = 0;
 
+  window.addEventListener("dragover", (event) => {
+    event.preventDefault();
+  });
+
+  window.addEventListener("drop", (event) => {
+    if (!elements.dropzone.contains(event.target)) {
+      event.preventDefault();
+    }
+  });
+
   elements.dropzone.addEventListener("dragenter", (event) => {
     event.preventDefault();
     dragDepth += 1;
@@ -760,11 +868,17 @@ function setupNavigation() {
   const updateActiveLink = () => {
     frame = 0;
     const marker = window.scrollY + 150;
+    const nearBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
     let activeId = sections[0]?.id;
 
-    for (const section of sections) {
-      if (section.offsetTop <= marker) {
-        activeId = section.id;
+    if (nearBottom && sections.length > 0) {
+      activeId = sections[sections.length - 1].id;
+    } else {
+      for (const section of sections) {
+        if (section.offsetTop <= marker) {
+          activeId = section.id;
+        }
       }
     }
 
@@ -806,7 +920,7 @@ function setupChartResize() {
 
     window.cancelAnimationFrame(chartResizeFrame);
     chartResizeFrame = window.requestAnimationFrame(() => {
-      renderChart(elements.chartSvg, state.chartModel);
+      renderChart(elements.chartSvg, state.chartModel, { onHighlight: updateChartReadout });
     });
   });
 
@@ -824,9 +938,10 @@ function setupEvents() {
     }
   });
 
-  elements.loadSample.addEventListener("click", loadSample);
+  elements.loadSample.addEventListener("click", () => loadSample());
   elements.delimiterSelect.addEventListener("change", updateDelimiterUi);
   elements.reparseActive.addEventListener("click", reparseActiveDataset);
+  elements.clearDataset.addEventListener("click", resetDataset);
   elements.errorClose.addEventListener("click", hideError);
   elements.warningClose.addEventListener("click", hideWarnings);
 
@@ -850,6 +965,7 @@ function setupEvents() {
 function initialize() {
   updateStats(null);
   resetNumericStats("Impor data untuk melihat statistik kolom numerik.");
+  updateChartReadout(null);
   setupEvents();
   updateDelimiterUi();
   announce("DataLens siap. Impor CSV atau muat data contoh untuk mulai.");

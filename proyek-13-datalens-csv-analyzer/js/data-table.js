@@ -43,9 +43,11 @@ export class DataTable {
     this.elements = elements;
     this.onStateChange = onStateChange;
     this.dataset = null;
+    this.numericColumnIndices = new Set();
     this.filteredEntries = [];
     this.query = "";
     this.searchTimer = null;
+    this.headerButtons = [];
     this.state = {
       page: 1,
       pageSize: 10,
@@ -54,11 +56,15 @@ export class DataTable {
     };
 
     this.bindEvents();
-    this.showEmptyState("Impor CSV atau muat data contoh untuk mulai menjelajah data.");
+    this.showEmptyState(
+      "Impor CSV atau muat data contoh untuk mulai menjelajah tabel.",
+      "Belum ada data valid.",
+    );
   }
 
   bindEvents() {
     this.elements.search.addEventListener("input", () => {
+      this.syncClearSearchButton();
       this.clearSearchTimer();
       this.searchTimer = window.setTimeout(() => {
         this.searchTimer = null;
@@ -71,8 +77,17 @@ export class DataTable {
         event.preventDefault();
         this.clearSearchTimer();
         this.applyQuery(this.elements.search.value);
+      } else if (event.key === "Escape" && this.elements.search.value !== "") {
+        event.preventDefault();
+        this.resetSearch();
       }
     });
+
+    if (this.elements.clearSearch) {
+      this.elements.clearSearch.addEventListener("click", () => {
+        this.resetSearch({ focusInput: true });
+      });
+    }
 
     this.elements.pageSize.addEventListener("change", () => {
       this.state.pageSize = Number(this.elements.pageSize.value) || 10;
@@ -95,9 +110,31 @@ export class DataTable {
     });
   }
 
-  setDataset(dataset) {
+  syncClearSearchButton() {
+    if (!this.elements.clearSearch) {
+      return;
+    }
+
+    this.elements.clearSearch.hidden =
+      this.elements.search.disabled || this.elements.search.value.trim() === "";
+  }
+
+  resetSearch({ focusInput = false } = {}) {
+    this.clearSearchTimer();
+    this.elements.search.value = "";
+    this.syncClearSearchButton();
+    this.applyQuery("");
+
+    if (focusInput) {
+      this.elements.search.focus();
+    }
+  }
+
+  setDataset(dataset, { numericColumnIndices = new Set() } = {}) {
     this.clearSearchTimer();
     this.dataset = dataset;
+    this.numericColumnIndices =
+      numericColumnIndices instanceof Set ? numericColumnIndices : new Set(numericColumnIndices);
     this.query = "";
     this.filteredEntries = dataset.rows.map((row, index) => ({ row, index }));
     this.state.page = 1;
@@ -106,23 +143,33 @@ export class DataTable {
     this.elements.search.value = "";
     this.elements.search.disabled = false;
     this.elements.pageSize.disabled = false;
+    this.syncClearSearchButton();
     this.elements.table.hidden = false;
     this.elements.emptyState.hidden = true;
     this.buildHeader();
     this.render();
   }
 
-  showEmptyState(message) {
+  showEmptyState(message, title = "Belum ada data valid.") {
     this.clearSearchTimer();
     this.dataset = null;
+    this.numericColumnIndices = new Set();
     this.filteredEntries = [];
     this.query = "";
     this.elements.search.value = "";
     this.elements.search.disabled = true;
     this.elements.pageSize.disabled = true;
+    this.syncClearSearchButton();
     this.elements.table.hidden = true;
     this.elements.emptyState.hidden = false;
-    this.elements.emptyState.textContent = message;
+
+    if (this.elements.emptyTitle && this.elements.emptyText) {
+      this.elements.emptyTitle.textContent = title;
+      this.elements.emptyText.textContent = message;
+    } else {
+      this.elements.emptyState.textContent = message;
+    }
+
     this.elements.head.replaceChildren();
     this.elements.body.replaceChildren();
     this.elements.resultCount.textContent = "Belum ada data.";
@@ -156,6 +203,7 @@ export class DataTable {
 
     this.state.page = 1;
     this.sortEntries();
+    this.syncClearSearchButton();
     this.render();
   }
 
@@ -180,10 +228,15 @@ export class DataTable {
       const th = document.createElement("th");
       th.scope = "col";
 
+      if (this.numericColumnIndices.has(index)) {
+        th.classList.add("is-numeric");
+      }
+
       const button = document.createElement("button");
       button.type = "button";
       button.className = "sort-button";
       button.dataset.columnIndex = String(index);
+      button.setAttribute("aria-description", "Dapat diurutkan");
 
       const label = document.createElement("span");
       label.textContent = header;
@@ -209,7 +262,7 @@ export class DataTable {
 
       th.append(button);
       row.append(th);
-      this.headerButtons.push({ th, button, indicator, header });
+      this.headerButtons.push({ th, button, indicator });
     });
 
     this.elements.head.replaceChildren(row);
@@ -217,22 +270,20 @@ export class DataTable {
   }
 
   updateHeaderState() {
-    this.headerButtons.forEach(({ th, button, indicator, header }, index) => {
+    this.headerButtons.forEach(({ th, indicator }, index) => {
       const isActive = this.state.sortIndex === index;
       const direction = isActive ? this.state.sortDirection : null;
 
-      th.setAttribute(
-        "aria-sort",
-        direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none",
-      );
-      indicator.textContent = direction === "asc" ? "↑" : direction === "desc" ? "↓" : "↕";
-
-      const action = !isActive
-        ? "Urutkan naik"
-        : direction === "asc"
-          ? "Urutkan turun"
-          : "Urutkan naik";
-      button.setAttribute("aria-label", `${action}: ${header}`);
+      if (direction === "asc") {
+        th.setAttribute("aria-sort", "ascending");
+        indicator.textContent = "↑";
+      } else if (direction === "desc") {
+        th.setAttribute("aria-sort", "descending");
+        indicator.textContent = "↓";
+      } else {
+        th.removeAttribute("aria-sort");
+        indicator.textContent = "↕";
+      }
     });
   }
 
@@ -261,10 +312,29 @@ export class DataTable {
       row.className = "empty-row";
       const cell = document.createElement("td");
       cell.colSpan = this.dataset.headers.length;
-      cell.textContent =
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "empty-row-content";
+
+      const message = document.createElement("p");
+      message.textContent =
         this.query === ""
           ? "Dataset ini tidak memiliki baris data."
           : `Tidak ada baris yang cocok dengan “${this.query}”.`;
+      wrapper.append(message);
+
+      if (this.query !== "") {
+        const resetButton = document.createElement("button");
+        resetButton.type = "button";
+        resetButton.className = "button button-quiet";
+        resetButton.textContent = "Hapus pencarian";
+        resetButton.addEventListener("click", () => {
+          this.resetSearch({ focusInput: true });
+        });
+        wrapper.append(resetButton);
+      }
+
+      cell.append(wrapper);
       row.append(cell);
       this.elements.body.append(row);
     } else {
@@ -274,13 +344,17 @@ export class DataTable {
         const row = document.createElement("tr");
         row.dataset.sourceIndex = String(entry.index);
 
-        entry.row.forEach((value) => {
+        entry.row.forEach((value, columnIndex) => {
           const cell = document.createElement("td");
           const text = String(value ?? "");
 
+          if (this.numericColumnIndices.has(columnIndex)) {
+            cell.classList.add("is-numeric");
+          }
+
           if (text.trim() === "") {
             cell.textContent = "—";
-            cell.className = "cell-empty";
+            cell.classList.add("cell-empty");
             cell.setAttribute("aria-label", "Kosong");
           } else {
             cell.textContent = text;
@@ -320,9 +394,28 @@ export class DataTable {
       )}–${end.toLocaleString("id-ID")} dari ${count.toLocaleString("id-ID")} baris.`;
     }
 
-    this.elements.pageInfo.textContent = `Halaman ${this.state.page} dari ${this.pageCount()}`;
-    this.elements.prev.disabled = this.state.page <= 1;
-    this.elements.next.disabled = this.state.page >= this.pageCount();
+    const totalPages = this.pageCount();
+    const prevDisabled = this.state.page <= 1;
+    const nextDisabled = this.state.page >= totalPages;
+    const activeElement = document.activeElement;
+
+    if (activeElement === this.elements.prev && prevDisabled) {
+      if (!nextDisabled) {
+        this.elements.next.focus();
+      } else if (!this.elements.search.disabled) {
+        this.elements.search.focus();
+      }
+    } else if (activeElement === this.elements.next && nextDisabled) {
+      if (!prevDisabled) {
+        this.elements.prev.focus();
+      } else if (!this.elements.search.disabled) {
+        this.elements.search.focus();
+      }
+    }
+
+    this.elements.pageInfo.textContent = `Halaman ${this.state.page} dari ${totalPages}`;
+    this.elements.prev.disabled = prevDisabled;
+    this.elements.next.disabled = nextDisabled;
 
     this.emitState();
   }
