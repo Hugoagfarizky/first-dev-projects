@@ -8,7 +8,25 @@ const STATUS = Object.freeze({
   ERROR: "error",
 });
 
-const ALLOWED_NON_AUDIO_TYPES = new Set(["application/ogg", "application/octet-stream"]);
+const ALLOWED_NON_AUDIO_TYPES = new Set([
+  "application/ogg",
+  "application/octet-stream",
+  "video/webm",
+  "video/ogg",
+]);
+
+const ALLOWED_AUDIO_EXTENSIONS = new Set([
+  "mp3",
+  "m4a",
+  "aac",
+  "wav",
+  "ogg",
+  "oga",
+  "opus",
+  "flac",
+  "weba",
+  "webm",
+]);
 
 export class AudioEngine extends EventTarget {
   constructor(audio) {
@@ -31,6 +49,7 @@ export class AudioEngine extends EventTarget {
     this.status = STATUS.EMPTY;
     this.errorMessage = "";
     this.replacing = false;
+    this.loadToken = 0;
     this.disposed = false;
 
     this.boundHandlers = {
@@ -91,14 +110,24 @@ export class AudioEngine extends EventTarget {
     }
 
     const normalizedType = file.type.toLowerCase();
+    const extension = getFileExtension(file.name);
+    const hasAllowedExtension = ALLOWED_AUDIO_EXTENSIONS.has(extension);
 
     if (
       normalizedType &&
       !normalizedType.startsWith("audio/") &&
-      !ALLOWED_NON_AUDIO_TYPES.has(normalizedType)
+      !ALLOWED_NON_AUDIO_TYPES.has(normalizedType) &&
+      !hasAllowedExtension
     ) {
       this.#emitFileError(
         "File yang dipilih bukan tipe audio yang dikenali. Pilih file audio dari perangkat.",
+      );
+      return false;
+    }
+
+    if (!normalizedType && file.name && extension && !hasAllowedExtension) {
+      this.#emitFileError(
+        "Ekstensi file tidak dikenali sebagai audio. Pilih file MP3, WAV, M4A, OGG, FLAC, atau WebM.",
       );
       return false;
     }
@@ -114,8 +143,11 @@ export class AudioEngine extends EventTarget {
 
     const previousUrl = this.objectUrl;
 
+    this.loadToken += 1;
     this.replacing = true;
-    this.audio.pause();
+    if (!this.audio.paused) {
+      this.audio.pause();
+    }
     this.currentFile = {
       name: file.name || "Audio tanpa nama",
       size: file.size,
@@ -139,17 +171,23 @@ export class AudioEngine extends EventTarget {
     return true;
   }
 
-  async play() {
+  async play({ allowLoading = false } = {}) {
     if (!this.hasFile || this.disposed) {
       return false;
     }
 
-    if (this.status === STATUS.LOADING) {
+    if (this.status === STATUS.LOADING && !allowLoading) {
       return false;
     }
 
+    const token = this.loadToken;
+
     try {
       const graphReady = await this.#ensureAudioGraph();
+
+      if (this.disposed || token !== this.loadToken) {
+        return false;
+      }
 
       if (!graphReady && this.sourceNode) {
         throw new Error(
@@ -161,14 +199,24 @@ export class AudioEngine extends EventTarget {
         this.audio.currentTime = 0;
       }
 
+      this.replacing = false;
       await this.audio.play();
       return true;
     } catch (error) {
-      if (error?.name === "AbortError") {
+      if (this.disposed || token !== this.loadToken || error?.name === "AbortError") {
         return false;
       }
 
       const message = this.#playbackErrorMessage(error);
+
+      if (error?.name === "NotAllowedError") {
+        if (this.status === STATUS.LOADING && this.audio.readyState >= 1) {
+          this.#setStatus(STATUS.READY);
+        }
+        this.#emitPlaybackBlocked(message);
+        return false;
+      }
+
       this.#setStatus(STATUS.ERROR, message);
       return false;
     }
@@ -191,6 +239,9 @@ export class AudioEngine extends EventTarget {
 
     try {
       this.audio.currentTime = nextTime;
+      if (this.status === STATUS.ENDED && nextTime < duration) {
+        this.#setStatus(STATUS.PAUSED);
+      }
       this.#emitTimeUpdate();
     } catch {
       this.#emitFileError("Posisi audio tidak dapat diubah untuk file ini.");
@@ -469,6 +520,14 @@ export class AudioEngine extends EventTarget {
     );
   }
 
+  #emitPlaybackBlocked(message) {
+    this.dispatchEvent(
+      new CustomEvent("playbackblocked", {
+        detail: { message },
+      }),
+    );
+  }
+
   dispose() {
     if (this.disposed) {
       return;
@@ -506,4 +565,17 @@ export class AudioEngine extends EventTarget {
     this.context = null;
     this.currentFile = null;
   }
+}
+
+function getFileExtension(filename) {
+  if (typeof filename !== "string") {
+    return "";
+  }
+
+  const lastDot = filename.lastIndexOf(".");
+  if (lastDot < 0 || lastDot === filename.length - 1) {
+    return "";
+  }
+
+  return filename.slice(lastDot + 1).toLowerCase();
 }

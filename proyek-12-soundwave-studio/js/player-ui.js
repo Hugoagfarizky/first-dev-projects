@@ -1,3 +1,5 @@
+import { createDemoAudioFile } from "./demo-synth.js";
+
 const STORAGE_KEYS = {
   mode: "soundwaveStudioMode",
   volume: "soundwaveStudioVolume",
@@ -33,6 +35,8 @@ const MODE_CANVAS_LABELS = {
   waveform: "Visualisasi bentuk gelombang audio real-time",
 };
 
+const SEEK_STEP_SECONDS = 5;
+
 export class PlayerUI {
   constructor({ engine, visualizer, elements }) {
     this.engine = engine;
@@ -45,6 +49,8 @@ export class PlayerUI {
     this.analysisAvailable = false;
     this.graphAttempted = false;
     this.analysisReason = "";
+    this.demoFile = null;
+    this.dragDepth = 0;
 
     this.bindEngineEvents();
     this.bindControls();
@@ -112,7 +118,11 @@ export class PlayerUI {
 
     this.handleFileError = (event) => {
       this.showError(event.detail.message);
-      this.announce("File audio tidak dapat digunakan.");
+    };
+
+    this.handlePlaybackBlocked = (event) => {
+      this.showError(event.detail.message);
+      this.updateTransport();
     };
 
     this.engine.addEventListener("statuschange", this.handleStatusChange);
@@ -121,12 +131,17 @@ export class PlayerUI {
     this.engine.addEventListener("durationchange", this.handleDurationChange);
     this.engine.addEventListener("graphchange", this.handleGraphChange);
     this.engine.addEventListener("fileerror", this.handleFileError);
+    this.engine.addEventListener("playbackblocked", this.handlePlaybackBlocked);
   }
 
   bindControls() {
     this.handleChooseClick = () => {
       this.elements.fileInput.value = "";
       this.elements.fileInput.click();
+    };
+
+    this.handleDemoClick = () => {
+      this.playDemoTone();
     };
 
     this.handleFileInput = () => {
@@ -141,6 +156,10 @@ export class PlayerUI {
 
     this.handlePlayClick = () => {
       this.togglePlayback();
+    };
+
+    this.handleErrorClose = () => {
+      this.clearError();
     };
 
     this.handleSeekInput = () => {
@@ -197,10 +216,7 @@ export class PlayerUI {
     };
 
     this.handleMuteClick = () => {
-      const muted = this.engine.setMuted(!this.engine.audio.muted);
-
-      this.updateVolumeUI();
-      this.announce(muted ? "Audio dibisukan." : "Audio dinyalakan.");
+      this.toggleMute();
     };
 
     this.handleModeClick = (event) => {
@@ -209,34 +225,140 @@ export class PlayerUI {
       this.applyMode(mode, { persist: true, announce: true });
     };
 
-    this.handleKeyDown = (event) => {
-      if (
-        event.code !== "Space" ||
-        event.repeat ||
-        this.isInteractiveTarget(event.target) ||
-        !["ready", "playing", "paused", "ended"].includes(this.engine.status)
-      ) {
+    this.handleDragEnter = (event) => {
+      if (!hasDraggedFiles(event.dataTransfer)) {
         return;
       }
 
       event.preventDefault();
-      this.togglePlayback();
+      this.dragDepth += 1;
+      this.elements.stage.dataset.dragActive = "true";
+    };
+
+    this.handleDragOver = (event) => {
+      if (!hasDraggedFiles(event.dataTransfer)) {
+        return;
+      }
+
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    };
+
+    this.handleDragLeave = (event) => {
+      if (!hasDraggedFiles(event.dataTransfer) && this.dragDepth === 0) {
+        return;
+      }
+
+      this.dragDepth = Math.max(0, this.dragDepth - 1);
+      if (this.dragDepth === 0) {
+        this.elements.stage.dataset.dragActive = "false";
+      }
+    };
+
+    this.handleDrop = (event) => {
+      if (!hasDraggedFiles(event.dataTransfer)) {
+        return;
+      }
+
+      event.preventDefault();
+      this.dragDepth = 0;
+      this.elements.stage.dataset.dragActive = "false";
+
+      const file = event.dataTransfer?.files?.[0];
+      if (file) {
+        this.engine.loadFile(file);
+      }
+    };
+
+    this.handleKeyDown = (event) => {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        this.isInteractiveTarget(event.target)
+      ) {
+        return;
+      }
+
+      const canControlTrack =
+        this.engine.hasFile &&
+        ["ready", "playing", "paused", "ended"].includes(this.engine.status);
+
+      if (event.code === "Space" && !event.repeat && canControlTrack) {
+        event.preventDefault();
+        this.togglePlayback();
+        return;
+      }
+
+      if (
+        (event.code === "ArrowLeft" || event.code === "ArrowRight") &&
+        canControlTrack &&
+        Number.isFinite(this.engine.duration)
+      ) {
+        event.preventDefault();
+        const delta = event.code === "ArrowRight" ? SEEK_STEP_SECONDS : -SEEK_STEP_SECONDS;
+        this.engine.seek(this.engine.currentTime + delta);
+        return;
+      }
+
+      if (event.code === "KeyM" && !event.repeat) {
+        event.preventDefault();
+        this.toggleMute();
+        return;
+      }
+
+      if (event.code === "KeyV" && !event.repeat) {
+        event.preventDefault();
+        const nextMode = this.visualizer.mode === "spectrum" ? "waveform" : "spectrum";
+        this.applyMode(nextMode, { persist: true, announce: true });
+      }
     };
 
     this.elements.chooseButton.addEventListener("click", this.handleChooseClick);
+    this.elements.stageChooseButton.addEventListener("click", this.handleChooseClick);
+    this.elements.demoButton.addEventListener("click", this.handleDemoClick);
+    this.elements.stageDemoButton.addEventListener("click", this.handleDemoClick);
     this.elements.fileInput.addEventListener("change", this.handleFileInput);
     this.elements.playButton.addEventListener("click", this.handlePlayClick);
+    this.elements.fileErrorClose.addEventListener("click", this.handleErrorClose);
     this.elements.seekInput.addEventListener("input", this.handleSeekInput);
     this.elements.seekInput.addEventListener("change", this.handleSeekChange);
     this.elements.seekInput.addEventListener("pointercancel", this.handleSeekCancel);
+    this.elements.seekInput.addEventListener("blur", this.handleSeekCancel);
     this.elements.volumeInput.addEventListener("input", this.handleVolumeInput);
     this.elements.muteButton.addEventListener("click", this.handleMuteClick);
+
+    this.elements.studio.addEventListener("dragenter", this.handleDragEnter);
+    this.elements.studio.addEventListener("dragover", this.handleDragOver);
+    this.elements.studio.addEventListener("dragleave", this.handleDragLeave);
+    this.elements.studio.addEventListener("drop", this.handleDrop);
 
     for (const button of this.elements.modeButtons) {
       button.addEventListener("click", this.handleModeClick);
     }
 
     document.addEventListener("keydown", this.handleKeyDown);
+  }
+
+  async playDemoTone() {
+    if (this.startingPlayback) {
+      return;
+    }
+
+    if (!this.demoFile) {
+      this.demoFile = createDemoAudioFile();
+    }
+
+    const loaded = this.engine.loadFile(this.demoFile);
+    if (!loaded) {
+      return;
+    }
+
+    this.startingPlayback = true;
+    this.updateTransport();
+    await this.engine.play({ allowLoading: true });
+    this.startingPlayback = false;
+    this.updateTransport();
   }
 
   async togglePlayback() {
@@ -253,11 +375,19 @@ export class PlayerUI {
       return;
     }
 
+    this.clearError();
     this.startingPlayback = true;
     this.updateTransport();
     await this.engine.play();
     this.startingPlayback = false;
     this.updateTransport();
+  }
+
+  toggleMute() {
+    const muted = this.engine.setMuted(!this.engine.audio.muted);
+
+    this.updateVolumeUI();
+    this.announce(muted ? "Audio dibisukan." : "Audio dinyalakan.");
   }
 
   updateStatus(status, message) {
@@ -277,7 +407,7 @@ export class PlayerUI {
       this.visualizer.reset();
       this.visualizer.setState("error");
       this.showError(message || "Audio gagal dimuat atau diputar.");
-    } else {
+    } else if (status === "playing") {
       this.clearError();
     }
 
@@ -313,10 +443,13 @@ export class PlayerUI {
   }
 
   updateFileUI(file) {
+    this.elements.studio.dataset.hasFile = String(Boolean(file));
+
     if (!file) {
       this.elements.fileName.textContent = "Belum ada file";
       this.elements.fileName.removeAttribute("title");
-      this.elements.fileMeta.textContent = "Pilih file audio dari perangkat ini";
+      this.elements.fileMeta.textContent =
+        "Pilih file dari perangkat, seret ke stage, atau coba nada uji";
       this.elements.chooseLabel.textContent = "Pilih audio";
       return;
     }
@@ -353,13 +486,20 @@ export class PlayerUI {
   updateDuration(duration = this.engine.duration) {
     const hasDuration = Number.isFinite(duration) && duration > 0;
 
-    this.elements.durationTime.textContent = hasDuration ? this.formatTime(duration) : "0:00";
+    this.elements.durationTime.textContent = hasDuration
+      ? this.formatTime(duration)
+      : this.engine.hasFile && this.engine.status !== "loading"
+        ? "—"
+        : "0:00";
     this.updateTransport();
 
     if (!hasDuration) {
       this.elements.seekInput.value = "0";
       this.elements.seekInput.style.setProperty("--range-progress", "0%");
-      this.elements.seekInput.setAttribute("aria-valuetext", "0:00 dari 0:00");
+      this.elements.seekInput.setAttribute(
+        "aria-valuetext",
+        this.engine.hasFile ? "Durasi tidak tersedia" : "0:00 dari 0:00",
+      );
     }
   }
 
@@ -376,7 +516,9 @@ export class PlayerUI {
     );
     this.elements.seekInput.setAttribute(
       "aria-valuetext",
-      `${this.formatTime(safeCurrent)} dari ${hasDuration ? this.formatTime(duration) : "0:00"}`,
+      hasDuration
+        ? `${this.formatTime(safeCurrent)} dari ${this.formatTime(duration)}`
+        : this.formatTime(safeCurrent),
     );
 
     if (hasDuration) {
@@ -429,6 +571,8 @@ export class PlayerUI {
     const badgeText = this.elements.visualizerStateText;
     const message = this.elements.stageMessage;
     const messageText = this.elements.stageMessageText;
+    const actions = this.elements.stageActions;
+    const hint = this.elements.stageMessageHint;
     const analysisUnavailable =
       this.graphAttempted && !this.analysisAvailable && ["playing", "paused"].includes(status);
     const graphUnavailable = this.graphAttempted && !this.analysisAvailable;
@@ -438,13 +582,13 @@ export class PlayerUI {
     badge.dataset.state = status;
 
     if (status === "empty") {
-      nextMessage = "Pilih file audio lokal untuk mulai.";
+      nextMessage = "Pilih file audio lokal atau putar nada uji bawaan untuk melihat spektrum.";
     } else if (status === "loading") {
       nextMessage = "Membaca metadata audio...";
     } else if (status === "ready") {
       nextMessage = "Audio siap. Tekan Putar untuk memulai visualisasi.";
     } else if (status === "error") {
-      nextMessage = "Audio tidak dapat divisualisasikan. Pilih file lain.";
+      nextMessage = "Audio tidak dapat divisualisasikan. Pilih file lain atau coba nada uji.";
     } else if (analysisUnavailable) {
       nextMessage =
         this.analysisReason ||
@@ -456,6 +600,10 @@ export class PlayerUI {
     } else {
       badgeText.textContent = STAGE_LABELS[status] ?? STAGE_LABELS.empty;
     }
+
+    const showStageActions = status === "empty" || status === "error";
+    actions.hidden = !showStageActions;
+    hint.hidden = !showStageActions;
 
     messageText.textContent = nextMessage;
     message.hidden = !nextMessage;
@@ -498,12 +646,12 @@ export class PlayerUI {
   }
 
   showError(message) {
-    this.elements.fileError.textContent = message;
+    this.elements.fileErrorText.textContent = message;
     this.elements.fileError.hidden = false;
   }
 
   clearError() {
-    this.elements.fileError.textContent = "";
+    this.elements.fileErrorText.textContent = "";
     this.elements.fileError.hidden = true;
   }
 
@@ -618,15 +766,26 @@ export class PlayerUI {
     this.engine.removeEventListener("durationchange", this.handleDurationChange);
     this.engine.removeEventListener("graphchange", this.handleGraphChange);
     this.engine.removeEventListener("fileerror", this.handleFileError);
+    this.engine.removeEventListener("playbackblocked", this.handlePlaybackBlocked);
 
     this.elements.chooseButton.removeEventListener("click", this.handleChooseClick);
+    this.elements.stageChooseButton.removeEventListener("click", this.handleChooseClick);
+    this.elements.demoButton.removeEventListener("click", this.handleDemoClick);
+    this.elements.stageDemoButton.removeEventListener("click", this.handleDemoClick);
     this.elements.fileInput.removeEventListener("change", this.handleFileInput);
     this.elements.playButton.removeEventListener("click", this.handlePlayClick);
+    this.elements.fileErrorClose.removeEventListener("click", this.handleErrorClose);
     this.elements.seekInput.removeEventListener("input", this.handleSeekInput);
     this.elements.seekInput.removeEventListener("change", this.handleSeekChange);
     this.elements.seekInput.removeEventListener("pointercancel", this.handleSeekCancel);
+    this.elements.seekInput.removeEventListener("blur", this.handleSeekCancel);
     this.elements.volumeInput.removeEventListener("input", this.handleVolumeInput);
     this.elements.muteButton.removeEventListener("click", this.handleMuteClick);
+
+    this.elements.studio.removeEventListener("dragenter", this.handleDragEnter);
+    this.elements.studio.removeEventListener("dragover", this.handleDragOver);
+    this.elements.studio.removeEventListener("dragleave", this.handleDragLeave);
+    this.elements.studio.removeEventListener("drop", this.handleDrop);
 
     for (const button of this.elements.modeButtons) {
       button.removeEventListener("click", this.handleModeClick);
@@ -634,4 +793,12 @@ export class PlayerUI {
 
     document.removeEventListener("keydown", this.handleKeyDown);
   }
+}
+
+function hasDraggedFiles(dataTransfer) {
+  if (!dataTransfer?.types) {
+    return false;
+  }
+
+  return Array.from(dataTransfer.types).includes("Files");
 }

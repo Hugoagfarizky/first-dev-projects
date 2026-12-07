@@ -1,18 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Soundwave Studio</title>
-  <defs>
-    <linearGradient id="wave" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#67f1ff" />
-      <stop offset="1" stop-color="#aa8cff" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="#070a13" />
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#26314f" />
-  <path
-    d="M12 32h5m5-12v24m7-31v38m7-27v16m7-21v26m7-14v2"
-    fill="none"
-    stroke="url(#wave)"
-    stroke-linecap="round"
-    stroke-width="4"
-  />
+  <rect width="64" height="64" rx="12" fill="#07090e" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="10.5" fill="none" stroke="#1e2738" stroke-width="1.5" />
+  <line x1="12" y1="36" x2="12" y2="28" stroke="#22d3ee" stroke-linecap="round" stroke-width="4" />
+  <line x1="20" y1="44" x2="20" y2="20" stroke="#22d3ee" stroke-linecap="round" stroke-width="4" />
+  <line x1="28" y1="50" x2="28" y2="14" stroke="#34d399" stroke-linecap="round" stroke-width="4" />
+  <line x1="36" y1="42" x2="36" y2="22" stroke="#34d399" stroke-linecap="round" stroke-width="4" />
+  <line x1="44" y1="46" x2="44" y2="18" stroke="#fbbf24" stroke-linecap="round" stroke-width="4" />
+  <line x1="52" y1="37" x2="52" y2="27" stroke="#fbbf24" stroke-linecap="round" stroke-width="4" />
 </svg>

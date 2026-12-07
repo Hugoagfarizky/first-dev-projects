@@ -2,6 +2,8 @@ const MODES = new Set(["spectrum", "waveform"]);
 const MIN_FREQUENCY = 40;
 const MAX_FREQUENCY = 14000;
 const LEVEL_INTERVAL_MS = 100;
+const REDUCED_MOTION_INTERVAL_MS = 84;
+const PEAK_HOLD_DURATION_MS = 180;
 
 const BANDS = [
   { key: "low", min: 40, max: 250 },
@@ -31,6 +33,8 @@ export class AudioVisualizer {
     this.frequencyData = null;
     this.timeData = null;
     this.barValues = [];
+    this.peakValues = [];
+    this.peakHoldUntil = [];
     this.hasData = false;
     this.width = 0;
     this.height = 0;
@@ -39,8 +43,12 @@ export class AudioVisualizer {
     this.rafId = null;
     this.resizeFrame = null;
     this.lastLevelUpdate = 0;
+    this.lastReducedFrame = 0;
+    this.theme = this.readThemeColors();
     this.backgroundGradient = null;
-    this.barGradient = null;
+    this.lowBarGradient = null;
+    this.midBarGradient = null;
+    this.highBarGradient = null;
     this.waveGradient = null;
     this.resizeObserver = null;
 
@@ -61,6 +69,26 @@ export class AudioVisualizer {
     document.addEventListener("visibilitychange", this.handleVisibility);
   }
 
+  readThemeColors() {
+    const styleTarget = this.stage ?? document.documentElement;
+    const styles = window.getComputedStyle(styleTarget);
+    const readVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+
+    return {
+      wellTop: readVar("--stage-top", "#080b12"),
+      wellBottom: readVar("--stage-bottom", "#04060a"),
+      gridMajor: readVar("--canvas-grid-major", "rgba(148, 163, 184, 0.09)"),
+      gridMinor: readVar("--canvas-grid-minor", "rgba(148, 163, 184, 0.045)"),
+      axisLine: readVar("--canvas-axis", "rgba(148, 163, 184, 0.24)"),
+      labelText: readVar("--canvas-label", "rgba(184, 196, 217, 0.78)"),
+      bandLow: readVar("--band-low", "#22d3ee"),
+      bandMid: readVar("--band-mid", "#34d399"),
+      bandHigh: readVar("--band-high", "#fbbf24"),
+      peakCap: readVar("--peak-cap", "#e2e8f0"),
+      accent: readVar("--accent", "#22d3ee"),
+    };
+  }
+
   setAnalyser(analyser) {
     this.analyser = analyser ?? null;
 
@@ -68,6 +96,8 @@ export class AudioVisualizer {
       this.frequencyData = new Uint8Array(this.analyser.frequencyBinCount);
       this.timeData = new Uint8Array(this.analyser.fftSize);
       this.barValues = [];
+      this.peakValues = [];
+      this.peakHoldUntil = [];
       this.hasData = false;
 
       if (this.state === "playing") {
@@ -77,6 +107,8 @@ export class AudioVisualizer {
       this.frequencyData = null;
       this.timeData = null;
       this.barValues = [];
+      this.peakValues = [];
+      this.peakHoldUntil = [];
       this.hasData = false;
       this.stop();
       this.renderSnapshot();
@@ -89,8 +121,6 @@ export class AudioVisualizer {
     }
 
     this.mode = mode;
-    this.hasData = false;
-    this.barValues = [];
 
     if (!this.active) {
       this.renderSnapshot();
@@ -119,6 +149,7 @@ export class AudioVisualizer {
 
   setReducedMotion(reducedMotion) {
     this.reducedMotion = Boolean(reducedMotion);
+    this.lastReducedFrame = 0;
     this.renderSnapshot();
   }
 
@@ -126,7 +157,10 @@ export class AudioVisualizer {
     this.stop();
     this.hasData = false;
     this.barValues = [];
+    this.peakValues = [];
+    this.peakHoldUntil = [];
     this.lastLevelUpdate = 0;
+    this.lastReducedFrame = 0;
 
     if (this.frequencyData) {
       this.frequencyData.fill(0);
@@ -154,6 +188,7 @@ export class AudioVisualizer {
 
     this.active = true;
     this.lastLevelUpdate = 0;
+    this.lastReducedFrame = 0;
     this.rafId = requestAnimationFrame(this.loopBound);
   }
 
@@ -176,8 +211,18 @@ export class AudioVisualizer {
       return;
     }
 
+    if (
+      this.reducedMotion &&
+      this.lastReducedFrame > 0 &&
+      timestamp - this.lastReducedFrame < REDUCED_MOTION_INTERVAL_MS
+    ) {
+      this.rafId = requestAnimationFrame(this.loopBound);
+      return;
+    }
+
+    this.lastReducedFrame = timestamp;
     this.readAnalyserData(timestamp);
-    this.drawFrame();
+    this.drawFrame(timestamp);
 
     this.rafId = requestAnimationFrame(this.loopBound);
   }
@@ -187,20 +232,13 @@ export class AudioVisualizer {
       return;
     }
 
-    if (this.mode === "waveform") {
-      this.analyser.getByteTimeDomainData(this.timeData);
-    } else {
-      this.analyser.getByteFrequencyData(this.frequencyData);
-    }
+    this.analyser.getByteFrequencyData(this.frequencyData);
+    this.analyser.getByteTimeDomainData(this.timeData);
 
     if (
       timestamp - this.lastLevelUpdate >= LEVEL_INTERVAL_MS ||
       this.lastLevelUpdate === 0
     ) {
-      if (this.mode !== "spectrum") {
-        this.analyser.getByteFrequencyData(this.frequencyData);
-      }
-
       this.onLevels(this.computeLevels());
       this.lastLevelUpdate = timestamp;
     }
@@ -238,11 +276,11 @@ export class AudioVisualizer {
     return levels;
   }
 
-  drawFrame() {
+  drawFrame(timestamp = performance.now()) {
     this.drawBackground();
 
     if (this.mode === "spectrum") {
-      this.drawSpectrum();
+      this.drawSpectrum(timestamp);
     } else {
       this.drawWaveform();
     }
@@ -253,24 +291,18 @@ export class AudioVisualizer {
       return;
     }
 
-    this.drawBackground();
-
-    if (this.mode === "spectrum") {
-      this.drawSpectrum();
-    } else {
-      this.drawWaveform();
-    }
+    this.drawFrame(performance.now());
   }
 
   drawBackground() {
-    const { context, width, height } = this;
+    const { context, width, height, theme } = this;
 
     context.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    context.fillStyle = this.backgroundGradient ?? "#03050c";
+    context.fillStyle = this.backgroundGradient ?? theme.wellBottom;
     context.fillRect(0, 0, width, height);
 
     context.save();
-    context.strokeStyle = "rgba(141, 165, 255, 0.075)";
+    context.strokeStyle = theme.gridMajor;
     context.lineWidth = 1;
 
     for (let index = 1; index < 4; index += 1) {
@@ -282,7 +314,7 @@ export class AudioVisualizer {
       context.stroke();
     }
 
-    context.strokeStyle = "rgba(141, 165, 255, 0.04)";
+    context.strokeStyle = theme.gridMinor;
 
     for (let index = 1; index < 6; index += 1) {
       const x = Math.round((width / 6) * index) + 0.5;
@@ -296,45 +328,49 @@ export class AudioVisualizer {
     context.restore();
   }
 
-  drawSpectrum() {
-    const { context, width, height } = this;
+  drawSpectrum(timestamp = performance.now()) {
+    const { context, width, height, theme } = this;
 
     if (width < 1 || height < 1) {
       return;
     }
 
-    const left = width < 520 ? 10 : 18;
-    const right = width < 520 ? 10 : 18;
-    const top = width < 520 ? 24 : 32;
-    const bottom = height - (width < 520 ? 22 : 28);
+    const compact = width < 520;
+    const left = compact ? 12 : 18;
+    const right = compact ? 12 : 18;
+    const top = compact ? 28 : 34;
+    const bottom = height - (compact ? 24 : 30);
     const plotWidth = Math.max(1, width - left - right);
     const plotHeight = Math.max(1, bottom - top);
-    const count = Math.max(36, Math.min(92, Math.floor(plotWidth / (width < 520 ? 6 : 9))));
+    const count = Math.max(36, Math.min(92, Math.floor(plotWidth / (compact ? 6 : 9))));
     const gap = count > 72 ? 2 : 3;
     const barWidth = Math.max(1.5, (plotWidth - gap * (count - 1)) / count);
+    const topRadius = Math.min(2, barWidth / 2);
 
     if (this.barValues.length !== count) {
       this.barValues = new Array(count).fill(0);
+      this.peakValues = new Array(count).fill(0);
+      this.peakHoldUntil = new Array(count).fill(0);
     }
-
-    context.save();
-    context.fillStyle = this.barGradient;
-    context.shadowColor = "rgba(95, 231, 255, 0.25)";
-    context.shadowBlur = this.reducedMotion ? 0 : 10;
 
     const nyquist = this.analyser?.context.sampleRate
       ? this.analyser.context.sampleRate / 2
       : 24000;
     const maximum = Math.min(nyquist, MAX_FREQUENCY);
     const binCount = this.frequencyData?.length ?? 1;
+    const isFrozen = !this.active;
+    const peakDecay = this.reducedMotion ? 0.012 : 0.009;
+
+    context.save();
 
     for (let index = 0; index < count; index += 1) {
+      const hzStart = MIN_FREQUENCY * Math.pow(maximum / MIN_FREQUENCY, index / count);
+      const hzEnd = MIN_FREQUENCY * Math.pow(maximum / MIN_FREQUENCY, (index + 1) / count);
+      const hzMid = Math.sqrt(hzStart * hzEnd);
+
       let target = 0;
 
       if (this.frequencyData && this.hasData) {
-        const hzStart = MIN_FREQUENCY * Math.pow(maximum / MIN_FREQUENCY, index / count);
-        const hzEnd =
-          MIN_FREQUENCY * Math.pow(maximum / MIN_FREQUENCY, (index + 1) / count);
         const binStart = Math.max(0, Math.floor((hzStart / nyquist) * binCount));
         const binEnd = Math.min(
           binCount,
@@ -350,35 +386,60 @@ export class AudioVisualizer {
       }
 
       const previous = this.barValues[index] ?? 0;
-      const easing = this.reducedMotion ? 1 : target > previous ? 0.58 : 0.16;
-      const value = previous + (target - previous) * easing;
+      const value = isFrozen
+        ? this.hasData
+          ? Math.max(previous, target)
+          : 0
+        : previous +
+          (target - previous) *
+            (this.reducedMotion ? 0.22 : target > previous ? 0.58 : 0.18);
 
       this.barValues[index] = value;
 
-      const visibleValue = Math.pow(Math.max(0, Math.min(1, value)), 0.82);
+      const visibleValue = Math.pow(Math.max(0, Math.min(1, value)), 0.84);
       const barHeight = Math.max(0, visibleValue * plotHeight);
       const x = left + index * (barWidth + gap);
       const y = bottom - barHeight;
 
+      if (visibleValue >= this.peakValues[index]) {
+        this.peakValues[index] = visibleValue;
+        this.peakHoldUntil[index] = timestamp + PEAK_HOLD_DURATION_MS;
+      } else if (!isFrozen && timestamp >= this.peakHoldUntil[index]) {
+        this.peakValues[index] = Math.max(visibleValue, this.peakValues[index] - peakDecay);
+      }
+
       if (barHeight > 0.5) {
+        context.fillStyle =
+          hzMid < 250
+            ? this.lowBarGradient
+            : hzMid < 2000
+              ? this.midBarGradient
+              : this.highBarGradient;
         context.beginPath();
-        context.roundRect(x, y, barWidth, barHeight, Math.min(3, barWidth / 2));
+        context.roundRect(x, y, barWidth, barHeight, [topRadius, topRadius, 0, 0]);
         context.fill();
+      }
+
+      const peakHeight = this.peakValues[index] * plotHeight;
+      if (peakHeight > 2 && this.hasData) {
+        const peakY = Math.max(top, Math.round(bottom - peakHeight) - 2);
+        context.fillStyle = theme.peakCap;
+        context.fillRect(x, peakY, barWidth, 2);
       }
     }
 
     context.restore();
 
     context.save();
-    context.strokeStyle = "rgba(141, 165, 255, 0.2)";
+    context.strokeStyle = theme.axisLine;
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(left, bottom + 0.5);
     context.lineTo(width - right, bottom + 0.5);
     context.stroke();
 
-    context.fillStyle = "rgba(168, 182, 216, 0.64)";
-    context.font = `${width < 520 ? 8 : 9}px "Cascadia Mono", Consolas, monospace`;
+    context.fillStyle = theme.labelText;
+    context.font = `${compact ? 10 : 11}px "Cascadia Mono", Consolas, monospace`;
     context.textBaseline = "top";
 
     const labels = [
@@ -402,47 +463,63 @@ export class AudioVisualizer {
     }
 
     context.textAlign = "left";
-    context.fillText("Hz", left, 10);
+    context.fillText("Hz", left, 11);
     context.restore();
   }
 
   drawWaveform() {
-    const { context, width, height } = this;
+    const { context, width, height, theme } = this;
 
     if (width < 1 || height < 1) {
       return;
     }
 
-    const left = width < 520 ? 10 : 18;
-    const right = width < 520 ? 10 : 18;
-    const top = width < 520 ? 24 : 32;
-    const bottom = height - (width < 520 ? 24 : 30);
-    const plotWidth = Math.max(1, width - left - right);
+    const compact = width < 520;
+    const left = compact ? 12 : 18;
+    const right = compact ? 12 : 18;
+    const top = compact ? 28 : 34;
+    const bottom = height - (compact ? 24 : 30);
+    const labelGutter = compact ? 22 : 26;
+    const waveLeft = left + labelGutter;
+    const plotWidth = Math.max(1, width - waveLeft - right);
     const plotHeight = Math.max(1, bottom - top);
     const center = top + plotHeight / 2;
-    const amplitude = plotHeight * 0.46;
+    const amplitude = plotHeight * 0.45;
 
     context.save();
-    context.strokeStyle = "rgba(141, 165, 255, 0.18)";
+    context.strokeStyle = theme.axisLine;
     context.lineWidth = 1;
     context.setLineDash([4, 6]);
     context.beginPath();
-    context.moveTo(left, center + 0.5);
+    context.moveTo(waveLeft, center + 0.5);
     context.lineTo(width - right, center + 0.5);
     context.stroke();
+    context.restore();
+
+    context.save();
+    context.fillStyle = theme.labelText;
+    context.font = `${compact ? 10 : 11}px "Cascadia Mono", Consolas, monospace`;
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText("+1", left, top + 6);
+    context.fillText("0", left, center);
+    context.fillText("−1", left, bottom - 6);
     context.restore();
 
     if (!this.timeData || !this.hasData) {
       return;
     }
 
+    const triggerIndex = findZeroCrossingTrigger(this.timeData);
+    const windowLength = Math.max(1, this.timeData.length - triggerIndex);
+
     context.save();
     context.strokeStyle = this.waveGradient;
-    context.lineWidth = width < 520 ? 1.7 : 2.1;
+    context.lineWidth = compact ? 1.8 : 2.1;
     context.lineJoin = "round";
     context.lineCap = "round";
-    context.shadowColor = "rgba(103, 241, 255, 0.3)";
-    context.shadowBlur = this.reducedMotion ? 0 : 12;
+    context.shadowColor = "rgba(34, 211, 238, 0.24)";
+    context.shadowBlur = this.reducedMotion ? 0 : 8;
     context.beginPath();
 
     const step = width > 760 ? 2 : 1;
@@ -451,29 +528,19 @@ export class AudioVisualizer {
       const ratio = x / plotWidth;
       const dataIndex = Math.min(
         this.timeData.length - 1,
-        Math.floor(ratio * (this.timeData.length - 1)),
+        triggerIndex + Math.floor(ratio * (windowLength - 1)),
       );
       const sample = (this.timeData[dataIndex] - 128) / 128;
       const y = center + sample * amplitude;
 
       if (x === 0) {
-        context.moveTo(left, y);
+        context.moveTo(waveLeft, y);
       } else {
-        context.lineTo(left + x, y);
+        context.lineTo(waveLeft + x, y);
       }
     }
 
     context.stroke();
-    context.restore();
-
-    context.save();
-    context.fillStyle = "rgba(168, 182, 216, 0.64)";
-    context.font = `${width < 520 ? 8 : 9}px "Cascadia Mono", Consolas, monospace`;
-    context.textAlign = "right";
-    context.textBaseline = "top";
-    context.fillText("+1", width - right, top - 3);
-    context.fillText("0", width - right, center - 5);
-    context.fillText("−1", width - right, bottom - 9);
     context.restore();
   }
 
@@ -483,6 +550,8 @@ export class AudioVisualizer {
     if (rect.width < 1 || rect.height < 1) {
       return;
     }
+
+    this.theme = this.readThemeColors();
 
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
@@ -502,20 +571,31 @@ export class AudioVisualizer {
     this.dpr = dpr;
     this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    this.backgroundGradient = this.context.createLinearGradient(0, 0, 0, height);
-    this.backgroundGradient.addColorStop(0, "#070b16");
-    this.backgroundGradient.addColorStop(0.55, "#040711");
-    this.backgroundGradient.addColorStop(1, "#02040a");
+    const { theme } = this;
 
-    this.barGradient = this.context.createLinearGradient(0, height * 0.15, 0, height * 0.86);
-    this.barGradient.addColorStop(0, "#7ff7ff");
-    this.barGradient.addColorStop(0.52, "#45d8ee");
-    this.barGradient.addColorStop(1, "#9a7bff");
+    this.backgroundGradient = this.context.createLinearGradient(0, 0, 0, height);
+    this.backgroundGradient.addColorStop(0, theme.wellTop);
+    this.backgroundGradient.addColorStop(1, theme.wellBottom);
+
+    this.lowBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
+    this.lowBarGradient.addColorStop(0, "#67e8f9");
+    this.lowBarGradient.addColorStop(0.45, theme.bandLow);
+    this.lowBarGradient.addColorStop(1, "rgba(34, 211, 238, 0.34)");
+
+    this.midBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
+    this.midBarGradient.addColorStop(0, "#6ee7b7");
+    this.midBarGradient.addColorStop(0.45, theme.bandMid);
+    this.midBarGradient.addColorStop(1, "rgba(52, 211, 153, 0.34)");
+
+    this.highBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
+    this.highBarGradient.addColorStop(0, "#fde68a");
+    this.highBarGradient.addColorStop(0.45, theme.bandHigh);
+    this.highBarGradient.addColorStop(1, "rgba(251, 191, 36, 0.34)");
 
     this.waveGradient = this.context.createLinearGradient(0, 0, width, 0);
-    this.waveGradient.addColorStop(0, "#67f1ff");
-    this.waveGradient.addColorStop(0.62, "#7ee7f8");
-    this.waveGradient.addColorStop(1, "#aa8cff");
+    this.waveGradient.addColorStop(0, theme.bandLow);
+    this.waveGradient.addColorStop(0.55, theme.bandMid);
+    this.waveGradient.addColorStop(1, theme.bandHigh);
 
     if (!this.active) {
       this.renderSnapshot();
@@ -565,4 +645,16 @@ export class AudioVisualizer {
     window.removeEventListener("orientationchange", this.handleResize);
     document.removeEventListener("visibilitychange", this.handleVisibility);
   }
+}
+
+function findZeroCrossingTrigger(timeData) {
+  const searchLimit = Math.floor(timeData.length * 0.5);
+
+  for (let index = 1; index < searchLimit; index += 1) {
+    if (timeData[index - 1] < 128 && timeData[index] >= 128) {
+      return index;
+    }
+  }
+
+  return 0;
 }

@@ -3,24 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#05060d" />
+    <meta name="theme-color" content="#07090e" />
     <meta
       name="description"
-      content="Soundwave Studio adalah pemutar audio lokal dengan visualisasi spektrum dan waveform real-time menggunakan Web Audio API dan Canvas."
+      content="Soundwave Studio adalah pemutar audio lokal dengan visualisasi spektrum frekuensi, peak hold, dan waveform real-time menggunakan Web Audio API dan Canvas."
     />
     <title>Soundwave Studio — Visualizer Audio Lokal</title>
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <a class="skip-link" href="#studio-main">Lewati ke pemutar audio</a>
+
     <div class="page">
       <header class="page__header">
-        <div>
-          <p class="eyebrow">Proyek 12 · Audio Lab</p>
+        <div class="page__title-group">
           <h1>Soundwave Studio</h1>
           <p class="lede">
-            Pemutar audio lokal dengan ruang visualisasi real-time. Pilih file dari perangkat,
-            lalu lihat spektrum frekuensi atau bentuk gelombangnya bergerak mengikuti suara.
+            Pemutar audio lokal dengan visualisasi spektrum dan osiloskop real-time di browser.
           </p>
         </div>
         <div class="brand-mark" aria-hidden="true">
@@ -32,15 +32,12 @@
         </div>
       </header>
 
-      <main class="studio" aria-labelledby="studio-title">
+      <main class="studio" id="studio-main" tabindex="-1" data-has-file="false" aria-labelledby="studio-title">
         <h2 class="visually-hidden" id="studio-title">Pemutar audio dan visualizer</h2>
 
         <section class="visualizer" aria-labelledby="visualizer-title">
           <div class="visualizer__header">
-            <div>
-              <p class="eyebrow">Real-time analyser</p>
-              <h2 id="visualizer-title">Ruang frekuensi</h2>
-            </div>
+            <h2 id="visualizer-title">Ruang frekuensi</h2>
 
             <div class="mode-switch" role="group" aria-label="Mode visualisasi">
               <button
@@ -64,7 +61,7 @@
             </div>
           </div>
 
-          <div class="stage" id="visualizer-stage" data-state="empty">
+          <div class="stage" id="visualizer-stage" data-state="empty" data-drag-active="false">
             <canvas
               id="visualizer-canvas"
               role="img"
@@ -80,16 +77,50 @@
 
             <div class="stage-message" id="stage-message">
               <span class="stage-message__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
                   <path
                     d="M4 14v-4m4 8V6m4 14V4m4 12V8m4 6v-4"
                     stroke="currentColor"
-                    stroke-width="1.7"
+                    stroke-width="1.8"
                     stroke-linecap="round"
                   />
                 </svg>
               </span>
-              <p id="stage-message-text">Pilih file audio lokal untuk mulai.</p>
+              <p class="stage-message__text" id="stage-message-text">
+                Pilih file audio lokal atau putar nada uji bawaan untuk melihat spektrum.
+              </p>
+              <div class="stage-actions" id="stage-actions">
+                <button class="button button--primary" id="stage-choose-button" type="button">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Pilih file audio</span>
+                </button>
+                <button class="button button--secondary" id="stage-demo-button" type="button">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M8 6.5v11l9-5.5-9-5.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Putar Nada Uji (Synth Lokal)</span>
+                </button>
+              </div>
+              <p class="stage-message__hint" id="stage-message-hint">
+                Atau seret file audio ke area ini — diproses 100% di perangkat Anda.
+              </p>
+            </div>
+
+            <div class="stage-drop-overlay" aria-hidden="true">
+              <p>Lepaskan file audio untuk memuat</p>
             </div>
           </div>
 
@@ -129,8 +160,8 @@
           </div>
 
           <p class="visualizer__note">
-            Indikator energi adalah rata-rata magnitudo FFT relatif per rentang frekuensi. Ini
-            bukan pengukuran ilmiah atau equalizer profesional.
+            Indikator energi menampilkan rata-rata magnitudo FFT relatif per pita frekuensi (bukan
+            alat ukur kalibrasi studio).
           </p>
         </section>
 
@@ -141,12 +172,26 @@
             <div class="file-info">
               <p class="file-info__label">File aktif</p>
               <p class="file-info__name" id="file-name">Belum ada file</p>
-              <p class="file-info__meta" id="file-meta">Pilih file audio dari perangkat ini</p>
+              <p class="file-info__meta" id="file-meta">
+                Pilih file dari perangkat, seret ke stage, atau coba nada uji
+              </p>
             </div>
 
             <div class="file-actions">
-              <button class="button button--quiet" id="choose-button" type="button">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <button class="button button--secondary" id="demo-button" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 12h3l2.5-6 4 12 3-8 2 2H21"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Nada Uji (Synth)</span>
+              </button>
+              <button class="button button--secondary" id="choose-button" type="button">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
                   <path
                     d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"
                     stroke="currentColor"
@@ -174,7 +219,7 @@
               <span id="status-text">Belum ada audio</span>
             </p>
             <p class="privacy-note">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
                 <path
                   d="M7 10V8a5 5 0 0 1 10 0v2m-9 0h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"
                   stroke="currentColor"
@@ -186,7 +231,24 @@
             </p>
           </div>
 
-          <p class="file-error" id="file-error" role="alert" hidden></p>
+          <div class="file-error" id="file-error" hidden>
+            <p class="file-error__text" id="file-error-text" role="alert"></p>
+            <button
+              class="file-error__close"
+              id="file-error-close"
+              type="button"
+              aria-label="Tutup pesan error"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                <path
+                  d="m7 7 10 10M17 7 7 17"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
 
           <div class="transport">
             <button
@@ -197,10 +259,10 @@
               disabled
             >
               <span class="play-button__icon" aria-hidden="true">
-                <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22">
+                <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20">
                   <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />
                 </svg>
-                <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22">
+                <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20">
                   <path d="M8 5h3v14H8V5Zm5 0h3v14h-3V5Z" fill="currentColor" />
                 </svg>
               </span>
@@ -212,6 +274,7 @@
                 <span id="current-time">0:00</span>
                 <span id="duration-time">0:00</span>
               </div>
+              <label class="visually-hidden" for="seek-input">Posisi pemutaran</label>
               <input
                 class="range range--seek"
                 id="seek-input"
@@ -220,7 +283,6 @@
                 max="1000"
                 step="1"
                 value="0"
-                aria-label="Posisi pemutaran"
                 aria-valuetext="0:00 dari 0:00"
                 disabled
               />
@@ -236,7 +298,7 @@
                 aria-label="Bisukan audio"
                 aria-pressed="false"
               >
-                <svg class="icon-volume" viewBox="0 0 24 24" width="20" height="20" fill="none">
+                <svg class="icon-volume" viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
                   <path
                     d="M5 10v4h3l4 3V7L8 10H5Zm10.5-2.2a6 6 0 0 1 0 8.4M18 5.5a9.5 9.5 0 0 1 0 13"
                     stroke="currentColor"
@@ -245,7 +307,7 @@
                     stroke-linejoin="round"
                   />
                 </svg>
-                <svg class="icon-muted" viewBox="0 0 24 24" width="20" height="20" fill="none">
+                <svg class="icon-muted" viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
                   <path
                     d="M5 10v4h3l4 3V7L8 10H5Zm10 1 4 4m0-4-4 4"
                     stroke="currentColor"
@@ -264,13 +326,15 @@
                 max="1"
                 step="0.01"
                 value="0.8"
-                aria-label="Volume audio"
                 aria-valuetext="80%"
               />
               <span class="volume__value" id="volume-value">80%</span>
             </div>
 
-            <p class="keyboard-hint">Spasi memutar atau menjeda saat fokus tidak berada di kontrol.</p>
+            <p class="keyboard-hint">
+              <kbd>Spasi</kbd> Putar/Jeda · <kbd>←</kbd>/<kbd>→</kbd> ±5d · <kbd>M</kbd> Bisu ·
+              <kbd>V</kbd> Mode
+            </p>
           </div>
         </section>
 

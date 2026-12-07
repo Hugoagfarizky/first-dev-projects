@@ -6,12 +6,17 @@ const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
 
 const elements = {
   audio: getElement("audio-element"),
+  studio: getElement("studio-main"),
   canvas: getElement("visualizer-canvas"),
   stage: getElement("visualizer-stage"),
   visualizerState: getElement("visualizer-state"),
   visualizerStateText: getElement("visualizer-state-text"),
   stageMessage: getElement("stage-message"),
   stageMessageText: getElement("stage-message-text"),
+  stageActions: getElement("stage-actions"),
+  stageMessageHint: getElement("stage-message-hint"),
+  stageChooseButton: getElement("stage-choose-button"),
+  stageDemoButton: getElement("stage-demo-button"),
   levelLow: getElement("level-low"),
   levelLowBar: getElement("level-low-bar"),
   levelMid: getElement("level-mid"),
@@ -19,6 +24,7 @@ const elements = {
   levelHigh: getElement("level-high"),
   levelHighBar: getElement("level-high-bar"),
   modeButtons: Array.from(document.querySelectorAll(".mode-button")),
+  demoButton: getElement("demo-button"),
   chooseButton: getElement("choose-button"),
   chooseLabel: getElement("choose-label"),
   fileInput: getElement("file-input"),
@@ -27,6 +33,8 @@ const elements = {
   statusPill: getElement("status-pill"),
   statusText: getElement("status-text"),
   fileError: getElement("file-error"),
+  fileErrorText: getElement("file-error-text"),
+  fileErrorClose: getElement("file-error-close"),
   playButton: getElement("play-button"),
   playLabel: getElement("play-label"),
   currentTime: getElement("current-time"),
@@ -104,10 +112,12 @@ function showFatalError(error) {
 
   elements.statusPill.dataset.state = "error";
   elements.statusText.textContent = "Error";
-  elements.fileError.textContent = message;
+  elements.fileErrorText.textContent = message;
   elements.fileError.hidden = false;
   elements.stage.dataset.state = "error";
   elements.stageMessageText.textContent = "Visualizer tidak dapat dimulai di browser ini.";
+  elements.stageActions.hidden = true;
+  elements.stageMessageHint.hidden = true;
   elements.stageMessage.hidden = false;
   elements.playButton.disabled = true;
   elements.seekInput.disabled = true;
