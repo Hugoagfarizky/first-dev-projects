@@ -75,17 +75,17 @@ export class AudioVisualizer {
     const readVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
 
     return {
-      wellTop: readVar("--stage-top", "#080b12"),
-      wellBottom: readVar("--stage-bottom", "#04060a"),
-      gridMajor: readVar("--canvas-grid-major", "rgba(148, 163, 184, 0.09)"),
-      gridMinor: readVar("--canvas-grid-minor", "rgba(148, 163, 184, 0.045)"),
-      axisLine: readVar("--canvas-axis", "rgba(148, 163, 184, 0.24)"),
-      labelText: readVar("--canvas-label", "rgba(184, 196, 217, 0.78)"),
-      bandLow: readVar("--band-low", "#22d3ee"),
-      bandMid: readVar("--band-mid", "#34d399"),
-      bandHigh: readVar("--band-high", "#fbbf24"),
-      peakCap: readVar("--peak-cap", "#e2e8f0"),
-      accent: readVar("--accent", "#22d3ee"),
+      wellTop: readVar("--oled-top", "#13161b"),
+      wellBottom: readVar("--oled-bottom", "#0b0d10"),
+      gridMajor: readVar("--oled-grid-major", "rgba(255, 255, 255, 0.065)"),
+      gridMinor: readVar("--oled-grid-minor", "rgba(255, 255, 255, 0.03)"),
+      axisLine: readVar("--oled-axis", "rgba(255, 255, 255, 0.22)"),
+      labelText: readVar("--oled-label", "rgba(238, 242, 247, 0.74)"),
+      bandLow: readVar("--oled-band-low", "#eef2f7"),
+      bandMid: readVar("--oled-band-mid", "#e6a645"),
+      bandHigh: readVar("--oled-band-high", "#eb582d"),
+      peakCap: readVar("--oled-peak", "#ffffff"),
+      waveLine: readVar("--oled-wave", "#eef2f7"),
     };
   }
 
@@ -515,11 +515,11 @@ export class AudioVisualizer {
 
     context.save();
     context.strokeStyle = this.waveGradient;
-    context.lineWidth = compact ? 1.8 : 2.1;
+    context.lineWidth = compact ? 1.8 : 2.0;
     context.lineJoin = "round";
     context.lineCap = "round";
-    context.shadowColor = "rgba(34, 211, 238, 0.24)";
-    context.shadowBlur = this.reducedMotion ? 0 : 8;
+    context.shadowColor = "rgba(244, 239, 230, 0.16)";
+    context.shadowBlur = this.reducedMotion ? 0 : 4;
     context.beginPath();
 
     const step = width > 760 ? 2 : 1;
@@ -578,23 +578,23 @@ export class AudioVisualizer {
     this.backgroundGradient.addColorStop(1, theme.wellBottom);
 
     this.lowBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
-    this.lowBarGradient.addColorStop(0, "#67e8f9");
-    this.lowBarGradient.addColorStop(0.45, theme.bandLow);
-    this.lowBarGradient.addColorStop(1, "rgba(34, 211, 238, 0.34)");
+    this.lowBarGradient.addColorStop(0, theme.bandLow);
+    this.lowBarGradient.addColorStop(0.55, "#d8d2c6");
+    this.lowBarGradient.addColorStop(1, "rgba(240, 235, 225, 0.32)");
 
     this.midBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
-    this.midBarGradient.addColorStop(0, "#6ee7b7");
-    this.midBarGradient.addColorStop(0.45, theme.bandMid);
-    this.midBarGradient.addColorStop(1, "rgba(52, 211, 153, 0.34)");
+    this.midBarGradient.addColorStop(0, "#f2bf76");
+    this.midBarGradient.addColorStop(0.55, theme.bandMid);
+    this.midBarGradient.addColorStop(1, "rgba(229, 164, 76, 0.32)");
 
     this.highBarGradient = this.context.createLinearGradient(0, height * 0.14, 0, height * 0.88);
-    this.highBarGradient.addColorStop(0, "#fde68a");
-    this.highBarGradient.addColorStop(0.45, theme.bandHigh);
-    this.highBarGradient.addColorStop(1, "rgba(251, 191, 36, 0.34)");
+    this.highBarGradient.addColorStop(0, "#f57c56");
+    this.highBarGradient.addColorStop(0.55, theme.bandHigh);
+    this.highBarGradient.addColorStop(1, "rgba(235, 84, 40, 0.32)");
 
     this.waveGradient = this.context.createLinearGradient(0, 0, width, 0);
-    this.waveGradient.addColorStop(0, theme.bandLow);
-    this.waveGradient.addColorStop(0.55, theme.bandMid);
+    this.waveGradient.addColorStop(0, theme.waveLine);
+    this.waveGradient.addColorStop(0.6, theme.bandMid);
     this.waveGradient.addColorStop(1, theme.bandHigh);
 
     if (!this.active) {

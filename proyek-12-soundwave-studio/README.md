@@ -6,7 +6,7 @@ Soundwave Studio is a local audio player with real-time spectrum, peak-hold, and
 
 - **Local file & drag-and-drop** — audio is read from the user's device through a file picker or drag-and-drop onto the studio workspace. No upload, no network request for the audio itself.
 - **Built-in synth test tone** — generates a 14-second 16-bit PCM WAV track in memory (`demo-synth.js`) across low, mid, and high frequency bands with zero external assets.
-- **Real-time spectrum with peak hold** — FFT-based bar visualization colored by frequency band (low cyan, mid emerald, high amber) with crisp peak-hold caps and low/mid/high energy meters.
+- **Real-time spectrum with peak hold** — FFT-based bar visualization colored by frequency band (low warm ivory, mid amber, high signal vermilion) with crisp peak-hold caps and low/mid/high energy meters.
 - **Stabilized waveform** — time-domain oscilloscope view using a rising zero-crossing trigger.
 - **Playback controls** — play/pause, seek, volume, mute, and keyboard shortcuts (`Space`, `←`/`→`, `M`, `V`).
 - **Privacy note** — audio is processed locally and never uploaded.

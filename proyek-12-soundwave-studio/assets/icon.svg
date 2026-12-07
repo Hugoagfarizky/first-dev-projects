@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Soundwave Studio</title>
-  <rect width="64" height="64" rx="12" fill="#07090e" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="10.5" fill="none" stroke="#1e2738" stroke-width="1.5" />
-  <line x1="12" y1="36" x2="12" y2="28" stroke="#22d3ee" stroke-linecap="round" stroke-width="4" />
-  <line x1="20" y1="44" x2="20" y2="20" stroke="#22d3ee" stroke-linecap="round" stroke-width="4" />
-  <line x1="28" y1="50" x2="28" y2="14" stroke="#34d399" stroke-linecap="round" stroke-width="4" />
-  <line x1="36" y1="42" x2="36" y2="22" stroke="#34d399" stroke-linecap="round" stroke-width="4" />
-  <line x1="44" y1="46" x2="44" y2="18" stroke="#fbbf24" stroke-linecap="round" stroke-width="4" />
-  <line x1="52" y1="37" x2="52" y2="27" stroke="#fbbf24" stroke-linecap="round" stroke-width="4" />
+  <rect width="64" height="64" rx="12" fill="#161614" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="10.5" fill="none" stroke="#2e2d29" stroke-width="1.5" />
+  <line x1="12" y1="36" x2="12" y2="28" stroke="#f0ebe1" stroke-linecap="round" stroke-width="4" />
+  <line x1="20" y1="44" x2="20" y2="20" stroke="#f0ebe1" stroke-linecap="round" stroke-width="4" />
+  <line x1="28" y1="50" x2="28" y2="14" stroke="#e5a44c" stroke-linecap="round" stroke-width="4" />
+  <line x1="36" y1="42" x2="36" y2="22" stroke="#e5a44c" stroke-linecap="round" stroke-width="4" />
+  <line x1="44" y1="46" x2="44" y2="18" stroke="#d94418" stroke-linecap="round" stroke-width="4" />
+  <line x1="52" y1="37" x2="52" y2="27" stroke="#d94418" stroke-linecap="round" stroke-width="4" />
 </svg>
