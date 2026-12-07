@@ -1,7 +1,9 @@
 import {
   FILTER_DEFINITIONS,
   FILTER_NAMES,
+  areFiltersDefault,
   formatFilterValue,
+  formatTransformSummary,
   isDefaultState,
 } from './editor-state.js';
 import { getExportFormat, normalizeJpegQuality } from './exporter.js';
@@ -10,6 +12,53 @@ function requiredElement(root, id) {
   const element = root?.getElementById ? root.getElementById(id) : root?.querySelector?.(`#${id}`);
   if (!element) throw new Error(`Elemen kontrol tidak ditemukan: #${id}`);
   return element;
+}
+
+function optionalElement(root, id) {
+  return (root?.getElementById ? root.getElementById(id) : root?.querySelector?.(`#${id}`)) ?? null;
+}
+
+function setButtonLabel(button, text) {
+  const span = button?.querySelector?.('span');
+  if (span) {
+    span.textContent = text;
+  } else if (button) {
+    button.textContent = text;
+  }
+}
+
+function setCssVar(element, name, value) {
+  if (typeof element?.style?.setProperty === 'function') {
+    element.style.setProperty(name, value);
+  }
+}
+
+function syncRangeTrack(input, defaultValue, valueText = '') {
+  if (!input) return;
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const current = Number(input.value);
+  const neutral = Number(defaultValue);
+
+  if (Number.isFinite(min) && Number.isFinite(max) && max > min && Number.isFinite(current)) {
+    const clampedCurrent = Math.min(max, Math.max(min, current));
+    const currentPct = ((clampedCurrent - min) / (max - min)) * 100;
+    let fillStart = 0;
+    let fillEnd = currentPct;
+
+    if (Number.isFinite(neutral) && neutral > min && neutral < max) {
+      const neutralPct = ((neutral - min) / (max - min)) * 100;
+      fillStart = Math.min(neutralPct, currentPct);
+      fillEnd = Math.max(neutralPct, currentPct);
+    }
+
+    setCssVar(input, '--slider-fill-start', `${fillStart.toFixed(2)}%`);
+    setCssVar(input, '--slider-fill-end', `${fillEnd.toFixed(2)}%`);
+  }
+
+  if (valueText) {
+    input.setAttribute?.('aria-valuetext', valueText);
+  }
 }
 
 export function createEditorControls(root = document) {
@@ -21,6 +70,7 @@ export function createEditorControls(root = document) {
     fileInput: requiredElement(root, 'file-input'),
     importButton: requiredElement(root, 'import-button'),
     emptyImportButton: requiredElement(root, 'empty-import-button'),
+    sampleImageButton: optionalElement(root, 'sample-image-button'),
     replaceButton: requiredElement(root, 'replace-button'),
     exportButton: requiredElement(root, 'export-button'),
     emptyState: requiredElement(root, 'empty-state'),
@@ -28,6 +78,7 @@ export function createEditorControls(root = document) {
     canvasScroll: requiredElement(root, 'canvas-scroll'),
     canvasFrame: requiredElement(root, 'canvas-frame'),
     previewCanvas: requiredElement(root, 'preview-canvas'),
+    stageModeBadge: optionalElement(root, 'stage-mode-badge'),
     processingOverlay: requiredElement(root, 'processing-overlay'),
     processingText: requiredElement(root, 'processing-text'),
     dropIndicator: requiredElement(root, 'drop-indicator'),
@@ -39,6 +90,7 @@ export function createEditorControls(root = document) {
     metaDimensions: requiredElement(root, 'meta-dimensions'),
     metaSize: requiredElement(root, 'meta-size'),
     metaOutput: requiredElement(root, 'meta-output'),
+    transformStatus: optionalElement(root, 'transform-status'),
     resetFiltersButton: requiredElement(root, 'reset-filters'),
     resetButton: requiredElement(root, 'reset-button'),
     undoButton: requiredElement(root, 'undo-button'),
@@ -63,13 +115,29 @@ export function createEditorControls(root = document) {
 
   const filterInputs = new Map();
   const filterOutputs = new Map();
+  const filterResetButtons = new Map();
   for (const name of FILTER_NAMES) {
     filterInputs.set(name, requiredElement(root, `filter-${name}`));
     filterOutputs.set(name, requiredElement(root, `value-${name}`));
   }
+  for (const button of root.querySelectorAll?.('[data-reset-filter]') ?? []) {
+    const name = button.dataset?.resetFilter;
+    if (name && FILTER_NAMES.includes(name)) {
+      filterResetButtons.set(name, button);
+    }
+  }
 
   let hasImage = false;
   let errorTimer = null;
+  let errorHovered = false;
+  let errorFocused = false;
+
+  function scheduleErrorDismiss() {
+    clearTimeout(errorTimer);
+    errorTimer = null;
+    if (elements.errorRegion.hidden || errorHovered || errorFocused) return;
+    errorTimer = setTimeout(() => controls.clearError(), 9000);
+  }
 
   const controls = {
     elements,
@@ -79,6 +147,10 @@ export function createEditorControls(root = document) {
         const input = filterInputs.get(name);
         input.addEventListener('input', () => handlers.onFilterInput(name, input.value));
         input.addEventListener('change', () => handlers.onFilterCommit());
+        input.addEventListener('dblclick', () => handlers.onResetSingleFilter?.(name));
+
+        const resetButton = filterResetButtons.get(name);
+        resetButton?.addEventListener('click', () => handlers.onResetSingleFilter?.(name));
       }
 
       for (const button of root.querySelectorAll('[data-transform]')) {
@@ -98,6 +170,8 @@ export function createEditorControls(root = document) {
         button.addEventListener('click', () => elements.fileInput.click());
       }
 
+      elements.sampleImageButton?.addEventListener('click', () => handlers.onLoadSample?.());
+
       elements.fileInput.addEventListener('change', () => {
         const files = [...elements.fileInput.files ?? []];
         if (files.length) handlers.onFiles(files);
@@ -113,6 +187,24 @@ export function createEditorControls(root = document) {
       });
 
       elements.errorDismiss.addEventListener('click', () => controls.clearError());
+      elements.errorRegion.addEventListener('mouseenter', () => {
+        errorHovered = true;
+        clearTimeout(errorTimer);
+        errorTimer = null;
+      });
+      elements.errorRegion.addEventListener('mouseleave', () => {
+        errorHovered = false;
+        scheduleErrorDismiss();
+      });
+      elements.errorRegion.addEventListener('focusin', () => {
+        errorFocused = true;
+        clearTimeout(errorTimer);
+        errorTimer = null;
+      });
+      elements.errorRegion.addEventListener('focusout', () => {
+        errorFocused = false;
+        scheduleErrorDismiss();
+      });
     },
 
     getJpegQuality() {
@@ -127,14 +219,32 @@ export function createEditorControls(root = document) {
       for (const name of FILTER_NAMES) {
         const definition = FILTER_DEFINITIONS[name];
         const input = filterInputs.get(name);
+        const value = state.filters[name];
+        const formatted = formatFilterValue(name, value);
         input.min = String(definition.min);
         input.max = String(definition.max);
         input.step = String(definition.step);
-        input.value = String(state.filters[name]);
+        input.value = String(value);
         input.disabled = !hasImage;
-        filterOutputs.get(name).textContent = formatFilterValue(name, state.filters[name]);
+        filterOutputs.get(name).textContent = formatted;
+        syncRangeTrack(input, definition.default, formatted);
+
+        const resetButton = filterResetButtons.get(name);
+        if (resetButton) {
+          const isFilterDefault = value === definition.default;
+          resetButton.hidden = !hasImage || isFilterDefault;
+          resetButton.disabled = !hasImage || isFilterDefault;
+        }
       }
-      elements.resetFiltersButton.disabled = !hasImage || isDefaultState(state);
+
+      elements.resetFiltersButton.disabled = !hasImage || areFiltersDefault(state.filters);
+      elements.resetButton.disabled = !hasImage || isDefaultState(state);
+
+      if (elements.transformStatus) {
+        const summary = hasImage ? formatTransformSummary(state) : 'Normal';
+        elements.transformStatus.textContent = summary;
+        elements.transformStatus.dataset.active = hasImage && summary !== 'Normal' ? 'true' : 'false';
+      }
     },
 
     renderHistory(history) {
@@ -150,9 +260,8 @@ export function createEditorControls(root = document) {
       elements.imageMeta.hidden = !hasImage;
       elements.replaceButton.hidden = !hasImage;
       elements.exportButton.disabled = !hasImage;
-      elements.resetButton.disabled = !hasImage;
       elements.beforeButton.disabled = !hasImage;
-      elements.importButton.textContent = hasImage ? 'Ganti gambar' : 'Impor gambar';
+      setButtonLabel(elements.importButton, hasImage ? 'Ganti gambar' : 'Impor gambar');
 
       for (const name of FILTER_NAMES) filterInputs.get(name).disabled = !hasImage;
       for (const button of root.querySelectorAll('[data-transform]')) button.disabled = !hasImage;
@@ -162,6 +271,7 @@ export function createEditorControls(root = document) {
 
       if (hasImage) {
         elements.imageBadge.textContent = 'Siap diedit';
+        elements.imageBadge.dataset.active = 'true';
         elements.metaName.textContent = info.name || 'Tanpa nama';
         elements.metaType.textContent = info.type || 'Tidak diketahui';
         elements.metaDimensions.textContent = `${info.width} × ${info.height} px`;
@@ -170,6 +280,7 @@ export function createEditorControls(root = document) {
         elements.canvasCaption.textContent = info.caption;
       } else {
         elements.imageBadge.textContent = 'Kosong';
+        elements.imageBadge.dataset.active = 'false';
         elements.metaName.textContent = '';
         elements.metaType.textContent = '';
         elements.metaDimensions.textContent = '';
@@ -182,7 +293,7 @@ export function createEditorControls(root = document) {
     renderOutputDimensions(outputWidth, outputHeight) {
       if (!hasImage) {
         elements.metaOutput.textContent = '';
-        elements.exportDimensions.textContent = 'Impor gambar untuk melihat dimensi hasil.';
+        elements.exportDimensions.textContent = 'Belum ada gambar untuk menghitung dimensi.';
         return;
       }
       elements.metaOutput.textContent = `${outputWidth} × ${outputHeight} px`;
@@ -191,19 +302,26 @@ export function createEditorControls(root = document) {
 
     renderExportSettings(format, quality) {
       const normalizedFormat = format === 'jpeg' ? 'jpeg' : 'png';
+      const normalizedQuality = normalizeJpegQuality(quality);
+      const qualityPercent = `${Math.round(normalizedQuality * 100)}%`;
       elements.formatSelect.value = normalizedFormat;
       elements.jpegQualityControl.hidden = normalizedFormat !== 'jpeg';
-      elements.jpegQualityValue.textContent = `${Math.round(normalizeJpegQuality(quality) * 100)}%`;
+      elements.jpegQualityValue.textContent = qualityPercent;
+      syncRangeTrack(elements.jpegQuality, 10, qualityPercent);
       elements.exportNote.textContent = normalizedFormat === 'jpeg'
         ? 'JPEG tidak menyimpan transparansi; area transparan diekspor dengan latar putih.'
         : 'PNG mempertahankan transparansi dan cocok untuk hasil tanpa kehilangan kualitas.';
     },
 
     setBeforeActive(active) {
-      elements.beforeButton.setAttribute('aria-pressed', String(Boolean(active)));
-      elements.beforeButton.textContent = active ? 'Kembali ke hasil' : 'Lihat asli';
-      elements.compareStatus.textContent = active ? 'Menampilkan gambar asli' : 'Menampilkan hasil edit';
-      elements.canvasShell.dataset.before = active ? 'true' : 'false';
+      const isActive = Boolean(active);
+      elements.beforeButton.setAttribute('aria-pressed', String(isActive));
+      setButtonLabel(elements.beforeButton, isActive ? 'Kembali ke hasil' : 'Lihat asli');
+      elements.compareStatus.textContent = isActive ? 'Menampilkan gambar asli' : 'Menampilkan hasil edit';
+      elements.canvasShell.dataset.before = isActive ? 'true' : 'false';
+      if (elements.stageModeBadge) {
+        elements.stageModeBadge.textContent = isActive ? 'Asli' : 'Hasil edit';
+      }
     },
 
     setBusy(busy, message = 'Memproses gambar…') {
@@ -220,13 +338,14 @@ export function createEditorControls(root = document) {
     showError(message) {
       elements.errorMessage.textContent = String(message || 'Terjadi kesalahan.');
       elements.errorRegion.hidden = false;
-      clearTimeout(errorTimer);
-      errorTimer = setTimeout(() => controls.clearError(), 9000);
+      scheduleErrorDismiss();
     },
 
     clearError() {
       clearTimeout(errorTimer);
       errorTimer = null;
+      errorHovered = false;
+      errorFocused = false;
       elements.errorRegion.hidden = true;
       elements.errorMessage.textContent = '';
     },
@@ -236,10 +355,17 @@ export function createEditorControls(root = document) {
       elements.workspaceStage.dataset.dropping = active ? 'true' : 'false';
     },
 
-    setZoom(mode, percent = 1) {
+    setZoom(mode, percent = 1, displayPercent = null) {
       elements.canvasShell.classList.toggle('is-fit', mode === 'fit');
       elements.canvasShell.classList.toggle('is-manual', mode !== 'fit');
-      elements.zoomValue.textContent = mode === 'fit' ? 'Fit' : `${Math.round(percent * 100)}%`;
+      if (!hasImage) {
+        elements.zoomValue.textContent = '—';
+        elements.zoomFitButton.disabled = true;
+        return;
+      }
+      const shown = displayPercent ?? percent;
+      elements.zoomValue.textContent = `${Math.round(shown * 100)}%`;
+      elements.zoomFitButton.disabled = mode === 'fit';
     },
 
     setPreviewSize(text) {

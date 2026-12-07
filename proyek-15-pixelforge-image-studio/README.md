@@ -4,18 +4,18 @@ PixelForge is a local image editor that runs entirely in the browser. Import PNG
 
 ## Features
 
-- **Import** PNG, JPEG, WebP up to 15 MiB, 24 megapixels, and 12,000 px max side.
-- **Filters**: brightness, contrast, saturation, grayscale, sepia, blur.
-- **Transforms**: rotate left/right (90°), flip horizontal/vertical.
-- **Undo/redo** with a 50-snapshot limit.
-- **Before/After comparison** (non-destructive).
+- **Import** PNG, JPEG, WebP up to 15 MiB, 24 megapixels, and 12,000 px max side (file picker, drag-and-drop, clipboard `Ctrl+V` paste, or built-in local sample image).
+- **Filters**: brightness, contrast, saturation, grayscale, sepia, blur (with per-filter reset via button or slider double-click).
+- **Transforms**: rotate left/right (90°), flip horizontal/vertical with live transform badge.
+- **Undo/redo** with a 50-snapshot limit (`Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y`).
+- **Before/After comparison** (non-destructive, toggle via button or `\` shortcut).
 - **Export** to PNG (lossless, transparency preserved) or JPEG (quality 10–100%).
-- **Zoom**: fit, zoom in/out, scroll.
+- **Zoom**: fit to screen (`Ctrl+0`), zoom in/out (`Ctrl+=` / `Ctrl+-`), scroll.
 - **Validation**: file size, actual decoding, dimensions, pixel count.
 - **Drag-and-drop** import.
 - **Processing indicator** during heavy operations.
-- **Responsive** layout for desktop and tablet.
-- **Accessibility**: semantic HTML, ARIA labels, keyboard navigation, `prefers-reduced-motion`.
+- **Responsive** layout for desktop, tablet, and mobile.
+- **Accessibility**: semantic HTML, ARIA toolbar/labels, keyboard navigation, `forced-colors`, and `prefers-reduced-motion`.
 
 ## Tech stack
 
@@ -74,14 +74,14 @@ Alternatively, use a local static server such as Live Server.
 
 ## Testing
 
-This repository includes 43 unit tests in `tests/`:
+This repository includes 47 unit tests in `tests/`:
 
 ```bash
 cd proyek-15-pixelforge-image-studio
 node --test tests/editor-state.test.mjs tests/image-engine.test.mjs tests/exporter.test.mjs tests/app-session.test.mjs
 ```
 
-Latest result: 43/43 passing on Node.js `v24.21.0`. Unit tests require Node.js 24 or a version supporting `node:test` and ES Modules, without npm.
+Latest result: 47/47 passing on Node.js `v24.21.0`. Unit tests require Node.js 24 or a version supporting `node:test` and ES Modules, without npm.
 
 ## Limitations
 

@@ -43,7 +43,11 @@ function makeElement(tag = 'div', id = '') {
     textContent: '',
     className: '',
     dataset: {},
-    style: {},
+    style: {
+      setProperty(name, value) { this[name] = value; },
+      removeProperty(name) { delete this[name]; },
+    },
+    getBoundingClientRect() { return { width: 0, height: 0 }; },
     classList: {
       toggle() {},
       add() {},
@@ -75,7 +79,9 @@ function makeElement(tag = 'div', id = '') {
 }
 
 function getElementById(id) {
-  if (!elements.has(id)) elements.set(id, makeElement('div', id));
+  if (!elements.has(id)) {
+    elements.set(id, makeElement(id === 'preview-canvas' ? 'canvas' : 'div', id));
+  }
   return elements.get(id);
 }
 
@@ -176,4 +182,35 @@ test('PF-006: import berhasil mengaktifkan sesi baru dan melepas bitmap lama', a
   assert.equal(api.getSource().height, 5);
   assert.equal(api.getHistory().canUndo, false);
   assert.equal(closeCount, oldCloseCount + 1);
+});
+
+test('PF-007: reset-filters tetap nonaktif saat hanya transformasi yang berubah', async () => {
+  createImageBitmapImpl = () => makeBitmap(800, 600);
+  await api.handleFiles([makePngFile('transform.png')]);
+
+  const resetFiltersBtn = getElementById('reset-filters');
+  const resetAllBtn = getElementById('reset-button');
+  assert.equal(resetFiltersBtn.disabled, true);
+  assert.equal(resetAllBtn.disabled, true);
+
+  api.handleTransform('rotate-right');
+  assert.equal(api.getState().rotation, 90);
+  assert.equal(resetFiltersBtn.disabled, true);
+  assert.equal(resetAllBtn.disabled, false);
+});
+
+test('PF-008: zoom-in dari mode fit bertolak dari skala tampilan aktual', async () => {
+  createImageBitmapImpl = () => makeBitmap(1000, 500);
+  await api.handleFiles([makePngFile('wide.png')]);
+
+  const previewCanvas = getElementById('preview-canvas');
+  previewCanvas.getBoundingClientRect = () => ({ width: 500, height: 250 });
+
+  api.handleZoomIn();
+  assert.equal(api.getZoomMode(), 'manual');
+  assert.equal(api.getZoom(), 0.625);
+
+  api.handleZoomFit();
+  assert.equal(api.getZoomMode(), 'fit');
+  assert.equal(api.getZoom(), 1);
 });

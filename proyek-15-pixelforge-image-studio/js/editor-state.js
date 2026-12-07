@@ -161,6 +161,26 @@ export function isDefaultState(state) {
   return statesEqual(normalizeEditorState(state), createDefaultState());
 }
 
+/**
+ * Returns true when all adjustment filters match their neutral defaults.
+ */
+export function areFiltersDefault(filters) {
+  const normalized = normalizeEditorState({ filters }).filters;
+  return FILTER_NAMES.every((name) => normalized[name] === FILTER_DEFINITIONS[name].default);
+}
+
+/**
+ * Formats active rotation and flip transforms into a compact label.
+ */
+export function formatTransformSummary(state) {
+  const normalized = normalizeEditorState(state);
+  const parts = [];
+  if (normalized.rotation !== 0) parts.push(`Rotasi ${normalized.rotation}°`);
+  if (normalized.flipX) parts.push('Flip H');
+  if (normalized.flipY) parts.push('Flip V');
+  return parts.length ? parts.join(' · ') : 'Normal';
+}
+
 export class EditorHistory {
   constructor(initialState = createDefaultState(), options = {}) {
     const requested = Number.isInteger(options.limit) ? options.limit : HISTORY_LIMIT;

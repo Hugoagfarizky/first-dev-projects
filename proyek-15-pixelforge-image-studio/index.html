@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1114">
+  <meta name="theme-color" content="#090d10">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>PixelForge — Local Image Studio</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -16,18 +16,27 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <img class="brand-icon" src="assets/icon.svg" width="52" height="52" alt="">
+        <img class="brand-icon" src="assets/icon.svg" width="40" height="40" alt="">
         <div class="brand-text">
-          <p class="eyebrow">Local image studio</p>
           <h1>PixelForge</h1>
-          <p class="brand-copy">Edit, bandingkan, dan unduh gambar tanpa mengunggahnya ke mana pun.</p>
+          <p class="brand-copy">Edit, bandingkan, dan ekspor gambar secara lokal di browser.</p>
         </div>
       </div>
 
       <div class="header-actions">
         <p class="status-chip" id="app-status" data-tone="info" role="status" aria-live="polite">Belum ada gambar</p>
-        <button class="button button-primary" id="import-button" type="button">Impor gambar</button>
-        <button class="button button-secondary" id="export-button" type="button" disabled>Ekspor</button>
+        <button class="button button-primary" id="import-button" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          </svg>
+          <span>Impor gambar</span>
+        </button>
+        <button class="button button-secondary" id="export-button" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          </svg>
+          <span>Ekspor</span>
+        </button>
         <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
     </header>
@@ -47,7 +56,12 @@
             <div><dt>Ukuran file</dt><dd id="meta-size">—</dd></div>
             <div><dt>Dimensi hasil</dt><dd id="meta-output">—</dd></div>
           </dl>
-          <button class="button button-quiet button-block" id="replace-button" type="button" hidden>Ganti gambar</button>
+          <button class="button button-quiet button-block" id="replace-button" type="button" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+            </svg>
+            <span>Ganti gambar</span>
+          </button>
         </section>
 
         <section class="panel" aria-labelledby="adjust-heading">
@@ -59,44 +73,62 @@
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-brightness">Brightness</label>
-                <output id="value-brightness" for="filter-brightness">100%</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="brightness" aria-label="Reset Brightness ke 100%" title="Reset Brightness" hidden>Reset</button>
+                  <output id="value-brightness" for="filter-brightness">100%</output>
+                </div>
               </div>
-              <input type="range" id="filter-brightness" data-filter="brightness" min="0" max="200" step="1" value="100">
+              <input type="range" id="filter-brightness" data-filter="brightness" data-default="100" min="0" max="200" step="1" value="100" title="Klik ganda untuk reset ke 100%">
             </div>
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-contrast">Contrast</label>
-                <output id="value-contrast" for="filter-contrast">100%</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="contrast" aria-label="Reset Contrast ke 100%" title="Reset Contrast" hidden>Reset</button>
+                  <output id="value-contrast" for="filter-contrast">100%</output>
+                </div>
               </div>
-              <input type="range" id="filter-contrast" data-filter="contrast" min="0" max="200" step="1" value="100">
+              <input type="range" id="filter-contrast" data-filter="contrast" data-default="100" min="0" max="200" step="1" value="100" title="Klik ganda untuk reset ke 100%">
             </div>
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-saturation">Saturation</label>
-                <output id="value-saturation" for="filter-saturation">100%</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="saturation" aria-label="Reset Saturation ke 100%" title="Reset Saturation" hidden>Reset</button>
+                  <output id="value-saturation" for="filter-saturation">100%</output>
+                </div>
               </div>
-              <input type="range" id="filter-saturation" data-filter="saturation" min="0" max="200" step="1" value="100">
+              <input type="range" id="filter-saturation" data-filter="saturation" data-default="100" min="0" max="200" step="1" value="100" title="Klik ganda untuk reset ke 100%">
             </div>
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-grayscale">Grayscale</label>
-                <output id="value-grayscale" for="filter-grayscale">0%</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="grayscale" aria-label="Reset Grayscale ke 0%" title="Reset Grayscale" hidden>Reset</button>
+                  <output id="value-grayscale" for="filter-grayscale">0%</output>
+                </div>
               </div>
-              <input type="range" id="filter-grayscale" data-filter="grayscale" min="0" max="100" step="1" value="0">
+              <input type="range" id="filter-grayscale" data-filter="grayscale" data-default="0" min="0" max="100" step="1" value="0" title="Klik ganda untuk reset ke 0%">
             </div>
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-sepia">Sepia</label>
-                <output id="value-sepia" for="filter-sepia">0%</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="sepia" aria-label="Reset Sepia ke 0%" title="Reset Sepia" hidden>Reset</button>
+                  <output id="value-sepia" for="filter-sepia">0%</output>
+                </div>
               </div>
-              <input type="range" id="filter-sepia" data-filter="sepia" min="0" max="100" step="1" value="0">
+              <input type="range" id="filter-sepia" data-filter="sepia" data-default="0" min="0" max="100" step="1" value="0" title="Klik ganda untuk reset ke 0%">
             </div>
             <div class="filter-control">
               <div class="control-label">
                 <label for="filter-blur">Blur</label>
-                <output id="value-blur" for="filter-blur">0px</output>
+                <div class="control-value-group">
+                  <button class="filter-reset" type="button" data-reset-filter="blur" aria-label="Reset Blur ke 0px" title="Reset Blur" hidden>Reset</button>
+                  <output id="value-blur" for="filter-blur">0px</output>
+                </div>
               </div>
-              <input type="range" id="filter-blur" data-filter="blur" min="0" max="10" step="0.1" value="0">
+              <input type="range" id="filter-blur" data-filter="blur" data-default="0" min="0" max="10" step="0.1" value="0" title="Klik ganda untuk reset ke 0px">
             </div>
           </div>
         </section>
@@ -104,19 +136,32 @@
         <section class="panel" aria-labelledby="transform-heading">
           <div class="panel-heading">
             <h2 id="transform-heading">Transformasi</h2>
+            <span class="badge" id="transform-status">Normal</span>
           </div>
           <div class="transform-grid">
             <button class="button button-quiet" type="button" data-transform="rotate-left" disabled>
-              <span aria-hidden="true">↺</span> Putar kiri
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+              <span>Putar kiri</span>
             </button>
             <button class="button button-quiet" type="button" data-transform="rotate-right" disabled>
-              <span aria-hidden="true">↻</span> Putar kanan
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>
+              </svg>
+              <span>Putar kanan</span>
             </button>
             <button class="button button-quiet" type="button" data-transform="flip-x" disabled>
-              <span aria-hidden="true">⇄</span> Flip horizontal
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v18"/><path d="m8 7-5 5 5 5V7z"/><path d="m16 7 5 5-5 5V7z"/>
+              </svg>
+              <span>Flip horizontal</span>
             </button>
             <button class="button button-quiet" type="button" data-transform="flip-y" disabled>
-              <span aria-hidden="true">⇅</span> Flip vertikal
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12h18"/><path d="m7 8 5-5 5 5H7z"/><path d="m7 16 5 5 5-5H7z"/>
+              </svg>
+              <span>Flip vertikal</span>
             </button>
           </div>
           <p class="hint">Rotasi 90° menukar lebar dan tinggi hasil ekspor. Flip tidak mengubah ukuran.</p>
@@ -141,43 +186,87 @@
             <input type="range" id="jpeg-quality" min="10" max="100" step="1" value="92">
           </div>
           <p class="hint" id="export-note">PNG mempertahankan transparansi dan cocok untuk hasil tanpa kehilangan kualitas.</p>
-          <p class="export-dimensions" id="export-dimensions">Impor gambar untuk melihat dimensi hasil.</p>
+          <p class="export-dimensions" id="export-dimensions">Belum ada gambar untuk menghitung dimensi.</p>
         </section>
       </aside>
 
       <section class="workspace" id="workspace" aria-labelledby="workspace-heading">
         <h2 class="sr-only" id="workspace-heading">Workspace gambar</h2>
 
-        <div class="workspace-toolbar">
-          <div class="tool-group" aria-label="Riwayat dan reset">
-            <button class="button button-quiet button-compact" id="undo-button" type="button" disabled aria-keyshortcuts="Control+Z">Undo</button>
-            <button class="button button-quiet button-compact" id="redo-button" type="button" disabled aria-keyshortcuts="Control+Shift+Z">Redo</button>
+        <div class="workspace-toolbar" role="toolbar" aria-label="Kontrol kanvas dan riwayat">
+          <div class="tool-group" role="group" aria-label="Riwayat dan reset">
+            <button class="button button-quiet button-compact" id="undo-button" type="button" disabled aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+              </svg>
+              <span>Undo</span>
+            </button>
+            <button class="button button-quiet button-compact" id="redo-button" type="button" disabled aria-keyshortcuts="Control+Shift+Z" title="Redo (Ctrl+Shift+Z)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>
+              </svg>
+              <span>Redo</span>
+            </button>
             <button class="button button-quiet button-compact" id="reset-button" type="button" disabled>Reset semua</button>
           </div>
 
-          <div class="tool-group compare-group" aria-label="Perbandingan before after">
-            <button class="button button-compare" id="before-button" type="button" aria-pressed="false" disabled>Lihat asli</button>
+          <span class="tool-separator" role="separator" aria-orientation="vertical"></span>
+
+          <div class="tool-group compare-group" role="group" aria-label="Perbandingan before after">
+            <button class="button button-quiet button-compact button-compare" id="before-button" type="button" aria-pressed="false" aria-keyshortcuts="\" title="Bandingkan gambar asli (\)" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>
+              </svg>
+              <span>Lihat asli</span>
+            </button>
             <span class="compare-status" id="compare-status">Menampilkan hasil edit</span>
           </div>
 
-          <div class="tool-group zoom-group" aria-label="Zoom tampilan">
-            <button class="icon-button" id="zoom-out" type="button" aria-label="Perkecil tampilan">−</button>
-            <span class="zoom-value" id="zoom-value">Fit</span>
-            <button class="icon-button" id="zoom-in" type="button" aria-label="Perbesar tampilan">+</button>
-            <button class="text-button" id="zoom-fit" type="button">Fit</button>
+          <span class="tool-separator" role="separator" aria-orientation="vertical"></span>
+
+          <div class="tool-group zoom-group" role="group" aria-label="Zoom tampilan">
+            <button class="icon-button" id="zoom-out" type="button" aria-label="Perkecil tampilan" aria-keyshortcuts="Control+Minus" title="Perkecil (Ctrl+-)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
+            <span class="zoom-value" id="zoom-value">—</span>
+            <button class="icon-button" id="zoom-in" type="button" aria-label="Perbesar tampilan" aria-keyshortcuts="Control+Equal" title="Perbesar (Ctrl+=)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+              </svg>
+            </button>
+            <button class="text-button" id="zoom-fit" type="button" aria-keyshortcuts="Control+0" title="Sesuaikan gambar ke layar (Ctrl+0)">Pas layar</button>
           </div>
         </div>
 
         <div class="workspace-stage" id="workspace-stage">
           <div class="empty-state" id="empty-state">
-            <img class="empty-icon" src="assets/icon.svg" width="84" height="84" alt="">
-            <h3>Letakkan gambar untuk mulai</h3>
-            <p>Seret file ke area ini atau pilih dari perangkat. PNG, JPEG, dan WebP didukung.</p>
-            <button class="button button-primary" id="empty-import-button" type="button">Pilih gambar</button>
-            <p class="hint">Batas 15 MiB, 24 megapiksel, dan sisi maksimum 12.000 piksel. Semua proses berjalan di browser.</p>
+            <div class="empty-dropframe">
+              <svg class="empty-illustration" width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M10 20V10h10M44 10h10v10M54 44v10H44M20 54H10V44" stroke="#5ce3c3" stroke-width="2.5" stroke-linecap="square"/>
+                <rect x="17" y="18" width="30" height="28" rx="4" stroke="#9eb2b7" stroke-width="2"/>
+                <circle cx="26" cy="27" r="3" fill="#ffd166"/>
+                <path d="m19 42 8-8 6 5 5-4 7 7" stroke="#eef5f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>Letakkan gambar untuk mulai</h3>
+              <p>Seret file ke area ini, tempel dari clipboard, atau pilih gambar dari perangkat.</p>
+              <div class="empty-actions">
+                <button class="button button-primary" id="empty-import-button" type="button">Pilih gambar</button>
+                <button class="button button-secondary" id="sample-image-button" type="button">Gunakan gambar contoh</button>
+              </div>
+              <ul class="format-tags" aria-label="Format dan cara input yang didukung">
+                <li>PNG</li>
+                <li>JPEG</li>
+                <li>WebP</li>
+                <li>Ctrl+V Paste</li>
+              </ul>
+              <p class="hint">Batas 15 MiB, 24 megapiksel, dan sisi maksimum 12.000 piksel. Semua proses berjalan di browser.</p>
+            </div>
           </div>
 
           <div class="canvas-shell is-fit" id="canvas-shell" hidden>
+            <span class="stage-mode-badge" id="stage-mode-badge" aria-hidden="true">Hasil edit</span>
             <div class="canvas-scroll" id="canvas-scroll">
               <div class="canvas-frame" id="canvas-frame">
                 <canvas id="preview-canvas" width="0" height="0" aria-label="Pratinjau gambar hasil edit"></canvas>
@@ -207,7 +296,7 @@
     </footer>
   </div>
 
-  <div class="error-region" id="error-region" role="alert" aria-live="assertive" hidden>
+  <div class="error-region" id="error-region" role="alert" hidden>
     <p id="error-message"></p>
     <button class="error-dismiss" id="error-dismiss" type="button" aria-label="Tutup pesan error">Tutup</button>
   </div>

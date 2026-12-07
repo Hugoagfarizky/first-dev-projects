@@ -5,9 +5,11 @@ import {
   FILTER_DEFINITIONS,
   FILTER_NAMES,
   HISTORY_LIMIT,
+  areFiltersDefault,
   buildFilterString,
   clampFilterValue,
   createDefaultState,
+  formatTransformSummary,
   getOutputDimensions,
   isDefaultState,
   normalizeEditorState,
@@ -231,4 +233,23 @@ test('mengganti gambar dimulai dengan riwayat baru', () => {
 test('limit riwayat default sesuai konstanta', () => {
   const history = new EditorHistory(createDefaultState());
   assert.equal(history.limit, HISTORY_LIMIT);
+});
+
+test('areFiltersDefault mengabaikan rotasi dan flip', () => {
+  const rotatedOnly = stateWith({}, { rotation: 90, flipX: true, flipY: true });
+  assert.equal(isDefaultState(rotatedOnly), false);
+  assert.equal(areFiltersDefault(rotatedOnly.filters), true);
+
+  const filtered = stateWith({ brightness: 115 });
+  assert.equal(areFiltersDefault(filtered.filters), false);
+});
+
+test('formatTransformSummary memformat orientasi dan flip aktif', () => {
+  assert.equal(formatTransformSummary(createDefaultState()), 'Normal');
+  assert.equal(formatTransformSummary(stateWith({}, { rotation: 90 })), 'Rotasi 90°');
+  assert.equal(
+    formatTransformSummary(stateWith({}, { rotation: 180, flipX: true, flipY: true })),
+    'Rotasi 180° · Flip H · Flip V',
+  );
+  assert.equal(formatTransformSummary(stateWith({}, { flipY: true })), 'Flip V');
 });

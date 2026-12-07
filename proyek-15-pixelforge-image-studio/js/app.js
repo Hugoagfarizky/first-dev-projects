@@ -1,5 +1,6 @@
 import {
   EditorHistory,
+  FILTER_DEFINITIONS,
   createDefaultState,
   getOutputDimensions,
   normalizeEditorState,
@@ -15,10 +16,10 @@ import { createEditorControls } from './editor-controls.js';
 import {
   createExportFilename,
   canvasToBlob,
-  getExportFormat,
   revokeObjectUrlLater,
 } from './exporter.js';
 import {
+  SUPPORTED_IMAGE_TYPES,
   decodeImageFile,
   formatBytes,
   renderToCanvas,
@@ -42,6 +43,7 @@ let zoomMode = 'fit';
 let zoom = 1;
 let currentPlan = null;
 let previewFrame = null;
+let zoomFitFrame = null;
 let historyTimer = null;
 let busy = false;
 let dragDepth = 0;
@@ -63,7 +65,7 @@ function setStatus(message, tone = 'info') {
 
 function showError(message) {
   controls.showError(message);
-  setStatus('Terjadi kesalahan. Lihat pesan.', 'error');
+  setStatus('Gagal memproses', 'error');
 }
 
 function setLastAction(message) {
@@ -110,13 +112,33 @@ function updateHistoryControls() {
   controls.renderHistory(history);
 }
 
+function getEffectiveFitScale(plan = currentPlan) {
+  const canvas = controls.elements.previewCanvas;
+  const rect = canvas?.getBoundingClientRect?.();
+  if (rect && rect.width > 0 && plan?.renderWidth > 0) {
+    return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, rect.width / plan.renderWidth));
+  }
+  return 1;
+}
+
 function applyZoom(plan = currentPlan) {
   if (!hasImage() || !plan) return;
   const canvas = controls.elements.previewCanvas;
   if (zoomMode === 'fit') {
     canvas.style.width = '';
     canvas.style.height = '';
-    controls.setZoom('fit');
+    controls.setZoom('fit', 1, getEffectiveFitScale(plan));
+    if (typeof window.requestAnimationFrame === 'function') {
+      if (zoomFitFrame && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(zoomFitFrame);
+      }
+      zoomFitFrame = window.requestAnimationFrame(() => {
+        zoomFitFrame = null;
+        if (hasImage() && zoomMode === 'fit' && currentPlan) {
+          controls.setZoom('fit', 1, getEffectiveFitScale(currentPlan));
+        }
+      });
+    }
     return;
   }
 
@@ -159,16 +181,10 @@ function renderPreview() {
 
 function schedulePreview() {
   if (previewFrame) return;
-  previewFrame = requestAnimationFrame(() => {
+  previewFrame = window.requestAnimationFrame(() => {
     previewFrame = null;
     renderPreview();
   });
-}
-
-function syncStateAndPreview() {
-  controls.renderState(state);
-  updateHistoryControls();
-  schedulePreview();
 }
 
 async function handleFiles(files) {
@@ -238,7 +254,7 @@ async function handleFiles(files) {
     controls.renderExportSettings(controls.getExportFormat().value, controls.getJpegQuality());
     updateHistoryControls();
     controls.setLastAction('Sesi edit baru dimulai.');
-    setStatus(`Gambar "${newInfo.name}" dimuat.`, 'ok');
+    setStatus(`Dimuat: "${newInfo.name}"`, 'ok');
     renderPreview();
 
     // Release the previous bitmap only after the new session is fully rendered.
@@ -282,8 +298,112 @@ async function handleFiles(files) {
   }
 }
 
+async function createSampleImageFile() {
+  const width = 1280;
+  const height = 800;
+  const sampleCanvas = document.createElement('canvas');
+  sampleCanvas.width = width;
+  sampleCanvas.height = height;
+  const ctx = sampleCanvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D tidak tersedia untuk membuat gambar contoh.');
+
+  try {
+    // Twilight sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, height * 0.78);
+    sky.addColorStop(0, '#0f202e');
+    sky.addColorStop(0.5, '#1e4a5e');
+    sky.addColorStop(1, '#e68c4c');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Warm sun disc with crisp architectural glow
+    const sunGrad = ctx.createRadialGradient(910, 260, 12, 910, 260, 190);
+    sunGrad.addColorStop(0, '#fff2c2');
+    sunGrad.addColorStop(0.32, '#ffd166');
+    sunGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(910, 260, 190, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff5d1';
+    ctx.beginPath();
+    ctx.arc(910, 260, 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Layered architectural studio silhouettes
+    ctx.fillStyle = '#152936';
+    ctx.beginPath();
+    ctx.moveTo(0, 560);
+    ctx.lineTo(240, 390);
+    ctx.lineTo(520, 490);
+    ctx.lineTo(820, 350);
+    ctx.lineTo(1280, 480);
+    ctx.lineTo(1280, 720);
+    ctx.lineTo(0, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#101d27';
+    ctx.fillRect(140, 270, 230, 430);
+    ctx.fillStyle = '#1b3444';
+    ctx.fillRect(140, 270, 80, 430);
+    ctx.fillStyle = '#5ce3c3';
+    ctx.fillRect(164, 304, 36, 180);
+
+    ctx.fillStyle = '#0c151d';
+    ctx.fillRect(420, 420, 320, 280);
+    ctx.fillStyle = '#203b4a';
+    ctx.fillRect(420, 420, 140, 280);
+
+    // Warm rim highlights on foreground blocks
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(554, 420, 6, 280);
+    ctx.fillStyle = '#ff9b91';
+    ctx.fillRect(452, 460, 76, 10);
+    ctx.fillRect(452, 484, 52, 10);
+
+    // Color & grayscale calibration strip at bottom for testing filters
+    const stripY = 716;
+    const stripH = 84;
+    ctx.fillStyle = '#0b1014';
+    ctx.fillRect(0, stripY, width, stripH);
+
+    const swatches = [
+      '#ffffff', '#cbd5e1', '#64748b', '#1e293b', '#090d10',
+      '#ef4444', '#f59e0b', '#ffd166', '#10b981', '#5ce3c3', '#38bdf8',
+    ];
+    const padX = 48;
+    const gap = 12;
+    const swatchW = Math.floor((width - padX * 2 - gap * (swatches.length - 1)) / swatches.length);
+    swatches.forEach((hex, index) => {
+      ctx.fillStyle = hex;
+      ctx.fillRect(padX + index * (swatchW + gap), stripY + 22, swatchW, 40);
+    });
+
+    const { blob } = await canvasToBlob(sampleCanvas, { format: 'png' });
+    if (typeof File === 'function') {
+      return new File([blob], 'pixelforge-sample-studio.png', { type: 'image/png' });
+    }
+    return Object.assign(blob, { name: 'pixelforge-sample-studio.png' });
+  } finally {
+    sampleCanvas.width = 0;
+    sampleCanvas.height = 0;
+  }
+}
+
+async function handleLoadSample() {
+  if (busy) return;
+  try {
+    const file = await createSampleImageFile();
+    await handleFiles([file]);
+  } catch (error) {
+    showError(`Gagal membuat gambar contoh: ${error.message}`);
+  }
+}
+
 function handleFilterInput(name, value) {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   exitBeforeComparison();
   state = updateFilter(state, name, value);
   controls.renderState(state);
@@ -292,13 +412,29 @@ function handleFilterInput(name, value) {
 }
 
 function handleFilterCommit() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   flushPendingHistory();
   setStatus('Perubahan filter diterapkan.', 'ok');
 }
 
+function handleResetSingleFilter(name) {
+  if (!hasImage() || busy) return;
+  const definition = FILTER_DEFINITIONS[name];
+  if (!definition) return;
+  flushPendingHistory();
+  if (state.filters[name] === definition.default) return;
+  exitBeforeComparison();
+  state = updateFilter(state, name, definition.default);
+  history.record(state);
+  controls.renderState(state);
+  updateHistoryControls();
+  schedulePreview();
+  setStatus(`${definition.label} dikembalikan ke ${definition.default}${definition.unit}.`, 'ok');
+  setLastAction(`${definition.label} direset.`);
+}
+
 function handleTransform(action) {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   flushPendingHistory();
   const transforms = {
     'rotate-left': rotateLeft,
@@ -327,7 +463,7 @@ function handleTransform(action) {
 }
 
 function handleResetFilters() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   flushPendingHistory();
   exitBeforeComparison();
   state = resetFilters(state);
@@ -335,12 +471,12 @@ function handleResetFilters() {
   controls.renderState(state);
   updateHistoryControls();
   schedulePreview();
-  setStatus('Semua filter dikembalikan ke nilai default.', 'ok');
+  setStatus('Semua filter direset.', 'ok');
   setLastAction('Filter direset.');
 }
 
 function handleResetAll() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   flushPendingHistory();
   exitBeforeComparison();
   state = resetEditorState();
@@ -350,12 +486,12 @@ function handleResetAll() {
   controls.renderState(state);
   updateHistoryControls();
   schedulePreview();
-  setStatus('Semua pengaturan dikembalikan ke kondisi awal gambar.', 'ok');
+  setStatus('Pengaturan direset.', 'ok');
   setLastAction('Reset semua diterapkan.');
 }
 
 function handleUndo() {
-  if (!hasImage() || !history) return;
+  if (!hasImage() || !history || busy) return;
   flushPendingHistory();
   const next = history.undo();
   if (!next) return;
@@ -364,12 +500,12 @@ function handleUndo() {
   controls.renderState(state);
   updateHistoryControls();
   schedulePreview();
-  setStatus('Perubahan terakhir dibatalkan.', 'ok');
-  setLastAction('Undo diterapkan.');
+  setStatus('Undo diterapkan.', 'ok');
+  setLastAction('Perubahan terakhir dibatalkan.');
 }
 
 function handleRedo() {
-  if (!hasImage() || !history) return;
+  if (!hasImage() || !history || busy) return;
   flushPendingHistory();
   const next = history.redo();
   if (!next) return;
@@ -379,12 +515,12 @@ function handleRedo() {
   controls.renderState(state);
   updateHistoryControls();
   schedulePreview();
-  setStatus('Perubahan yang dibatalkan diterapkan kembali.', 'ok');
-  setLastAction('Redo diterapkan.');
+  setStatus('Redo diterapkan.', 'ok');
+  setLastAction('Perubahan yang dibatalkan diterapkan kembali.');
 }
 
 function handleToggleBefore() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   showOriginal = !showOriginal;
   controls.setBeforeActive(showOriginal);
   renderPreview();
@@ -395,21 +531,27 @@ function handleToggleBefore() {
 }
 
 function handleZoomIn() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
+  if (zoomMode === 'fit') {
+    zoom = getEffectiveFitScale(currentPlan);
+  }
   zoomMode = 'manual';
   zoom = Math.min(ZOOM_MAX, zoom * ZOOM_FACTOR);
   applyZoom();
 }
 
 function handleZoomOut() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
+  if (zoomMode === 'fit') {
+    zoom = getEffectiveFitScale(currentPlan);
+  }
   zoomMode = 'manual';
   zoom = Math.max(ZOOM_MIN, zoom / ZOOM_FACTOR);
   applyZoom();
 }
 
 function handleZoomFit() {
-  if (!hasImage()) return;
+  if (!hasImage() || busy) return;
   zoomMode = 'fit';
   zoom = 1;
   applyZoom();
@@ -479,13 +621,13 @@ function bindDragAndDrop() {
   });
 
   stage.addEventListener('dragenter', (event) => {
-    if (!hasFilePayload(event)) return;
+    if (busy || !hasFilePayload(event)) return;
     event.preventDefault();
     dragDepth += 1;
     controls.setDropActive(true);
   });
   stage.addEventListener('dragover', (event) => {
-    if (!hasFilePayload(event)) return;
+    if (busy || !hasFilePayload(event)) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   });
@@ -500,30 +642,94 @@ function bindDragAndDrop() {
     event.preventDefault();
     dragDepth = 0;
     controls.setDropActive(false);
+    if (busy) return;
     const files = [...(event.dataTransfer?.files ?? [])];
     if (files.length) handleFiles(files);
   });
 }
 
+function bindClipboardPaste() {
+  window.addEventListener('paste', (event) => {
+    if (busy) return;
+    const clipboardFiles = [...(event.clipboardData?.files ?? [])];
+    let imageFile = clipboardFiles.find((file) => SUPPORTED_IMAGE_TYPES.includes(file.type));
+
+    if (!imageFile && event.clipboardData?.items) {
+      for (const item of event.clipboardData.items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          imageFile = item.getAsFile();
+          if (imageFile) break;
+        }
+      }
+    }
+
+    if (!imageFile) return;
+    event.preventDefault();
+    handleFiles([imageFile]);
+  });
+}
+
 function bindShortcuts() {
   window.addEventListener('keydown', (event) => {
-    if (!event.ctrlKey && !event.metaKey) return;
-    const key = event.key.toLowerCase();
-    if (key === 'z' && !event.shiftKey) {
-      event.preventDefault();
-      handleUndo();
-    } else if ((key === 'z' && event.shiftKey) || key === 'y') {
-      event.preventDefault();
-      handleRedo();
+    if (event.key === 'Escape' && !controls.elements.errorRegion.hidden) {
+      controls.clearError();
+      return;
     }
+
+    if (busy) return;
+
+    const tag = event.target?.tagName;
+    const isTextField = tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && event.target?.type !== 'range');
+
+    if (event.ctrlKey || event.metaKey) {
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        handleUndo();
+      } else if ((key === 'z' && event.shiftKey) || key === 'y') {
+        event.preventDefault();
+        handleRedo();
+      } else if ((key === '=' || key === '+') && hasImage()) {
+        event.preventDefault();
+        handleZoomIn();
+      } else if (key === '-' && hasImage()) {
+        event.preventDefault();
+        handleZoomOut();
+      } else if (key === '0' && hasImage()) {
+        event.preventDefault();
+        handleZoomFit();
+      }
+      return;
+    }
+
+    if (!isTextField && !event.altKey && event.key === '\\' && hasImage()) {
+      event.preventDefault();
+      handleToggleBefore();
+    }
+  });
+}
+
+function bindResizeSync() {
+  let resizeFrame = null;
+  window.addEventListener('resize', () => {
+    if (!hasImage() || zoomMode !== 'fit' || typeof window.requestAnimationFrame !== 'function') return;
+    if (resizeFrame) return;
+    resizeFrame = window.requestAnimationFrame(() => {
+      resizeFrame = null;
+      if (hasImage() && zoomMode === 'fit' && currentPlan) {
+        controls.setZoom('fit', 1, getEffectiveFitScale(currentPlan));
+      }
+    });
   });
 }
 
 function initialize() {
   controls.bind({
     onFiles: handleFiles,
+    onLoadSample: handleLoadSample,
     onFilterInput: handleFilterInput,
     onFilterCommit: handleFilterCommit,
+    onResetSingleFilter: handleResetSingleFilter,
     onTransform: handleTransform,
     onResetFilters: handleResetFilters,
     onResetAll: handleResetAll,
@@ -546,7 +752,9 @@ function initialize() {
   controls.setZoom('fit');
 
   bindDragAndDrop();
+  bindClipboardPaste();
   bindShortcuts();
+  bindResizeSync();
 
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return;
@@ -562,10 +770,17 @@ initialize();
 if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test') {
   globalThis.__pixelforgeTest = {
     handleFiles,
+    handleLoadSample,
+    handleTransform,
+    handleResetSingleFilter,
+    handleZoomIn,
+    handleZoomOut,
+    handleZoomFit,
     getState: () => state,
     getSource: () => sourceBitmap,
     getHistory: () => history,
     getShowOriginal: () => showOriginal,
     getZoomMode: () => zoomMode,
+    getZoom: () => zoom,
   };
 }
