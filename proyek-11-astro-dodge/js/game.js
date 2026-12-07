@@ -40,6 +40,9 @@ export class Game {
     this.ambientAsteroids = [];
     this.particles = [];
     this.stars = [];
+    this.dustSpecks = [];
+    this.shootingStar = null;
+    this.shootingStarCooldown = 3.5;
     this.width = 0;
     this.height = 0;
     this.dpr = 1;
@@ -58,8 +61,11 @@ export class Game {
     this.visualTime = 0;
     this.backgroundGradient = null;
     this.nebulaGradient = null;
+    this.counterNebulaGradient = null;
     this.dustGradient = null;
     this.horizonGradient = null;
+    this.horizonLimb = null;
+    this.horizonLimbGradient = null;
     this.planetGradient = null;
     this.planet = null;
     this.moonGradient = null;
@@ -76,6 +82,7 @@ export class Game {
 
     if (this.reducedMotion) {
       this.particles = [];
+      this.shootingStar = null;
       this.player.tilt = 0;
     }
   }
@@ -162,6 +169,8 @@ export class Game {
     this.player.reset(this.width, this.height);
     this.asteroids = [];
     this.particles = [];
+    this.shootingStar = null;
+    this.shootingStarCooldown = 3.5;
     this.score = 0;
     this.level = 1;
     this.elapsed = 0;
@@ -236,6 +245,7 @@ export class Game {
 
     this.player.update(deltaSeconds, this.input, this.reducedMotion);
     this.updateStars(deltaSeconds, difficulty);
+    this.updateShootingStar(deltaSeconds);
     this.spawnTimer -= deltaSeconds;
 
     if (this.spawnTimer <= 0) {
@@ -281,6 +291,39 @@ export class Game {
         star.y = -2;
         star.x = Math.random() * this.width;
       }
+    }
+  }
+
+  updateShootingStar(deltaSeconds) {
+    if (this.reducedMotion || this.width <= 0 || this.height <= 0) {
+      return;
+    }
+
+    if (this.shootingStar) {
+      const s = this.shootingStar;
+      s.life -= deltaSeconds;
+      s.x += s.vx * deltaSeconds;
+      s.y += s.vy * deltaSeconds;
+
+      if (s.life <= 0) {
+        this.shootingStar = null;
+        this.shootingStarCooldown = 4 + Math.random() * 3.5;
+      }
+      return;
+    }
+
+    this.shootingStarCooldown -= deltaSeconds;
+
+    if (this.shootingStarCooldown <= 0) {
+      const fromLeft = Math.random() < 0.5;
+      this.shootingStar = {
+        x: fromLeft ? this.width * (0.1 + Math.random() * 0.35) : this.width * (0.55 + Math.random() * 0.35),
+        y: this.height * (0.06 + Math.random() * 0.28),
+        vx: (fromLeft ? 1 : -1) * (240 + Math.random() * 110),
+        vy: 85 + Math.random() * 45,
+        life: 0.55,
+        maxLife: 0.55,
+      };
     }
   }
 
@@ -404,42 +447,80 @@ export class Game {
     gradient.addColorStop(1, "#080b0f");
     this.backgroundGradient = gradient;
 
-    const nebulaRadius = Math.max(this.width, this.height) * 0.52;
+    const nebulaRadius = Math.max(this.width, this.height) * 0.56;
     const nebula = context.createRadialGradient(
-      this.width * 0.18,
-      this.height * 0.1,
+      this.width * 0.16,
+      this.height * 0.12,
       0,
-      this.width * 0.18,
-      this.height * 0.1,
+      this.width * 0.16,
+      this.height * 0.12,
       nebulaRadius,
     );
-    nebula.addColorStop(0, "rgba(214, 118, 62, 0.10)");
-    nebula.addColorStop(0.5, "rgba(120, 92, 70, 0.04)");
+    nebula.addColorStop(0, "rgba(218, 122, 62, 0.19)");
+    nebula.addColorStop(0.48, "rgba(130, 82, 54, 0.08)");
     nebula.addColorStop(1, "rgba(8, 11, 15, 0)");
     this.nebulaGradient = nebula;
 
+    const counterRadius = Math.max(this.width, this.height) * 0.54;
+    const counterNebula = context.createRadialGradient(
+      this.width * 0.88,
+      this.height * 0.84,
+      0,
+      this.width * 0.88,
+      this.height * 0.84,
+      counterRadius,
+    );
+    counterNebula.addColorStop(0, "rgba(74, 108, 146, 0.16)");
+    counterNebula.addColorStop(0.55, "rgba(38, 60, 88, 0.06)");
+    counterNebula.addColorStop(1, "rgba(8, 11, 15, 0)");
+    this.counterNebulaGradient = counterNebula;
+
     const horizon = context.createLinearGradient(0, this.height * 0.68, 0, this.height);
     horizon.addColorStop(0, "rgba(239, 91, 37, 0)");
-    horizon.addColorStop(1, "rgba(239, 91, 37, 0.08)");
+    horizon.addColorStop(1, "rgba(239, 91, 37, 0.11)");
     this.horizonGradient = horizon;
 
     const dust = context.createLinearGradient(0, 0, this.width, this.height);
     dust.addColorStop(0, "rgba(0, 0, 0, 0)");
-    dust.addColorStop(0.38, "rgba(204, 152, 108, 0.075)");
-    dust.addColorStop(0.58, "rgba(128, 138, 158, 0.045)");
+    dust.addColorStop(0.34, "rgba(214, 162, 114, 0.14)");
+    dust.addColorStop(0.58, "rgba(116, 134, 162, 0.09)");
     dust.addColorStop(1, "rgba(0, 0, 0, 0)");
     this.dustGradient = dust;
 
+    const limbRadius = Math.max(this.width * 1.15, this.height * 1.6);
+    const limbCx = this.width * 0.5;
+    const limbCy = this.height * 0.87 + limbRadius;
+    const limbGradient = context.createRadialGradient(
+      limbCx,
+      limbCy,
+      limbRadius * 0.88,
+      limbCx,
+      limbCy,
+      limbRadius,
+    );
+    limbGradient.addColorStop(0, "#14100f");
+    limbGradient.addColorStop(0.94, "#241b17");
+    limbGradient.addColorStop(0.985, "rgba(239, 132, 68, 0.24)");
+    limbGradient.addColorStop(1, "rgba(244, 241, 234, 0.08)");
+    this.horizonLimb = { x: limbCx, y: limbCy, radius: limbRadius };
+    this.horizonLimbGradient = limbGradient;
+
     const starCount = Math.round(
-      Math.min(155, Math.max(58, (this.width * this.height) / 8200)),
+      Math.min(220, Math.max(95, (this.width * this.height) / 4800)),
     );
     this.stars = [];
 
     for (let index = 0; index < starCount; index += 1) {
-      const depth = Math.random() < 0.35 ? 1.0 : 0.35;
-      const radius = depth > 0.5 ? 0.9 + Math.random() * 0.9 : 0.45 + Math.random() * 0.65;
+      const roll = Math.random();
+      const depth = roll < 0.22 ? 1.0 : roll < 0.58 ? 0.6 : 0.25;
+      const radius =
+        depth >= 1.0
+          ? 1.15 + Math.random() * 0.85
+          : depth >= 0.6
+            ? 0.75 + Math.random() * 0.6
+            : 0.42 + Math.random() * 0.5;
       const color =
-        radius > 1.45 ? "#ffd9a8" : depth > 0.5 ? "#f5f0e6" : "#dce3ee";
+        radius > 1.55 ? "#ffd699" : depth >= 0.6 ? "#fff7ea" : "#dce7f7";
 
       this.stars.push({
         x: Math.random() * this.width,
@@ -447,25 +528,39 @@ export class Game {
         radius,
         depth,
         color,
-        alpha: depth > 0.5 ? 0.38 + Math.random() * 0.52 : 0.2 + Math.random() * 0.4,
+        isCross: index < 8,
+        alpha: depth >= 1.0 ? 0.58 + Math.random() * 0.37 : 0.35 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
       });
     }
 
-    const moonRadius = Math.min(this.width, this.height) * 0.042;
-    const moonX = this.width * 0.16;
-    const moonY = this.height * 0.24;
+    this.dustSpecks = [];
+    const dustScatter = Math.min(this.width, this.height) * 0.22;
+    for (let index = 0; index < 90; index += 1) {
+      const t = Math.random();
+      const spread = (Math.random() + Math.random() - 1) * dustScatter;
+      this.dustSpecks.push({
+        x: t * this.width - spread * 0.6,
+        y: t * this.height + spread * 0.6,
+        radius: 0.4 + Math.random() * 0.7,
+        alpha: 0.08 + Math.random() * 0.18,
+      });
+    }
+
+    const moonRadius = Math.min(this.width, this.height) * 0.046;
+    const moonX = this.width * 0.15;
+    const moonY = this.height * 0.23;
     const moon = context.createRadialGradient(
-      moonX - moonRadius * 0.32,
-      moonY - moonRadius * 0.35,
+      moonX - moonRadius * 0.34,
+      moonY - moonRadius * 0.36,
       moonRadius * 0.08,
       moonX,
       moonY,
       moonRadius,
     );
-    moon.addColorStop(0, "#73706c");
-    moon.addColorStop(0.55, "#474441");
-    moon.addColorStop(1, "#2b2a29");
+    moon.addColorStop(0, "#948e87");
+    moon.addColorStop(0.55, "#544f4b");
+    moon.addColorStop(1, "#2a2827");
     this.moonGradient = moon;
     this.moon = {
       x: moonX,
@@ -529,8 +624,19 @@ export class Game {
     context.fillStyle = this.nebulaGradient;
     context.fillRect(0, 0, this.width, this.height);
 
+    context.fillStyle = this.counterNebulaGradient;
+    context.fillRect(0, 0, this.width, this.height);
+
     context.fillStyle = this.dustGradient;
     context.fillRect(0, 0, this.width, this.height);
+
+    context.fillStyle = "#e8dccb";
+    for (const speck of this.dustSpecks) {
+      context.globalAlpha = speck.alpha;
+      context.beginPath();
+      context.arc(speck.x, speck.y, speck.radius, 0, Math.PI * 2);
+      context.fill();
+    }
 
     for (const star of this.stars) {
       const twinkle = this.reducedMotion
@@ -542,9 +648,35 @@ export class Game {
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       context.fill();
+
+      if (star.isCross) {
+        const arm = star.radius * 3.1;
+        context.strokeStyle = star.color;
+        context.lineWidth = 0.8;
+        context.beginPath();
+        context.moveTo(star.x - arm, star.y);
+        context.lineTo(star.x + arm, star.y);
+        context.moveTo(star.x, star.y - arm);
+        context.lineTo(star.x, star.y + arm);
+        context.stroke();
+      }
     }
 
     context.globalAlpha = 1;
+
+    if (this.shootingStar && !this.reducedMotion && this.state === "playing") {
+      const s = this.shootingStar;
+      const fade = Math.max(0, s.life / s.maxLife);
+      context.save();
+      context.globalAlpha = 0.45 * fade;
+      context.strokeStyle = "#ffd699";
+      context.lineWidth = 1.3;
+      context.beginPath();
+      context.moveTo(s.x, s.y);
+      context.lineTo(s.x - s.vx * 0.08, s.y - s.vy * 0.08);
+      context.stroke();
+      context.restore();
+    }
 
     if (this.moon) {
       const { x, y, radius } = this.moon;
@@ -552,41 +684,105 @@ export class Game {
       context.arc(x, y, radius, 0, Math.PI * 2);
       context.fillStyle = this.moonGradient;
       context.fill();
-      context.strokeStyle = "rgba(244, 241, 234, 0.2)";
+      context.strokeStyle = "rgba(255, 242, 224, 0.32)";
       context.lineWidth = 1;
       context.stroke();
 
+      context.fillStyle = "rgba(20, 18, 17, 0.34)";
       context.beginPath();
-      context.arc(x + radius * 0.22, y - radius * 0.14, radius * 0.18, 0, Math.PI * 2);
-      context.fillStyle = "rgba(20, 18, 17, 0.3)";
+      context.arc(x + radius * 0.24, y - radius * 0.14, radius * 0.18, 0, Math.PI * 2);
+      context.arc(x - radius * 0.26, y + radius * 0.24, radius * 0.13, 0, Math.PI * 2);
+      context.arc(x + radius * 0.05, y + radius * 0.34, radius * 0.1, 0, Math.PI * 2);
       context.fill();
     }
 
     if (this.planet) {
       const { x, y, radius } = this.planet;
 
+      // Back arc of double concentric rings
       context.save();
       context.translate(x, y);
       context.rotate(-0.28);
       context.beginPath();
-      context.ellipse(0, 0, radius * 1.75, radius * 0.34, 0, 0, Math.PI * 2);
-      context.strokeStyle = "rgba(226, 216, 200, 0.22)";
-      context.lineWidth = Math.max(2, radius * 0.11);
+      context.ellipse(0, 0, radius * 1.84, radius * 0.36, 0, Math.PI, Math.PI * 2);
+      context.strokeStyle = "rgba(226, 216, 200, 0.16)";
+      context.lineWidth = Math.max(1.5, radius * 0.07);
+      context.stroke();
+      context.beginPath();
+      context.ellipse(0, 0, radius * 1.56, radius * 0.29, 0, Math.PI, Math.PI * 2);
+      context.strokeStyle = "rgba(244, 232, 214, 0.24)";
+      context.lineWidth = Math.max(1.8, radius * 0.085);
       context.stroke();
       context.restore();
 
+      // Planet sphere
       context.beginPath();
       context.arc(x, y, radius, 0, Math.PI * 2);
       context.fillStyle = this.planetGradient;
       context.fill();
-      context.strokeStyle = "rgba(244, 232, 214, 0.28)";
-      context.lineWidth = 1;
+
+      // Subtle atmospheric bands clipped inside planet
+      context.save();
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.clip();
+      context.strokeStyle = "rgba(255, 232, 206, 0.10)";
+      context.lineWidth = Math.max(2, radius * 0.11);
+      context.beginPath();
+      context.ellipse(x, y - radius * 0.24, radius * 1.05, radius * 0.18, -0.15, 0, Math.PI * 2);
+      context.stroke();
+      context.strokeStyle = "rgba(30, 20, 16, 0.18)";
+      context.beginPath();
+      context.ellipse(x, y + radius * 0.18, radius * 1.05, radius * 0.2, -0.15, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+
+      // Crisp sunlit crescent rim
+      context.beginPath();
+      context.arc(x, y, radius, Math.PI * 0.85, Math.PI * 1.78);
+      context.strokeStyle = "rgba(255, 236, 212, 0.42)";
+      context.lineWidth = 1.4;
       context.stroke();
 
       context.beginPath();
       context.arc(x - radius * 0.26, y - radius * 0.25, radius * 0.17, 0, Math.PI * 2);
       context.fillStyle = "rgba(18, 14, 12, 0.28)";
       context.fill();
+
+      // Front arc of double concentric rings crossing over the planet
+      context.save();
+      context.translate(x, y);
+      context.rotate(-0.28);
+      context.beginPath();
+      context.ellipse(0, 0, radius * 1.84, radius * 0.36, 0, 0, Math.PI);
+      context.strokeStyle = "rgba(226, 216, 200, 0.24)";
+      context.lineWidth = Math.max(1.5, radius * 0.07);
+      context.stroke();
+      context.beginPath();
+      context.ellipse(0, 0, radius * 1.56, radius * 0.29, 0, 0, Math.PI);
+      context.strokeStyle = "rgba(244, 232, 214, 0.34)";
+      context.lineWidth = Math.max(1.8, radius * 0.085);
+      context.stroke();
+      context.restore();
+    }
+
+    if (this.horizonLimb) {
+      const { x, y, radius } = this.horizonLimb;
+      context.save();
+      context.beginPath();
+      context.arc(x, y, radius, Math.PI * 1.25, Math.PI * 1.75);
+      context.lineTo(this.width, this.height);
+      context.lineTo(0, this.height);
+      context.closePath();
+      context.fillStyle = this.horizonLimbGradient;
+      context.fill();
+
+      context.beginPath();
+      context.arc(x, y, radius, Math.PI * 1.28, Math.PI * 1.72);
+      context.strokeStyle = "rgba(239, 132, 68, 0.26)";
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.restore();
     }
 
     context.fillStyle = this.horizonGradient;
@@ -598,13 +794,13 @@ export class Game {
 
   drawScopeReticles(context) {
     const pad = 14;
-    const arm = 12;
+    const arm = 13;
     const w = this.width;
     const h = this.height;
 
     context.save();
-    context.strokeStyle = "rgba(244, 241, 234, 0.14)";
-    context.lineWidth = 1;
+    context.strokeStyle = "rgba(244, 241, 234, 0.24)";
+    context.lineWidth = 1.1;
     context.beginPath();
 
     // Top-left & top-right corner brackets
@@ -626,12 +822,13 @@ export class Game {
     context.lineTo(w - pad, h - pad - arm);
     context.stroke();
 
-    // Minor edge ruler calibration ticks
-    context.strokeStyle = "rgba(244, 241, 234, 0.10)";
+    // Left & right altitude ruler ticks every 10%
+    context.strokeStyle = "rgba(244, 241, 234, 0.14)";
+    context.lineWidth = 1;
     context.beginPath();
-    for (const ratio of [0.25, 0.5, 0.75]) {
-      const tickY = Math.round(h * ratio) + 0.5;
-      const tickLen = ratio === 0.5 ? 7 : 4;
+    for (let step = 1; step <= 9; step += 1) {
+      const tickY = Math.round(h * (step * 0.1)) + 0.5;
+      const tickLen = step === 5 ? 8 : step % 2 === 0 ? 5 : 3;
       context.moveTo(pad, tickY);
       context.lineTo(pad + tickLen, tickY);
       context.moveTo(w - pad - tickLen, tickY);
@@ -639,15 +836,25 @@ export class Game {
     }
     context.stroke();
 
-    // Faint sweeping orbital horizon arc across upper/mid scope
-    context.strokeStyle = "rgba(244, 241, 234, 0.045)";
+    // Top & bottom center azimuth index markers + Safety Orange alignment pips
+    const midX = Math.round(w * 0.5) + 0.5;
+    context.strokeStyle = "rgba(239, 91, 37, 0.55)";
+    context.beginPath();
+    context.moveTo(midX, pad);
+    context.lineTo(midX, pad + 6);
+    context.moveTo(midX, h - pad - 6);
+    context.lineTo(midX, h - pad);
+    context.stroke();
+
+    // Sweeping orbital range arc across upper/mid scope
+    context.strokeStyle = "rgba(244, 241, 234, 0.09)";
     context.beginPath();
     context.arc(w * 0.5, h * 1.48, Math.max(w, h) * 1.18, Math.PI * 1.24, Math.PI * 1.76);
     context.stroke();
 
-    // Subtle dashed flight-corridor baseline along the shuttle's lane
+    // Dashed flight-corridor baseline along the shuttle's lane
     const laneY = Math.round(h - 48) + 0.5;
-    context.strokeStyle = "rgba(244, 241, 234, 0.06)";
+    context.strokeStyle = "rgba(244, 241, 234, 0.12)";
     context.setLineDash([4, 6]);
     context.beginPath();
     context.moveTo(pad + 18, laneY);

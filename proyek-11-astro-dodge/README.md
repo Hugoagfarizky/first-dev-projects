@@ -2,7 +2,7 @@
 
 Astro Dodge is a space-themed arcade survival game built with HTML5 Canvas, CSS, and vanilla JavaScript. Styled after **NASA 70s / Braun Industrial Hardware**, it pairs a cool matte aluminum-ceramic console casing and International Safety Orange tactile buttons with a recessed dark flight-scope Canvas display.
 
-This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — Apollo ceramic shuttle, lunar basalt & ochre meteoroids, 2-depth parallax starfield, ringed planet, companion moon, cosmic dust band, particles, calibration reticles, and the inline SVG flight-patch emblem — are rendered directly in the browser without external assets.
+This game was built as an exercise in building a 2D game without frameworks, a game engine, npm dependencies, or a build process. All visuals — Apollo ceramic shuttle, lunar basalt & ochre meteoroids, 3-depth parallax starfield with navigational glints, double-ringed banded planet, companion moon, low-orbit planetary horizon limb, cosmic dust band, particles, calibration reticles, and the inline SVG flight-patch emblem — are rendered directly in the browser without external assets.
 
 ## Learning goals
 
@@ -70,7 +70,7 @@ proyek-11-astro-dodge/
 - `index.html`: hardware console markup, inline SVG flight-patch logo & favicon, skip link, canvas, dialog overlays, unified telemetry HUD (`Skor`, `Rekor`, `Gelombang`), and SVG rocker touch buttons.
 - `style.css`: NASA 70s / Braun Industrial Hardware theme, layered studio lighting, registration micro-dot & orbital drafting backdrop, responsive `dvh` layout, crisp tactile button geometry, focus outlines, `forced-colors` support, and selective `prefers-reduced-motion`.
 - `js/app.js`: DOM references, keyboard/pointer input, overlay focus isolation, UI state, high score in `localStorage`, resize, and visibility handling.
-- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, 2-depth parallax starfield, companion moon, cosmic dust layer, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
+- `js/game.js`: single `rAF` loop, fixed-step simulation, ambient menu scene, 3-depth parallax starfield, shooting stars, companion moon, double-ringed banded planet, low-orbit planetary horizon limb, cosmic dust belt, scope calibration reticles, spawning, score, hazard wave level, impact crosshair, cached background gradients, and rendering.
 - `js/player.js`: position, movement bounds, banking tilt, hitbox, cached ceramic shuttle gradients, and multi-stage thruster drawing.
 - `js/asteroid.js`: lunar basalt & ferrous ochre palette variants, layered polygon shading, rotation, impact highlight, and cleanup.
 - `js/collision.js`: clamp helper, circle-vs-rectangle detection, and player-asteroid collision.
