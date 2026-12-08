@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DevPanel">
-  <rect width="64" height="64" rx="12" fill="#0f172a"/>
-  <path d="M18 20h28v6H18zm0 10h20v6H18zm0 10h28v6H18z" fill="#38bdf8"/>
+  <rect width="64" height="64" rx="12" fill="#faf9f5"/>
+  <rect x="1" y="1" width="62" height="62" rx="11" fill="none" stroke="#dfddd4"/>
+  <path d="M18 20h28v6H18zm0 10h20v6H18zm0 10h28v6H18z" fill="#1f4fe0"/>
 </svg>
