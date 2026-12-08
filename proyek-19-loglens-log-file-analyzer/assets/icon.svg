@@ -3,16 +3,16 @@
   <desc id="desc">Ikon lensa pembesar dengan baris log di dalamnya</desc>
   <defs>
     <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#161f2f"/>
-      <stop offset="1" stop-color="#090d14"/>
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f6f4ee"/>
     </linearGradient>
     <linearGradient id="lens" x1="18" y1="16" x2="45" y2="43" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#5eead4"/>
-      <stop offset="1" stop-color="#2dd4bf"/>
+      <stop stop-color="#1f4fe0"/>
+      <stop offset="1" stop-color="#173db5"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="url(#bg)" stroke="#354764" stroke-width="2"/>
-  <circle cx="30" cy="28" r="13" fill="rgba(45,212,191,0.08)" stroke="url(#lens)" stroke-width="3"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="url(#bg)" stroke="#dfddd4" stroke-width="2"/>
+  <circle cx="30" cy="28" r="13" fill="rgba(31,79,224,0.06)" stroke="url(#lens)" stroke-width="3"/>
   <path d="M39.5 38.5 51 50" fill="none" stroke="url(#lens)" stroke-width="5" stroke-linecap="round"/>
-  <path d="M23 23h14M23 28h10M23 33h7" fill="none" stroke="#eef3fb" stroke-width="2" stroke-linecap="round"/>
+  <path d="M23 23h14M23 28h10M23 33h7" fill="none" stroke="#191a1d" stroke-width="2" stroke-linecap="round"/>
 </svg>
