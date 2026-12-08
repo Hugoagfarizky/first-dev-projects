@@ -27,7 +27,7 @@ All processing happens in the browser. There is no backend, database, analytics,
 ## Tech stack
 
 - HTML5 (native `<dialog>`, `<search>`, `<time>`).
-- CSS3 (`color-scheme: dark`, custom properties, CSS Grid/Flexbox, `tabular-nums`, `forced-colors` & `prefers-reduced-motion`).
+- CSS3 (`color-scheme: light`, custom properties, CSS Grid/Flexbox, `tabular-nums`, `forced-colors` & `prefers-reduced-motion`).
 - Vanilla JavaScript with ES Modules.
 - Interactive inline SVG for 30-day price charts.
 - `node --check` and `node --test` for syntax and unit checks.

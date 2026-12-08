@@ -281,11 +281,11 @@ export function renderChart(container, series, options = {}) {
   grad.setAttribute('x2', '0');
   grad.setAttribute('y2', '1');
 
-  const stopColor = periodChange > 0 ? '#22c55e' : periodChange < 0 ? '#f87171' : '#38bdf8';
+  const stopColor = periodChange > 0 ? '#15803d' : periodChange < 0 ? '#c82333' : '#1f4fe0';
   const stopTop = document.createElementNS(SVG_NS, 'stop');
   stopTop.setAttribute('offset', '0%');
   stopTop.setAttribute('stop-color', stopColor);
-  stopTop.setAttribute('stop-opacity', '0.26');
+  stopTop.setAttribute('stop-opacity', '0.2');
 
   const stopBottom = document.createElementNS(SVG_NS, 'stop');
   stopBottom.setAttribute('offset', '100%');
